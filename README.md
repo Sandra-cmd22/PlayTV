@@ -53,6 +53,8 @@ npm run deploy:firebase
 
 O site fica em `https://playtv-14591.web.app` (ou `.firebaseapp.com`). Catálogo e `localStorage` continuam como no modelo só-front; Firestore/Auth ficam para uma fase futura se precisar.
 
+**Player Drive em produção:** `functions/` expõe `/api/drive-media` e `/api/drive-stream` (igual ao `vite dev`). O deploy usa `npm run deploy:firebase` (Hosting + Functions). Plano **Blaze** pode ser necessário para Functions com rede externa (Google Cloud billing).
+
 ## Samsung Tizen (WGT)
 
 Versão instalável separada, sem alterar o build web acima. Ver **[tizen/README.md](tizen/README.md)** e instalação na TV via VS Code em **[tizen/VSCODE-SETUP.md](tizen/VSCODE-SETUP.md)**.

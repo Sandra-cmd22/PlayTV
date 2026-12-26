@@ -38,12 +38,9 @@ export async function resolveGoogleDriveStreamUrl(fileId: string): Promise<strin
   const id = fileId.trim();
   if (!id) throw new Error('ID do Drive inválido');
 
-  const useDevProxy =
-    import.meta.env.DEV &&
-    import.meta.env.VITE_PLATFORM !== 'tizen' &&
-    typeof window !== 'undefined';
+  const useOriginProxy = useDriveOriginProxy();
 
-  if (useDevProxy) {
+  if (useOriginProxy) {
     const res = await fetch(`/api/drive-stream?id=${encodeURIComponent(id)}`);
     if (!res.ok) throw new Error('Falha ao resolver link do Drive');
     const data = (await res.json()) as { url?: string };
@@ -62,14 +59,13 @@ export function drivePreviewUrl(fileId: string): string {
   return `https://drive.google.com/file/d/${fileId.trim()}/preview`;
 }
 
-/** Mesma origem no `vite dev` — evita HTML/403 no `<video>`. */
+/** Vite dev + Firebase Hosting (Cloud Functions) — mesma origem, evita CORS/HTML no `<video>`. */
+function useDriveOriginProxy(): boolean {
+  return import.meta.env.VITE_PLATFORM !== 'tizen' && typeof window !== 'undefined';
+}
+
 export function driveProxiedMediaUrl(fileId: string): string | null {
   const id = fileId.trim();
-  if (!id) return null;
-  const useProxy =
-    import.meta.env.DEV &&
-    import.meta.env.VITE_PLATFORM !== 'tizen' &&
-    typeof window !== 'undefined';
-  if (!useProxy) return null;
+  if (!id || !useDriveOriginProxy()) return null;
   return `/api/drive-media?id=${encodeURIComponent(id)}`;
 }

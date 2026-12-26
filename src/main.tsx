@@ -2,7 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import AdminApp from './admin/AdminApp';
 import { AppErrorBoundary } from './AppErrorBoundary';
+import { initFirebase, initFirebaseAnalytics } from './lib/firebase';
 import TvApp from './tv/TvApp';
+
+initFirebase();
+void initFirebaseAnalytics();
 
 const isAdmin =
   window.location.hash === '#admin' ||

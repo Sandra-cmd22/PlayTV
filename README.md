@@ -41,6 +41,18 @@ npm run preview
 
 Sirva a pasta `dist/` no dispositivo ou copie os JSON exportados para o app player.
 
+## Firebase (Hosting + Analytics)
+
+1. Copie `.env.example` → `.env` e preencha as variáveis `VITE_FIREBASE_*` (console Firebase → Configuração do app web).
+2. Login e deploy:
+
+```bash
+npx firebase-tools login
+npm run deploy:firebase
+```
+
+O site fica em `https://playtv-14591.web.app` (ou `.firebaseapp.com`). Catálogo e `localStorage` continuam como no modelo só-front; Firestore/Auth ficam para uma fase futura se precisar.
+
 ## Samsung Tizen (WGT)
 
 Versão instalável separada, sem alterar o build web acima. Ver **[tizen/README.md](tizen/README.md)** e instalação na TV via VS Code em **[tizen/VSCODE-SETUP.md](tizen/VSCODE-SETUP.md)**.

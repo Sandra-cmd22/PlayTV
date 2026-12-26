@@ -13,9 +13,11 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "refresh-seed-posters": "node scripts/refreshSeedPosters.mjs",
-    "validate-acervo-split": "node scripts/validate-acervo-split.mjs"
+    "validate-acervo-split": "node scripts/validate-acervo-split.mjs",
+    "deploy:firebase": "npm run build && npx firebase-tools deploy --only hosting"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,0 +1,9 @@
+[
+  { "id": "gen_acao", "nome": "Ação", "slug": "acao" },
+  { "id": "gen_animacao", "nome": "Animação", "slug": "animacao" },
+  { "id": "gen_aventura", "nome": "Aventura", "slug": "aventura" },
+  { "id": "gen_comedia", "nome": "Comédia", "slug": "comedia" },
+  { "id": "gen_drama", "nome": "Drama", "slug": "drama" },
+  { "id": "gen_ficcao-cientifica", "nome": "Ficção científica", "slug": "ficcao-cientifica" },
+  { "id": "gen_terror", "nome": "Terror", "slug": "terror" }
+]

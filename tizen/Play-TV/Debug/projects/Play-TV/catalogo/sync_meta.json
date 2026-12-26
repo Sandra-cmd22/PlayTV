@@ -1,0 +1,22 @@
+{
+  "ultimaAtualizacao": "2026-12-24T17:09:15.477876+00:00",
+  "ultimaAtualizacaoOk": true,
+  "totalTitulos": 778,
+  "filmes": 749,
+  "series": 29,
+  "episodios": 132,
+  "modoLeitura": "public",
+  "ultimaPublicacao": "2026-12-24T16:01:25.920319+00:00",
+  "urlPublicada": null,
+  "publicacaoOk": true,
+  "driveMerge": {
+    "pastasRaiz": [
+      "19LZ94WjyaCAyFZvmrisFF_ykhzYNYgXn",
+      "1PUdEJRFUngr_I-SF09wJSLIyMXdt1B5f",
+      "1y5bj-L9kAdXqIXFnxD9mndEjr3PH7iM2"
+    ],
+    "titulosNovos": 0,
+    "titulosAtualizados": 0,
+    "videosEncontrados": 454
+  }
+}

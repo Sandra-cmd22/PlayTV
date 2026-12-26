@@ -1,0 +1,344 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useCatalog } from '../hooks/useCatalog';
+import { catalogKindForId } from '../lib/mediaKind';
+import { filtrarTitulosComReproducao, playLinksForTitulo } from '../lib/playLinks';
+import { matchesQuery, sortTitulos } from '../lib/search';
+import type { VideoLink } from '../types/catalog';
+import { PlayScreen } from './components/PlayScreen';
+import { TvDetail } from './components/TvDetail';
+import { TvHero } from './components/TvHero';
+import { TvRow } from './components/TvRow';
+import { TvSidebar, type TvNav } from './components/TvSidebar';
+import { TvGenreFilter } from './components/TvGenreFilter';
+import { TvHomeFilter } from './components/TvHomeFilter';
+import {
+  FocusProvider,
+  sidebarIdForNav,
+  useFocusManager,
+} from './focus/FocusContext';
+import {
+  buildTvRows,
+  generosParaSecao,
+  genreLabel,
+  heroCandidates,
+  type HomeFeedFilter,
+  type TvRow as TvRowModel,
+} from './lib/rows';
+import { installTizenRemoteBridge, uninstallTizenRemoteBridge } from './platform/tizenRemote';
+import { isTizenBuild } from './platform/isTizenBuild';
+import './tv.css';
+
+type CatalogApi = ReturnType<typeof useCatalog>;
+
+function mapNav(nav: TvNav): 'home' | 'movies' | 'series' | 'favorites' | 'browse' | 'search' {
+  if (nav === 'movies') return 'movies';
+  if (nav === 'series') return 'series';
+  if (nav === 'favorites') return 'favorites';
+  if (nav === 'browse') return 'browse';
+  if (nav === 'search') return 'search';
+  return 'home';
+}
+
+export default function TvApp() {
+  const c = useCatalog();
+  const [tvNav, setTvNav] = useState<TvNav>('home');
+  const [playingLink, setPlayingLink] = useState<VideoLink | null>(null);
+  const backHandlerRef = useRef<() => boolean>(() => false);
+  const closeDetailRef = useRef(() => {});
+  const closePlayerRef = useRef(() => {});
+
+  useEffect(() => {
+    installTizenRemoteBridge();
+    return () => uninstallTizenRemoteBridge();
+  }, []);
+
+  const closePlayer = useCallback(() => {
+    setPlayingLink(null);
+  }, []);
+
+  closePlayerRef.current = closePlayer;
+
+  backHandlerRef.current = () => {
+    if (playingLink) {
+      closePlayerRef.current();
+      return true;
+    }
+    if (c.selected) {
+      closeDetailRef.current();
+      return true;
+    }
+    return false;
+  };
+
+  if (c.loading || !c.catalog) {
+    return (
+      <div className="tv-boot">
+        <div className="tv-boot__spinner" aria-hidden />
+        <p>{c.enrichBusy ? 'Buscando capas no TMDB…' : 'Carregando Play-TV…'}</p>
+      </div>
+    );
+  }
+
+  /** Assistir → substitui o app pela tela de player (mesmo estado de catálogo). */
+  if (c.selected && playingLink) {
+    return <PlayScreen titulo={c.selected} link={playingLink} onClose={closePlayer} />;
+  }
+
+  return (
+    <div className={`tv-app${isTizenBuild() ? ' tv-app--tizen' : ''}`}>
+      <FocusProvider
+        initialSidebarId={sidebarIdForNav(tvNav)}
+        onRequestSearchInput={() => {
+          const el = document.getElementById('tv-sidebar-search');
+          if (el instanceof HTMLInputElement) el.focus();
+          setTvNav('search');
+        }}
+        onBack={() => backHandlerRef.current()}
+      >
+        <TvAppBody
+          c={c}
+          tvNav={tvNav}
+          setTvNav={setTvNav}
+          setPlayingLink={setPlayingLink}
+          closeDetailRef={closeDetailRef}
+        />
+      </FocusProvider>
+    </div>
+  );
+}
+
+function TvAppBody({
+  c,
+  tvNav,
+  setTvNav,
+  setPlayingLink,
+  closeDetailRef,
+}: {
+  c: CatalogApi;
+  tvNav: TvNav;
+  setTvNav: (n: TvNav) => void;
+  setPlayingLink: (l: VideoLink | null) => void;
+  closeDetailRef: MutableRefObject<() => void>;
+}) {
+  const focus = useFocusManager();
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [generoSlug, setGeneroSlug] = useState<string | null>(null);
+  const [homeFilter, setHomeFilter] = useState<HomeFeedFilter>('all');
+
+  const inDetail = Boolean(c.selected);
+  const section = mapNav(tvNav);
+  const generoFiltroAtivo = tvNav === 'movies' || tvNav === 'series' ? generoSlug : null;
+
+  const titulosTv = useMemo(
+    () => filtrarTitulosComReproducao(c.todosTitulos),
+    [c.todosTitulos],
+  );
+  const favoritosTv = useMemo(
+    () => filtrarTitulosComReproducao(c.favoritos),
+    [c.favoritos],
+  );
+  const recentesTv = useMemo(
+    () => filtrarTitulosComReproducao(c.recentementeAdicionados),
+    [c.recentementeAdicionados],
+  );
+  const heroItems = useMemo(
+    () => (c.catalog ? heroCandidates(titulosTv, c.catalog) : []),
+    [c.catalog, titulosTv],
+  );
+  const selectedCatalogKind = useMemo(() => {
+    if (!c.selected || !c.catalog) return null;
+    return catalogKindForId(c.catalog, c.selected.id);
+  }, [c.selected, c.catalog]);
+
+  const generosSecao = useMemo(() => {
+    if (!c.catalog || (tvNav !== 'movies' && tvNav !== 'series')) return [];
+    return generosParaSecao(c.catalog, titulosTv, tvNav);
+  }, [c.catalog, titulosTv, tvNav]);
+
+  const rows = useMemo(() => {
+    if (!c.catalog || tvNav === 'search') return [];
+    return buildTvRows(
+      c.catalog,
+      titulosTv,
+      favoritosTv,
+      section === 'search' ? 'home' : section,
+      generoFiltroAtivo,
+      recentesTv,
+      homeFilter,
+    );
+  }, [c.catalog, titulosTv, favoritosTv, recentesTv, section, generoFiltroAtivo, tvNav, homeFilter]);
+
+  const searchResults = useMemo(() => {
+    if (!c.query.trim()) return [];
+    return sortTitulos(titulosTv.filter((t) => matchesQuery(t, c.query)));
+  }, [titulosTv, c.query]);
+
+  const searchRows: TvRowModel[] = useMemo(() => {
+    if (section !== 'search' || !c.query.trim() || !searchResults.length) return [];
+    return [
+      {
+        id: 'search-results',
+        title: searchResults.length === 1 ? '1 resultado' : `${searchResults.length} resultados`,
+        items: searchResults,
+      },
+    ];
+  }, [section, c.query, searchResults]);
+
+  const displayRows = section === 'search' ? searchRows : rows;
+
+  useEffect(() => {
+    focus.setBrowseLayout({
+      hasHero: section === 'home' && heroItems.length > 0,
+      hasHomeFilter: section === 'home',
+      hasGenreFilter:
+        (tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0,
+      rows: displayRows.map((row, i) => ({
+        rowKey: row.id,
+        rowIndex: i,
+        layout: section === 'home' ? 'carousel' : 'grid',
+        itemCount: row.items.length,
+      })),
+    });
+  }, [focus, section, heroItems.length, tvNav, generosSecao.length, displayRows]);
+
+  useEffect(() => {
+    if (!focus.enabled) return;
+    if (inDetail) focus.enterScope('detail', 'detail:back');
+  }, [focus, inDetail]);
+
+  useEffect(() => {
+    if (inDetail || section !== 'home' || heroItems.length < 2) return;
+    const t = window.setInterval(() => {
+      setHeroIndex((i) => (i + 1) % Math.min(heroItems.length, 8));
+    }, 9000);
+    return () => window.clearInterval(t);
+  }, [section, heroItems.length, inDetail]);
+
+  const onNav = (nav: TvNav) => {
+    c.setSelectedId(null);
+    setPlayingLink(null);
+    setGeneroSlug(null);
+    if (nav !== 'home') setHomeFilter('all');
+    if (nav !== 'search') c.setQuery('');
+    setTvNav(nav);
+    if (focus.enabled) focus.setLastSidebarId(sidebarIdForNav(nav));
+  };
+
+  const openTitle = (id: string) => {
+    if (focus.enabled) focus.rememberFocus();
+    setPlayingLink(null);
+    c.setSelectedId(id);
+  };
+
+  const startPlay = (id: string, link: VideoLink) => {
+    c.setSelectedId(id);
+    setPlayingLink(link);
+  };
+
+  const onPlayLink = useCallback((link: VideoLink) => {
+    setPlayingLink(link);
+  }, []);
+
+  const closeDetail = useCallback(() => {
+    c.setSelectedId(null);
+    setPlayingLink(null);
+    if (focus.enabled) focus.restoreFocus();
+  }, [c, focus]);
+
+  closeDetailRef.current = closeDetail;
+
+  const isGridSection = section !== 'home';
+
+  return (
+    <>
+      <TvSidebar active={tvNav} onChange={onNav} query={c.query} onQuery={c.setQuery} />
+      <div className={`tv-stage${inDetail ? ' tv-stage--detail' : ''}`}>
+        {c.selected ? (
+          <TvDetail
+            titulo={c.selected}
+            catalog={c.catalog}
+            catalogKind={selectedCatalogKind ?? (c.selected.tipo === 'series' ? 'series' : 'movie')}
+            onClose={closeDetail}
+            onToggleFavorito={() => c.toggleFavorito(c.selected!.id)}
+            onPlay={onPlayLink}
+          />
+        ) : (
+          <div className="tv-browse-scroll">
+            {section === 'home' && (
+              <TvHero
+                items={heroItems}
+                index={heroIndex}
+                onIndexChange={setHeroIndex}
+                onOpen={openTitle}
+                onPlay={(item) => {
+                  const link = playLinksForTitulo(item)[0];
+                  if (link) startPlay(item.id, link);
+                  else openTitle(item.id);
+                }}
+              />
+            )}
+
+            {isGridSection && (
+              <header className="tv-page-head">
+                <h1 className="tv-page-head__title">
+                  {tvNav === 'search' && 'Buscar'}
+                  {tvNav === 'movies' && 'Filmes'}
+                  {tvNav === 'series' && 'Séries'}
+                  {tvNav === 'favorites' && 'Minha lista'}
+                  {tvNav === 'browse' && 'Catálogo'}
+                </h1>
+                {tvNav === 'search' && c.query.trim() && searchResults.length > 0 && (
+                  <p className="tv-page-head__subtitle">
+                    {searchResults.length === 1
+                      ? '1 título encontrado'
+                      : `${searchResults.length} títulos encontrados`}
+                  </p>
+                )}
+                {(tvNav === 'movies' || tvNav === 'series') && (
+                  <TvGenreFilter generos={generosSecao} value={generoSlug} onChange={setGeneroSlug} />
+                )}
+              </header>
+            )}
+
+            {section === 'home' && (
+              <div className="tv-home-toolbar">
+                <TvHomeFilter value={homeFilter} onChange={setHomeFilter} />
+              </div>
+            )}
+
+            <div
+              className={`tv-rows-scroll ${section === 'home' ? 'tv-rows-scroll--home' : 'tv-rows-scroll--grid'}`}
+            >
+              {displayRows.map((row, i) => (
+                <TvRow
+                  key={row.id}
+                  row={row}
+                  rowIndex={i}
+                  onSelect={openTitle}
+                  novoBadgeIds={c.novoBadgeIds}
+                  variant={section === 'home' ? 'carousel' : 'grid'}
+                  hideTitle={section !== 'home'}
+                />
+              ))}
+              {section === 'search' && !c.query.trim() && (
+                <p className="tv-empty tv-empty--search-hint">
+                  Digite na barra de busca à esquerda — título, ano ou gênero.
+                </p>
+              )}
+              {section === 'search' && c.query.trim() && !searchResults.length && (
+                <p className="tv-empty">Nenhum resultado para “{c.query.trim()}”.</p>
+              )}
+              {!displayRows.length && section !== 'home' && section !== 'search' && (
+                <p className="tv-empty">
+                  {generoFiltroAtivo
+                    ? `Nenhum ${tvNav === 'series' ? 'série' : 'filme'} em ${genreLabel(c.catalog!.generos, generoFiltroAtivo).toLowerCase()}.`
+                    : 'Nada aqui ainda.'}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

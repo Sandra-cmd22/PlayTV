@@ -1,0 +1,391 @@
+import { useEffect, useMemo, useState, type ReactNode, type Ref } from 'react';
+import { useFocusable } from '../focus/useFocusable';
+import { posterForTitulo } from '../../lib/mediaImages';
+import { isSerieParaUi } from '../../lib/mediaKind';
+import { playLinksForTitulo } from '../../lib/playLinks';
+import { serieDeveMostrarEpisodios } from '../../lib/serieTemporadasUi';
+import type { AnyTitulo, CatalogoCompleto, Episodio, MediaTipo, VideoLink } from '../../types/catalog';
+import { useSerieTemporadasParaUi } from '../hooks/useSerieTemporadasParaUi';
+import { useTmdbDetailExtras } from '../hooks/useTmdbDetailExtras';
+import {
+  episodeMetaKey,
+  useTmdbEpisodeMeta,
+} from '../hooks/useTmdbEpisodeMeta';
+import { formatRuntime } from '../lib/rows';
+import { IconPlay } from './IconPlay';
+import { TvHeroBackdrop } from './TvHeroBackdrop';
+import { TvSmartImage } from './TvSmartImage';
+
+function TvEpisodeFocusRow({
+  epNum,
+  order,
+  disabled,
+  className,
+  onActivate,
+  children,
+}: {
+  epNum: number;
+  order: number;
+  disabled: boolean;
+  className: string;
+  onActivate: () => void;
+  children: ReactNode;
+}) {
+  const f = useFocusable(
+    `detail:ep:${epNum}`,
+    {
+      scope: 'detail',
+      region: 'detail',
+      order,
+      disabled,
+      onActivate,
+    },
+    [onActivate, disabled, epNum],
+  );
+  return (
+    <button
+      ref={f.ref as Ref<HTMLButtonElement>}
+      type="button"
+      className={`${className} ${f.className}`.trim()}
+      disabled={disabled}
+      tabIndex={f.tabIndex}
+      onClick={onActivate}
+    >
+      {children}
+    </button>
+  );
+}
+
+interface Props {
+  titulo: AnyTitulo;
+  catalog: CatalogoCompleto | null;
+  catalogKind: MediaTipo;
+  onClose: () => void;
+  onToggleFavorito: () => void;
+  onPlay: (link: VideoLink) => void;
+}
+
+export function TvDetail({
+  titulo,
+  catalog,
+  catalogKind,
+  onClose,
+  onToggleFavorito,
+  onPlay,
+}: Props) {
+  const [epFocus, setEpFocus] = useState(1);
+  const [seasonNum, setSeasonNum] = useState(1);
+  const tituloRec = titulo as typeof titulo & Record<string, unknown>;
+  const poster = posterForTitulo(tituloRec);
+  const primaryLink = playLinksForTitulo(titulo)[0];
+  const isSeries = catalogKind === 'series' && isSerieParaUi(titulo, catalog);
+  const { seasons, loading: seasonsLoading } = useSerieTemporadasParaUi(titulo, catalog);
+  const showEpisodeUi = isSeries && serieDeveMostrarEpisodios(titulo, catalog);
+  const allEps = useMemo(
+    () => seasons.flatMap((t) => t.episodios.map((ep) => ({ ...ep, temporada: t.numero }))),
+    [seasons],
+  );
+
+  const { sinopse, elenco } = useTmdbDetailExtras(titulo);
+  const epMeta = useTmdbEpisodeMeta(titulo, seasons);
+
+  const sortedSeasons = useMemo(
+    () => [...seasons].sort((a, b) => a.numero - b.numero),
+    [seasons],
+  );
+
+  const activeSeason = useMemo(
+    () => sortedSeasons.find((s) => s.numero === seasonNum) ?? sortedSeasons[0],
+    [sortedSeasons, seasonNum],
+  );
+
+  const episodeDisplayTitle = (
+    ep: Episodio,
+    temporada: number,
+  ): string => {
+    const fromTmdb = epMeta[episodeMetaKey(temporada, ep.numero)]?.titulo;
+    const raw = fromTmdb || ep.titulo?.trim() || '';
+    if (!raw || /^epis[oó]dio\s*\d+$/i.test(raw)) {
+      return '';
+    }
+    return raw;
+  };
+
+  const formatAirDate = (iso?: string): string => {
+    if (!iso || iso.length < 10) return '';
+    const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  const episodeMetaLine = (ep: Episodio, temporada: number): string => {
+    const meta = epMeta[episodeMetaKey(temporada, ep.numero)];
+    const min = ep.duracaoMin ?? meta?.duracaoMin ?? titulo.duracaoMin;
+    const duration = min ? formatRuntime(min) : '';
+    const date = formatAirDate(meta?.dataExibicao);
+    return [date, duration].filter(Boolean).join(' · ');
+  };
+
+  const episodeThumb = (ep: Episodio, temporada: number): string => {
+    const meta = epMeta[episodeMetaKey(temporada, ep.numero)];
+    return meta?.stillUrl?.trim() || ep.capa?.trim() || poster || '';
+  };
+
+  const episodeCount = allEps.length;
+  const metaParts = [
+    ...titulo.generos.slice(0, 3),
+    titulo.duracaoMin ? formatRuntime(titulo.duracaoMin) : '',
+    isSeries && episodeCount > 0 ? `${episodeCount} episódios` : '',
+    titulo.ano ? String(titulo.ano) : '',
+  ].filter(Boolean);
+
+  useEffect(() => {
+    if (sortedSeasons.length) {
+      setSeasonNum(sortedSeasons[0].numero);
+    }
+  }, [titulo.id, sortedSeasons]);
+
+  useEffect(() => {
+    const eps = activeSeason?.episodios ?? [];
+    if (eps.length && !eps.some((e) => e.numero === epFocus)) {
+      setEpFocus(eps[0]?.numero ?? 1);
+    }
+  }, [activeSeason, epFocus]);
+
+  const seasonIndex = sortedSeasons.findIndex((s) => s.numero === seasonNum);
+
+  const playEpisode = (ep: Episodio) => {
+    const link = ep.links.find((l) => l?.url?.trim());
+    if (link) onPlay(link);
+  };
+
+  const backF = useFocusable('detail:back', { scope: 'detail', region: 'detail', order: 0, onActivate: onClose }, [onClose]);
+  const playF = useFocusable(
+    'detail:play',
+    {
+      scope: 'detail',
+      region: 'detail',
+      order: 1,
+      disabled: !primaryLink,
+      onActivate: () => primaryLink && onPlay(primaryLink),
+    },
+    [primaryLink, onPlay],
+  );
+  const favF = useFocusable(
+    'detail:fav',
+    { scope: 'detail', region: 'detail', order: 2, onActivate: onToggleFavorito },
+    [onToggleFavorito],
+  );
+
+  const seasonPrevF = useFocusable(
+    'detail:seasonPrev',
+    {
+      scope: 'detail',
+      region: 'detail',
+      order: 3,
+      disabled: seasonIndex <= 0,
+      onActivate: () => {
+        const prev = sortedSeasons[seasonIndex - 1];
+        if (prev) setSeasonNum(prev.numero);
+      },
+    },
+    [seasonIndex, sortedSeasons],
+  );
+
+  const seasonNextF = useFocusable(
+    'detail:seasonNext',
+    {
+      scope: 'detail',
+      region: 'detail',
+      order: 4,
+      disabled: seasonIndex < 0 || seasonIndex >= sortedSeasons.length - 1,
+      onActivate: () => {
+        const next = sortedSeasons[seasonIndex + 1];
+        if (next) setSeasonNum(next.numero);
+      },
+    },
+    [seasonIndex, sortedSeasons],
+  );
+
+  const castLine = elenco.length
+    ? elenco.map((c) => c.name).join(', ')
+    : '';
+
+  return (
+    <div
+      className={`tv-detail tv-detail--page${isSeries ? ' tv-detail--series' : ''}`}
+      role="main"
+      aria-label={titulo.titulo}
+    >
+      <div className="tv-detail__backdrop" aria-hidden>
+        <TvHeroBackdrop item={titulo} variant="detail" />
+        <div className="tv-detail__shade" />
+      </div>
+      <div className="tv-detail__panel">
+        <button
+          ref={backF.ref as Ref<HTMLButtonElement>}
+          type="button"
+          className={`tv-btn tv-detail__back ${backF.className}`.trim()}
+          onClick={onClose}
+          aria-label="Voltar"
+          tabIndex={backF.tabIndex}
+        >
+          ←
+        </button>
+        <div className="tv-detail__grid">
+          {poster ? (
+            <TvSmartImage
+              src={poster}
+              className="tv-detail__poster"
+              loading="eager"
+              fallbackLabel={titulo.titulo}
+            />
+          ) : null}
+          <div className="tv-detail__body">
+            <p className="tv-detail__type visually-hidden">
+              {isSeries ? 'Série' : 'Filme'}
+            </p>
+            <h1 className="tv-detail__title">{titulo.titulo}</h1>
+            {titulo.tituloOriginal && titulo.tituloOriginal !== titulo.titulo ? (
+              <p className="tv-detail__original">{titulo.tituloOriginal}</p>
+            ) : null}
+            {metaParts.length > 0 ? (
+              <p className="tv-detail__meta-line">{metaParts.join(' | ')}</p>
+            ) : null}
+            {sinopse ? <p className="tv-detail__synopsis">{sinopse}</p> : null}
+            {castLine ? (
+              <p className="tv-detail__cast">
+                <span className="tv-detail__cast-label">Elenco</span>
+                {castLine}
+              </p>
+            ) : null}
+            <div className="tv-detail__actions">
+              <button
+                ref={playF.ref as Ref<HTMLButtonElement>}
+                type="button"
+                className={`tv-btn tv-btn--play tv-btn--play-main ${playF.className}`.trim()}
+                onClick={() => primaryLink && onPlay(primaryLink)}
+                disabled={!primaryLink}
+                title={!primaryLink ? 'Nenhum link cadastrado — adicione no painel #admin' : undefined}
+                tabIndex={playF.tabIndex}
+              >
+                <IconPlay size={22} />
+                Assistir
+              </button>
+              <button
+                ref={favF.ref as Ref<HTMLButtonElement>}
+                type="button"
+                className={`tv-btn tv-btn--primary ${favF.className}`.trim()}
+                onClick={onToggleFavorito}
+                tabIndex={favF.tabIndex}
+              >
+                {titulo.favorito ? 'Na minha lista' : 'Adicionar à lista'}
+              </button>
+            </div>
+            {showEpisodeUi && seasonsLoading && !seasons.length ? (
+              <p className="tv-detail__eps-loading muted">Carregando episódios…</p>
+            ) : null}
+            {showEpisodeUi && activeSeason ? (
+              <section className="tv-detail__seasons" aria-label="Episódios">
+                <div className="tv-season-picker">
+                  <button
+                    ref={seasonPrevF.ref as Ref<HTMLButtonElement>}
+                    type="button"
+                    className={`tv-season-picker__arrow ${seasonPrevF.className}`.trim()}
+                    aria-label="Temporada anterior"
+                    disabled={seasonIndex <= 0}
+                    tabIndex={seasonPrevF.tabIndex}
+                    onClick={() => {
+                      const prev = sortedSeasons[seasonIndex - 1];
+                      if (prev) setSeasonNum(prev.numero);
+                    }}
+                  >
+                    ‹
+                  </button>
+                  <label className="tv-season-picker__label">
+                    <span className="visually-hidden">Temporada</span>
+                    <select
+                      className="tv-season-picker__select"
+                      value={seasonNum}
+                      onChange={(e) => setSeasonNum(Number(e.target.value))}
+                    >
+                      {sortedSeasons.map((s) => (
+                        <option key={s.numero} value={s.numero}>
+                          Temporada {s.numero}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    ref={seasonNextF.ref as Ref<HTMLButtonElement>}
+                    type="button"
+                    className={`tv-season-picker__arrow ${seasonNextF.className}`.trim()}
+                    aria-label="Próxima temporada"
+                    disabled={seasonIndex < 0 || seasonIndex >= sortedSeasons.length - 1}
+                    tabIndex={seasonNextF.tabIndex}
+                    onClick={() => {
+                      const next = sortedSeasons[seasonIndex + 1];
+                      if (next) setSeasonNum(next.numero);
+                    }}
+                  >
+                    ›
+                  </button>
+                </div>
+                <ul className="tv-ep-list">
+                  {[...activeSeason.episodios]
+                    .sort((a, b) => a.numero - b.numero)
+                    .map((ep) => {
+                      const tempNum = activeSeason.numero;
+                      const hasLink = ep.links.some((l) => l?.url?.trim());
+                      const name = episodeDisplayTitle(ep, tempNum);
+                      const metaLine = episodeMetaLine(ep, tempNum);
+                      const thumb = episodeThumb(ep, tempNum);
+                      const headline = name
+                        ? `Ep ${ep.numero}: ${name}`
+                        : `Ep ${ep.numero}`;
+                      return (
+                        <li key={ep.numero}>
+                          <TvEpisodeFocusRow
+                            epNum={ep.numero}
+                            order={10 + ep.numero}
+                            disabled={!hasLink}
+                            className={`tv-ep-row${!hasLink ? ' is-disabled' : ''}`}
+                            onActivate={() => {
+                              setEpFocus(ep.numero);
+                              playEpisode(ep);
+                            }}
+                          >
+                            <span className="tv-ep-row__thumb">
+                              {thumb ? (
+                                <TvSmartImage
+                                  src={thumb}
+                                  className="tv-ep-row__thumb-img"
+                                  fallbackLabel={name || `Ep ${ep.numero}`}
+                                />
+                              ) : (
+                                <span className="tv-ep-row__thumb-fallback">{ep.numero}</span>
+                              )}
+                              <span className="tv-ep-row__play" aria-hidden>
+                                <IconPlay size={16} />
+                              </span>
+                            </span>
+                            <span className="tv-ep-row__copy">
+                              <span className="tv-ep-row__headline">{headline}</span>
+                              <span className="tv-ep-row__meta">
+                                {metaLine || '—'}
+                                {ep.links.length > 1 ? ` · ${ep.links.length} fontes` : ''}
+                              </span>
+                            </span>
+                          </TvEpisodeFocusRow>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

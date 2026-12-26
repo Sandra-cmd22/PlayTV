@@ -1,0 +1,168 @@
+import { GENEROS_PADRAO } from '../data/generosPadrao';
+import { publicAssetUrl } from '../lib/publicAssetUrl';
+import { posterForTitulo } from '../lib/mediaImages';
+import type { CatalogoCompleto, Filme, Genero, Serie } from '../types/catalog';
+import { mergeCatalog, migrateCatalogMediaFields } from './importExport';
+
+const STORAGE_KEY = 'playtv_catalog_v1';
+
+export function catalogoVazio(): CatalogoCompleto {
+  const now = new Date().toISOString();
+  return {
+    meta: { version: 1, atualizadoEm: now, origem: 'play-tv-local' },
+    generos: [...GENEROS_PADRAO],
+    filmes: [],
+    series: [],
+  };
+}
+
+function mergeGeneros(base: Genero[], incoming: Genero[]): Genero[] {
+  const map = new Map<string, Genero>();
+  base.forEach((g) => map.set(g.slug, g));
+  incoming.forEach((g) => {
+    if (!map.has(g.slug)) map.set(g.slug, g);
+  });
+  return Array.from(map.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+function normalizarCatalogo(raw: Partial<CatalogoCompleto>): CatalogoCompleto {
+  const base = catalogoVazio();
+  const draft: CatalogoCompleto = {
+    meta: { ...base.meta, ...(raw.meta || {}), atualizadoEm: new Date().toISOString() },
+    generos: mergeGeneros(base.generos, raw.generos || []),
+    filmes: (raw.filmes || []) as Filme[],
+    series: (raw.series || []) as Serie[],
+  };
+  return migrateCatalogMediaFields(draft);
+}
+
+export function loadCatalogFromStorage(): CatalogoCompleto | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return normalizarCatalogo(JSON.parse(raw) as CatalogoCompleto);
+  } catch {
+    return null;
+  }
+}
+
+export function saveCatalogToStorage(catalog: CatalogoCompleto): void {
+  const payload: CatalogoCompleto = {
+    ...catalog,
+    meta: { ...catalog.meta, atualizadoEm: new Date().toISOString() },
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+async function loadJsonArray<T>(url: string): Promise<T[]> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? (data as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+let seedLoadPromise: Promise<CatalogoCompleto> | null = null;
+
+function tituloTemPoster(t: Filme | Serie): boolean {
+  return Boolean(posterForTitulo(t as Filme & Record<string, unknown>)?.trim());
+}
+
+async function loadSeedCatalogFromNetwork(): Promise<CatalogoCompleto> {
+  let merged: Partial<CatalogoCompleto> = catalogoVazio();
+  try {
+    const res = await fetch(publicAssetUrl('data/catalogo_completo.json'));
+    if (res.ok) {
+      merged = (await res.json()) as Partial<CatalogoCompleto>;
+    }
+  } catch {
+    /* mantém base vazia */
+  }
+
+  const [filmesFile, seriesFile, generosFile] = await Promise.all([
+    loadJsonArray<Filme>(publicAssetUrl('data/filmes.json')),
+    loadJsonArray<Serie>(publicAssetUrl('data/series.json')),
+    loadJsonArray<Genero>(publicAssetUrl('data/generos.json')),
+  ]);
+
+  if (filmesFile.length) merged.filmes = filmesFile;
+  if (seriesFile.length) merged.series = seriesFile;
+  if (generosFile.length) merged.generos = generosFile;
+
+  return normalizarCatalogo(merged);
+}
+
+export async function loadSeedCatalog(): Promise<CatalogoCompleto> {
+  if (!seedLoadPromise) {
+    seedLoadPromise = loadSeedCatalogFromNetwork();
+  }
+  return seedLoadPromise;
+}
+
+export async function bootstrapCatalog(): Promise<CatalogoCompleto> {
+  const seed = await loadSeedCatalog();
+  let stored = loadCatalogFromStorage();
+
+  const seedHasTitles = seed.filmes.length > 0 || seed.series.length > 0;
+  const storedEmpty =
+    !stored || (stored.filmes.length === 0 && stored.series.length === 0);
+
+  if (!stored) {
+    saveCatalogToStorage(seed);
+    return seed;
+  }
+
+  if (storedEmpty && seedHasTitles) {
+    saveCatalogToStorage(seed);
+    return seed;
+  }
+
+  const titulos = [...stored.filmes, ...stored.series];
+  const algumSemCapa = titulos.some((t) => !tituloTemPoster(t));
+  const seedTemCapas = [...seed.filmes, ...seed.series].some((t) => tituloTemPoster(t));
+
+  if (algumSemCapa && seedTemCapas) {
+    stored = mergeCatalog(stored, seed, 'seed-capa-repair');
+    stored = migrateCatalogMediaFields(stored);
+  }
+
+  const repaired = migrateCatalogMediaFields(stored);
+  saveCatalogToStorage(repaired);
+  return repaired;
+}
+
+/** Limpa cache local e recarrega a partir dos JSON em public/data. */
+export async function reloadCatalogFromFiles(): Promise<CatalogoCompleto> {
+  localStorage.removeItem(STORAGE_KEY);
+  seedLoadPromise = null;
+  const fresh = await loadSeedCatalog();
+  saveCatalogToStorage(fresh);
+  return fresh;
+}
+
+export function splitExports(catalog: CatalogoCompleto): {
+  filmes: Filme[];
+  series: Serie[];
+  generos: Genero[];
+  catalogo_completo: CatalogoCompleto;
+} {
+  return {
+    filmes: catalog.filmes,
+    series: catalog.series,
+    generos: catalog.generos,
+    catalogo_completo: catalog,
+  };
+}
+
+export function downloadJson(filename: string, data: unknown): void {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}

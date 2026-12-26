@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "version": 1,
+    "atualizadoEm": "2026-12-24T14:41:32.406130Z",
+    "origem": "demo-play-tv"
+  },
+  "generos": [
+    {
+      "id": "gen_acao",
+      "nome": "Ação",
+      "slug": "acao"
+    },
+    {
+      "id": "gen_aventura",
+      "nome": "Aventura",
+      "slug": "aventura"
+    },
+    {
+      "id": "gen_drama",
+      "nome": "Drama",
+      "slug": "drama"
+    },
+    {
+      "id": "gen_terror",
+      "nome": "Terror",
+      "slug": "terror"
+    }
+  ],
+  "filmes": [
+    {
+      "id": "demo-dune2",
+      "tipo": "movie",
+      "titulo": "Duna: Parte Dois",
+      "tituloOriginal": "Duna: Parte Dois",
+      "sinopse": "Paul Atreides une-se a Chani e aos Fremen nas guerras de Arrakis.",
+      "capa": "https://image.tmdb.org/t/p/w500/8LJJjLjAzAwXS40S5mx79PJ2jSs.jpg",
+      "imagemFundo": "https://image.tmdb.org/t/p/w1280/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg",
+      "ano": 2024,
+      "generos": [
+        "Ação",
+        "Aventura"
+      ],
+      "duracaoMin": 166,
+      "nota": 8.2,
+      "tmdbId": 693134,
+      "links": [],
+      "favorito": false,
+      "origemDados": "demo-tmdb-imagens",
+      "criadoEm": "2026-12-24T14:41:32.406130Z",
+      "atualizadoEm": "2026-12-24T14:41:32.406130Z"
+    },
+    {
+      "id": "demo-topgun",
+      "tipo": "movie",
+      "titulo": "Top Gun: Maverick",
+      "tituloOriginal": "Top Gun: Maverick",
+      "sinopse": "Maverick enfrenta seu passado enquanto treina uma nova geração.",
+      "capa": "https://image.tmdb.org/t/p/w500/kPbuLGVSJHATkW9fX9L3h1wM0Pa.jpg",
+      "imagemFundo": "https://image.tmdb.org/t/p/w1280/AaV1YIdWKnjAIAOe8UUKBFm327v.jpg",
+      "ano": 2022,
+      "generos": [
+        "Ação",
+        "Drama"
+      ],
+      "duracaoMin": 131,
+      "nota": 8.2,
+      "tmdbId": 361743,
+      "links": [],
+      "favorito": false,
+      "origemDados": "demo-tmdb-imagens",
+      "criadoEm": "2026-12-24T14:41:32.406130Z",
+      "atualizadoEm": "2026-12-24T14:41:32.406130Z"
+    },
+    {
+      "id": "demo-quiet",
+      "tipo": "movie",
+      "titulo": "Um Lugar Silencioso: Dia Um",
+      "tituloOriginal": "Um Lugar Silencioso: Dia Um",
+      "sinopse": "O início do terror silencioso em Nova York.",
+      "capa": "https://image.tmdb.org/t/p/w500/pN9BtzUeqPIKybAu9baihz6YzyO.jpg",
+      "imagemFundo": "https://image.tmdb.org/t/p/w1280/6XjMwQTvnICBz6TguiDKkDVHvgS.jpg",
+      "ano": 2024,
+      "generos": [
+        "Terror",
+        "Ficção científica"
+      ],
+      "duracaoMin": 100,
+      "nota": 8.2,
+      "tmdbId": 762441,
+      "links": [],
+      "favorito": false,
+      "origemDados": "demo-tmdb-imagens",
+      "criadoEm": "2026-12-24T14:41:32.406130Z",
+      "atualizadoEm": "2026-12-24T14:41:32.406130Z"
+    },
+    {
+      "id": "demo-indy",
+      "tipo": "movie",
+      "titulo": "Indiana Jones e a Relíquia do Destino",
+      "tituloOriginal": "Indiana Jones e a Relíquia do Destino",
+      "sinopse": "Indiana Jones em uma última aventura contra o tempo.",
+      "capa": "https://image.tmdb.org/t/p/w500/ohyBuxe8peJQSdoS5hw31VmKCZ4.jpg",
+      "imagemFundo": "https://image.tmdb.org/t/p/w1280/57JocxmicOoAMhkUSmdKBlpZWMT.jpg",
+      "ano": 2023,
+      "generos": [
+        "Ação",
+        "Aventura"
+      ],
+      "duracaoMin": 154,
+      "nota": 8.2,
+      "tmdbId": 335977,
+      "links": [],
+      "favorito": false,
+      "origemDados": "demo-tmdb-imagens",
+      "criadoEm": "2026-12-24T14:41:32.406130Z",
+      "atualizadoEm": "2026-12-24T14:41:32.406130Z"
+    },
+    {
+      "id": "demo-flash",
+      "tipo": "movie",
+      "titulo": "The Flash",
+      "tituloOriginal": "The Flash",
+      "sinopse": "Barry Allen altera o passado e cria um multiverso instável.",
+      "capa": "https://image.tmdb.org/t/p/w500/itYONYDHpJqTuu8BCXAtHxgpglq.jpg",
+      "imagemFundo": "https://image.tmdb.org/t/p/w1280/yF1eOkaYvwiORauRCPWznV9xVvi.jpg",
+      "ano": 2023,
+      "generos": [
+        "Ação",
+        "Aventura"
+      ],
+      "duracaoMin": 144,
+      "nota": 8.2,
+      "tmdbId": 298618,
+      "links": [],
+      "favorito": false,
+      "origemDados": "demo-tmdb-imagens",
+      "criadoEm": "2026-12-24T14:41:32.406130Z",
+      "atualizadoEm": "2026-12-24T14:41:32.406130Z"
+    }
+  ],
+  "series": []
+}

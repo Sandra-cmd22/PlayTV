@@ -1,0 +1,19 @@
+{
+  "name": "Play-TV",
+  "short_name": "Play-TV",
+  "description": "Catálogo e reprodução Play-TV",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070708",
+  "theme_color": "#070708",
+  "orientation": "any",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/play-tv-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

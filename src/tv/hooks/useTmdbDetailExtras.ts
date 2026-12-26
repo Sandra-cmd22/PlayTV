@@ -6,16 +6,31 @@ import {
   tmdbConfigured,
   type TmdbCastMember,
 } from '../../services/tmdb';
+import {
+  getTitleProfileElenco,
+  getTitleProfileSinopse,
+  setTitleProfileExtras,
+} from '../cache/titleProfileCache';
 
 export function useTmdbDetailExtras(titulo: AnyTitulo) {
-  const [sinopse, setSinopse] = useState(titulo.sinopse?.trim() || '');
-  const [elenco, setElenco] = useState<TmdbCastMember[]>([]);
+  const cachedSinopse = getTitleProfileSinopse(titulo.id);
+  const cachedElenco = getTitleProfileElenco(titulo.id);
+  const [sinopse, setSinopse] = useState(
+    titulo.sinopse?.trim() || cachedSinopse || '',
+  );
+  const [elenco, setElenco] = useState<TmdbCastMember[]>(cachedElenco ?? []);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setSinopse(titulo.sinopse?.trim() || '');
-    setElenco([]);
+    const baseSinopse = titulo.sinopse?.trim() || getTitleProfileSinopse(titulo.id) || '';
+    const baseElenco = getTitleProfileElenco(titulo.id) ?? [];
+    setSinopse(baseSinopse);
+    setElenco(baseElenco);
     if (!titulo.tmdbId || !tmdbConfigured()) return;
+
+    const needSinopse = !baseSinopse;
+    const needElenco = baseElenco.length === 0;
+    if (!needSinopse && !needElenco) return;
 
     const tipo: MediaTipo = titulo.tipo === 'series' ? 'series' : 'movie';
     let cancelled = false;
@@ -25,7 +40,7 @@ export function useTmdbDetailExtras(titulo: AnyTitulo) {
       try {
         const jobs: Promise<void>[] = [];
 
-        if (!titulo.sinopse?.trim()) {
+        if (needSinopse) {
           jobs.push(
             fetchTmdbDetails(titulo.tmdbId!, tipo).then((d) => {
               if (!cancelled && d.overview?.trim()) {
@@ -35,11 +50,13 @@ export function useTmdbDetailExtras(titulo: AnyTitulo) {
           );
         }
 
-        jobs.push(
-          fetchTmdbCredits(titulo.tmdbId!, tipo).then((cast) => {
-            if (!cancelled) setElenco(cast);
-          }),
-        );
+        if (needElenco) {
+          jobs.push(
+            fetchTmdbCredits(titulo.tmdbId!, tipo).then((cast) => {
+              if (!cancelled) setElenco(cast);
+            }),
+          );
+        }
 
         await Promise.all(jobs);
       } catch {
@@ -53,6 +70,14 @@ export function useTmdbDetailExtras(titulo: AnyTitulo) {
       cancelled = true;
     };
   }, [titulo.id, titulo.tmdbId, titulo.sinopse, titulo.tipo]);
+
+  useEffect(() => {
+    if (!sinopse && !elenco.length) return;
+    setTitleProfileExtras(titulo.id, {
+      sinopse: sinopse || undefined,
+      elenco: elenco.length ? elenco : undefined,
+    });
+  }, [titulo.id, sinopse, elenco]);
 
   return { sinopse, elenco, loading };
 }

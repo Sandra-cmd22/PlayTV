@@ -6,9 +6,12 @@ import { matchesGenero, matchesQuery, sortTitulos } from '../lib/search';
 import {
   CATALOG_SYNC_INTERVAL_MS,
   syncExternalCatalog,
+  type CatalogSyncResult,
 } from '../services/catalogSync';
+import { invalidateBrowseLayoutCache } from '../tv/cache/browseCache';
 import {
   bootstrapCatalog,
+  catalogoVazio,
   downloadJson,
   loadCatalogFromStorage,
   saveCatalogToStorage,
@@ -52,9 +55,13 @@ import type {
   VideoLink,
 } from '../types/catalog';
 
+function readInitialCatalog(): CatalogoCompleto {
+  return loadCatalogFromStorage() ?? catalogoVazio();
+}
+
 export function useCatalog() {
-  const [catalog, setCatalog] = useState<CatalogoCompleto | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [catalog, setCatalog] = useState<CatalogoCompleto | null>(readInitialCatalog);
+  const [loading] = useState(false);
   const [view, setView] = useState<AppView>('inicio');
   const [query, setQuery] = useState('');
   const [generoSlug, setGeneroSlug] = useState<string | null>(null);
@@ -68,66 +75,90 @@ export function useCatalog() {
   useEffect(() => {
     let cancelled = false;
 
-    const runRemoteSync = async (cat: CatalogoCompleto) => {
+    const runRemoteSync = async (cat: CatalogoCompleto): Promise<CatalogSyncResult> => {
       const sync = await syncExternalCatalog(cat);
-      if (cancelled) return cat;
-      setSyncRegistry(loadSyncRegistry());
+      if (!cancelled) setSyncRegistry(loadSyncRegistry());
       if (sync.updated && sync.catalog) {
+        invalidateBrowseLayoutCache();
         saveCatalogToStorage(sync.catalog);
-        return sync.catalog;
       }
-      return sync.catalog ?? cat;
+      return sync;
+    };
+
+    const normalizeCat = (raw: CatalogoCompleto): CatalogoCompleto => {
+      const migrated = migrateCatalogMediaFields(raw);
+      return {
+        ...migrated,
+        filmes: migrated.filmes.map((f) => aplicarFlagIncompleto(f)),
+        series: migrated.series.map((s) => aplicarFlagIncompleto(s)),
+      };
+    };
+
+    const persistSafe = (next: CatalogoCompleto) => {
+      try {
+        saveCatalogToStorage(next);
+      } catch {
+        /* quota / storage cheio */
+      }
     };
 
     (async () => {
-      let cat = await bootstrapCatalog();
-      if (cancelled) return;
-
-      cat = await runRemoteSync(cat);
-      if (cancelled) return;
-
-      cat = await classifyCatalogWithTmdb(cat);
-      if (cancelled) return;
-      cat = migrateCatalogMediaFields(cat);
-      cat = {
-        ...cat,
-        filmes: cat.filmes.map((f) => aplicarFlagIncompleto(f)),
-        series: cat.series.map((s) => aplicarFlagIncompleto(s)),
-      };
-      saveCatalogToStorage(cat);
-
-      if (!cancelled) {
-        setCatalog(cat);
-        setLoading(false);
+      let cat: CatalogoCompleto;
+      try {
+        cat = normalizeCat(await bootstrapCatalog());
+      } catch {
+        cat = normalizeCat(readInitialCatalog());
       }
+      if (cancelled) return;
+      setCatalog(cat);
 
-      const precisaImagens = [...cat.filmes, ...cat.series].some(
-        (t) =>
-          t.tmdbId &&
-          !posterForTitulo(t as AnyTitulo & Record<string, unknown>)?.trim(),
-      );
-
-      if (precisaImagens && tmdbConfigured() && !cancelled) {
-        setEnrichBusy(true);
-        setEnrichProgress({ done: 0, total: 0, errors: [] });
+      const runBackground = async () => {
         try {
-          let enriched = await enrichCatalogFromTmdb(cat, (p) => {
-            if (!cancelled) setEnrichProgress(p);
-          });
-          enriched = migrateCatalogMediaFields(enriched);
-          enriched = {
-            ...enriched,
-            filmes: enriched.filmes.map((f) => aplicarFlagIncompleto(f)),
-            series: enriched.series.map((s) => aplicarFlagIncompleto(s)),
-          };
-          saveCatalogToStorage(enriched);
-          if (!cancelled) setCatalog(enriched);
+          const sync = await runRemoteSync(cat);
+          if (cancelled) return;
+          if (sync.updated && sync.catalog) {
+            cat = normalizeCat(sync.catalog);
+            setCatalog(cat);
+            persistSafe(cat);
+            try {
+              cat = normalizeCat(await classifyCatalogWithTmdb(cat));
+              persistSafe(cat);
+              if (!cancelled) setCatalog(cat);
+            } catch {
+              /* classificação só após catálogo novo */
+            }
+          }
         } catch {
-          /* mantém catálogo sem enriquecer */
-        } finally {
-          if (!cancelled) setEnrichBusy(false);
+          /* sync opcional */
         }
-      }
+        if (cancelled) return;
+
+        const precisaImagens = [...cat.filmes, ...cat.series].some(
+          (t) =>
+            t.tmdbId &&
+            !posterForTitulo(t as AnyTitulo & Record<string, unknown>)?.trim(),
+        );
+
+        if (precisaImagens && tmdbConfigured() && !cancelled) {
+          setEnrichBusy(true);
+          setEnrichProgress({ done: 0, total: 0, errors: [] });
+          try {
+            const enriched = normalizeCat(
+              await enrichCatalogFromTmdb(cat, (p) => {
+                if (!cancelled) setEnrichProgress(p);
+              }),
+            );
+            persistSafe(enriched);
+            if (!cancelled) setCatalog(enriched);
+          } catch {
+            /* mantém catálogo sem enriquecer */
+          } finally {
+            if (!cancelled) setEnrichBusy(false);
+          }
+        }
+      };
+
+      void runBackground();
     })();
 
     return () => {
@@ -142,6 +173,7 @@ export function useCatalog() {
       const sync = await syncExternalCatalog(current);
       setSyncRegistry(loadSyncRegistry());
       if (sync.updated && sync.catalog) {
+        invalidateBrowseLayoutCache();
         saveCatalogToStorage(sync.catalog);
         setCatalog(sync.catalog);
       }

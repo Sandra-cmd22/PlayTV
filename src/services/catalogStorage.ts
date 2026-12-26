@@ -54,10 +54,27 @@ export function saveCatalogToStorage(catalog: CatalogoCompleto): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
 
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs = 12_000,
+  init?: RequestInit,
+): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...init, signal: controller.signal });
+    return res;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 async function loadJsonArray<T>(url: string): Promise<T[]> {
   try {
-    const res = await fetch(url);
-    if (!res.ok) return [];
+    const res = await fetchWithTimeout(url);
+    if (!res?.ok) return [];
     const data = await res.json();
     return Array.isArray(data) ? (data as T[]) : [];
   } catch {
@@ -74,8 +91,8 @@ function tituloTemPoster(t: Filme | Serie): boolean {
 async function loadSeedCatalogFromNetwork(): Promise<CatalogoCompleto> {
   let merged: Partial<CatalogoCompleto> = catalogoVazio();
   try {
-    const res = await fetch(publicAssetUrl('data/catalogo_completo.json'));
-    if (res.ok) {
+    const res = await fetchWithTimeout(publicAssetUrl('data/catalogo_completo.json'));
+    if (res?.ok) {
       merged = (await res.json()) as Partial<CatalogoCompleto>;
     }
   } catch {
@@ -102,10 +119,47 @@ export async function loadSeedCatalog(): Promise<CatalogoCompleto> {
   return seedLoadPromise;
 }
 
+function storedHasTitles(cat: CatalogoCompleto | null): boolean {
+  return Boolean(cat && (cat.filmes.length > 0 || cat.series.length > 0));
+}
+
+async function mergeSeedPostersIfNeeded(stored: CatalogoCompleto): Promise<CatalogoCompleto> {
+  try {
+    const seed = await loadSeedCatalog();
+    const seedHasTitles = seed.filmes.length > 0 || seed.series.length > 0;
+    if (!seedHasTitles) return stored;
+
+    const titulos = [...stored.filmes, ...stored.series];
+    const algumSemCapa = titulos.some((t) => !tituloTemPoster(t));
+    const seedTemCapas = [...seed.filmes, ...seed.series].some((t) => tituloTemPoster(t));
+    if (algumSemCapa && seedTemCapas) {
+      return migrateCatalogMediaFields(mergeCatalog(stored, seed, 'seed-capa-repair'));
+    }
+  } catch {
+    /* seed opcional */
+  }
+  return stored;
+}
+
+/** Catálogo local primeiro; JSON em public/data só quando necessário (não bloqueia a TV). */
 export async function bootstrapCatalog(): Promise<CatalogoCompleto> {
-  const seed = await loadSeedCatalog();
   let stored = loadCatalogFromStorage();
 
+  if (storedHasTitles(stored)) {
+    const repaired = migrateCatalogMediaFields(stored!);
+    void mergeSeedPostersIfNeeded(repaired).then((next) => {
+      if (next !== repaired) {
+        try {
+          saveCatalogToStorage(next);
+        } catch {
+          /* quota */
+        }
+      }
+    });
+    return repaired;
+  }
+
+  const seed = await loadSeedCatalog();
   const seedHasTitles = seed.filmes.length > 0 || seed.series.length > 0;
   const storedEmpty =
     !stored || (stored.filmes.length === 0 && stored.series.length === 0);
@@ -118,15 +172,6 @@ export async function bootstrapCatalog(): Promise<CatalogoCompleto> {
   if (storedEmpty && seedHasTitles) {
     saveCatalogToStorage(seed);
     return seed;
-  }
-
-  const titulos = [...stored.filmes, ...stored.series];
-  const algumSemCapa = titulos.some((t) => !tituloTemPoster(t));
-  const seedTemCapas = [...seed.filmes, ...seed.series].some((t) => tituloTemPoster(t));
-
-  if (algumSemCapa && seedTemCapas) {
-    stored = mergeCatalog(stored, seed, 'seed-capa-repair');
-    stored = migrateCatalogMediaFields(stored);
   }
 
   const repaired = migrateCatalogMediaFields(stored);

@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { isSerieParaUi } from '../../lib/mediaKind';
 import type { AnyTitulo, Temporada } from '../../types/catalog';
 import { fetchTmdbSeasonEpisodes, tmdbConfigured } from '../../services/tmdb';
+import {
+  getTitleProfileEpisodeMeta,
+  setTitleProfileEpisodeMeta,
+} from '../cache/titleProfileCache';
 
 export type EpisodeMetaKey = `${number}-${number}`;
 
@@ -17,10 +21,12 @@ export function episodeMetaKey(temporada: number, episodio: number): EpisodeMeta
 }
 
 export function useTmdbEpisodeMeta(titulo: AnyTitulo, temporadas: Temporada[]) {
-  const [meta, setMeta] = useState<Record<EpisodeMetaKey, EpisodeMeta>>({});
+  const cachedMeta = getTitleProfileEpisodeMeta(titulo.id);
+  const [meta, setMeta] = useState<Record<EpisodeMetaKey, EpisodeMeta>>(cachedMeta ?? {});
 
   useEffect(() => {
-    setMeta({});
+    const cached = getTitleProfileEpisodeMeta(titulo.id);
+    setMeta(cached ?? {});
     if (
       !isSerieParaUi(titulo) ||
       !titulo.tmdbId ||
@@ -29,6 +35,7 @@ export function useTmdbEpisodeMeta(titulo: AnyTitulo, temporadas: Temporada[]) {
     ) {
       return;
     }
+    if (cached && Object.keys(cached).length > 0) return;
 
     let cancelled = false;
 
@@ -50,7 +57,10 @@ export function useTmdbEpisodeMeta(titulo: AnyTitulo, temporadas: Temporada[]) {
           /* temporada indisponível no TMDB */
         }
       }
-      if (!cancelled) setMeta(next);
+      if (!cancelled) {
+        setMeta(next);
+        if (Object.keys(next).length) setTitleProfileEpisodeMeta(titulo.id, next);
+      }
     })();
 
     return () => {

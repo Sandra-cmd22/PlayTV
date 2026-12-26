@@ -421,13 +421,14 @@ body.tv-tizen-input {
   width: 52px;
   height: 52px;
   margin: 0 auto 1.35rem;
-  padding: 0.2rem;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.35);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   display: grid;
   place-items: center;
   cursor: pointer;
+  box-shadow: none;
 }
 
 .tv-logo-box__img {
@@ -1867,9 +1868,12 @@ body.tv-tizen-input {
 
 .tv-boot {
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
   display: grid;
   place-items: center;
   gap: 1rem;
+  background: var(--tv-bg);
   color: #fff;
 }
 

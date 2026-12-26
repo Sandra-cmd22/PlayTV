@@ -8,9 +8,14 @@ import {
 } from '../../lib/serieTemporadasUi';
 import type { Serie } from '../../types/catalog';
 import { tmdbConfigured } from '../../services/tmdb';
+import {
+  getTitleProfileTemporadas,
+  setTitleProfileTemporadas,
+} from '../cache/titleProfileCache';
 
 export function useSerieTemporadasParaUi(titulo: AnyTitulo, catalog: CatalogoCompleto | null) {
-  const [fromTmdb, setFromTmdb] = useState<Temporada[] | null>(null);
+  const cachedTemps = getTitleProfileTemporadas(titulo.id);
+  const [fromTmdb, setFromTmdb] = useState<Temporada[] | null>(cachedTemps ?? null);
   const [loading, setLoading] = useState(false);
 
   const base = useMemo(
@@ -21,8 +26,13 @@ export function useSerieTemporadasParaUi(titulo: AnyTitulo, catalog: CatalogoCom
   const isSeries = isSerieParaUi(titulo, catalog);
 
   useEffect(() => {
-    setFromTmdb(null);
+    const cached = getTitleProfileTemporadas(titulo.id);
+    setFromTmdb(cached ?? null);
     if (!isSeries || base.length > 0) {
+      setLoading(false);
+      return;
+    }
+    if (cached?.length) {
       setLoading(false);
       return;
     }
@@ -41,7 +51,10 @@ export function useSerieTemporadasParaUi(titulo: AnyTitulo, catalog: CatalogoCom
     setLoading(true);
     temporadasFromTmdbAndLinks(serie)
       .then((temps) => {
-        if (!cancelled) setFromTmdb(temps);
+        if (!cancelled) {
+          setFromTmdb(temps);
+          if (temps.length) setTitleProfileTemporadas(titulo.id, temps);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

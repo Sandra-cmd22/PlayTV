@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 flutter-tizen/
+PlayTV/
 .env
 .env.*
 !.env.example

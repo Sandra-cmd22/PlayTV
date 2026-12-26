@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import AdminApp from './admin/AdminApp';
+import { AppErrorBoundary } from './AppErrorBoundary';
 import TvApp from './tv/TvApp';
 
 const isAdmin =
@@ -11,6 +12,8 @@ const isAdmin =
 const isTizenTv = import.meta.env.VITE_PLATFORM === 'tizen' && !isAdmin;
 const tree = isAdmin ? <AdminApp /> : <TvApp />;
 
-createRoot(document.getElementById('root')!).render(
-  isTizenTv ? tree : <StrictMode>{tree}</StrictMode>,
+const wrapped = (
+  <AppErrorBoundary>{isTizenTv ? tree : <StrictMode>{tree}</StrictMode>}</AppErrorBoundary>
 );
+
+createRoot(document.getElementById('root')!).render(wrapped);

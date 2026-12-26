@@ -17,6 +17,13 @@ import {
   useFocusManager,
 } from './focus/FocusContext';
 import {
+  browseCacheFingerprint,
+  hydrateBrowseRows,
+  hydrateHeroItems,
+  readBrowseLayoutCache,
+  writeBrowseLayoutCache,
+} from './cache/browseCache';
+import {
   buildTvRows,
   generosParaSecao,
   genreLabel,
@@ -70,11 +77,11 @@ export default function TvApp() {
     return false;
   };
 
-  if (c.loading || !c.catalog) {
+  if (!c.catalog) {
     return (
       <div className="tv-boot">
         <div className="tv-boot__spinner" aria-hidden />
-        <p>{c.enrichBusy ? 'Buscando capas no TMDB…' : 'Carregando Play-TV…'}</p>
+        <p>Carregando Play-TV…</p>
       </div>
     );
   }
@@ -141,10 +148,36 @@ function TvAppBody({
     () => filtrarTitulosComReproducao(c.recentementeAdicionados),
     [c.recentementeAdicionados],
   );
-  const heroItems = useMemo(
-    () => (c.catalog ? heroCandidates(titulosTv, c.catalog) : []),
-    [c.catalog, titulosTv],
+
+  const titulosById = useMemo(
+    () => new Map(titulosTv.map((t) => [t.id, t])),
+    [titulosTv],
   );
+
+  const browseFp = useMemo(
+    () =>
+      browseCacheFingerprint({
+        catalog: c.catalog,
+        tituloCount: titulosTv.length,
+        section,
+        generoSlug: generoFiltroAtivo,
+        homeFilter,
+        recentIds: recentesTv.map((t) => t.id),
+      }),
+    [c.catalog, titulosTv.length, section, generoFiltroAtivo, homeFilter, recentesTv],
+  );
+
+  const heroItems = useMemo(() => {
+    if (!c.catalog) return [];
+    if (section === 'home' && tvNav !== 'search') {
+      const cached = readBrowseLayoutCache(browseFp);
+      if (cached) {
+        const hydrated = hydrateHeroItems(cached, titulosById);
+        if (hydrated) return hydrated;
+      }
+    }
+    return heroCandidates(titulosTv, c.catalog);
+  }, [browseFp, c.catalog, titulosTv, titulosById, section, tvNav]);
   const selectedCatalogKind = useMemo(() => {
     if (!c.selected || !c.catalog) return null;
     return catalogKindForId(c.catalog, c.selected.id);
@@ -157,6 +190,11 @@ function TvAppBody({
 
   const rows = useMemo(() => {
     if (!c.catalog || tvNav === 'search') return [];
+    const cached = readBrowseLayoutCache(browseFp);
+    if (cached) {
+      const hydrated = hydrateBrowseRows(cached, titulosById);
+      if (hydrated) return hydrated;
+    }
     return buildTvRows(
       c.catalog,
       titulosTv,
@@ -166,7 +204,24 @@ function TvAppBody({
       recentesTv,
       homeFilter,
     );
-  }, [c.catalog, titulosTv, favoritosTv, recentesTv, section, generoFiltroAtivo, tvNav, homeFilter]);
+  }, [
+    browseFp,
+    c.catalog,
+    titulosTv,
+    titulosById,
+    favoritosTv,
+    recentesTv,
+    section,
+    generoFiltroAtivo,
+    tvNav,
+    homeFilter,
+  ]);
+
+  useEffect(() => {
+    if (tvNav === 'search' || !c.catalog || rows.length === 0) return;
+    if (readBrowseLayoutCache(browseFp)) return;
+    writeBrowseLayoutCache(browseFp, heroItems, rows);
+  }, [browseFp, rows, heroItems, tvNav, c.catalog]);
 
   const searchResults = useMemo(() => {
     if (!c.query.trim()) return [];

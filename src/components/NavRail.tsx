@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../lib/publicAssetUrl';
 import type { AppView } from '../types/catalog';
 
 const ITEMS: { id: AppView; label: string; icon: string }[] = [
@@ -29,7 +30,7 @@ export function NavRail({ view, onChange, counts }: Props) {
       <div className="brand">
         <img
           className="brand__logo-img"
-          src="/play-tv-logo.png"
+          src={publicAssetUrl('playtvlogo.svg')}
           alt="Play-TV"
           width={36}
           height={36}

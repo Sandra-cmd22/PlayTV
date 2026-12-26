@@ -82,7 +82,7 @@ async function fetchJson<T>(url: string, timeoutMs = 25000): Promise<T | null> {
   }
 }
 
-async function fetchText(url: string, timeoutMs = 60000): Promise<string | null> {
+async function fetchText(url: string, timeoutMs = 20_000): Promise<string | null> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {

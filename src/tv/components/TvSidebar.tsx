@@ -3,7 +3,7 @@ import { useFocusable } from '../focus/useFocusable';
 import { publicAssetUrl } from '../../lib/publicAssetUrl';
 import { isTizenBuild } from '../platform/isTizenBuild';
 
-const LOGO_SRC = publicAssetUrl('play-tv-logo.png');
+const LOGO_SRC = publicAssetUrl('playtvlogo.svg');
 
 export type TvNav = 'home' | 'search' | 'movies' | 'series' | 'favorites' | 'browse';
 

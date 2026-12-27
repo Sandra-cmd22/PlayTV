@@ -1,0 +1,7 @@
+name = "playtv-media-proxy"
+main = "worker/index.ts"
+compatibility_date = "2024-11-01"
+
+# Conecte o repositório GitHub no Workers Builds com:
+# Build command:  npm run cf-worker:build
+# Deploy command: npx wrangler deploy

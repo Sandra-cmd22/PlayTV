@@ -342,23 +342,32 @@ function TvAppBody({
 
   const isGridSection = section !== 'home';
   const browseScrollRef = useRef<HTMLDivElement>(null);
+  const stageScrollRef = useRef<HTMLDivElement>(null);
   const [headerSolid, setHeaderSolid] = useState(false);
 
   useEffect(() => {
-    if (inDetail) {
+    if (!inDetail && section !== 'home') {
       setHeaderSolid(true);
       return;
     }
-    const el = browseScrollRef.current;
+
+    const el = inDetail ? stageScrollRef.current : browseScrollRef.current;
     if (!el) {
-      setHeaderSolid(section !== 'home');
+      setHeaderSolid(false);
       return;
     }
+
     const onScroll = () => setHeaderSolid(el.scrollTop > 36);
     el.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => el.removeEventListener('scroll', onScroll);
   }, [inDetail, section]);
+
+  useEffect(() => {
+    if (inDetail) {
+      stageScrollRef.current?.scrollTo(0, 0);
+    }
+  }, [inDetail, c.selected?.id]);
 
   return (
     <>
@@ -369,7 +378,10 @@ function TvAppBody({
         onQuery={c.setQuery}
         solid={headerSolid}
       />
-      <div className={`tv-stage${inDetail ? ' tv-stage--detail' : ''}`}>
+      <div
+        ref={stageScrollRef}
+        className={`tv-stage${inDetail ? ' tv-stage--detail' : ''}`}
+      >
         {c.selected ? (
           <TvDetail
             titulo={c.selected}
@@ -378,6 +390,7 @@ function TvAppBody({
             onClose={closeDetail}
             onToggleFavorito={() => c.toggleFavorito(c.selected!.id)}
             onPlay={onPlayLink}
+            onOpenTitle={openTitle}
           />
         ) : (
           <div className="tv-browse-scroll" ref={browseScrollRef}>

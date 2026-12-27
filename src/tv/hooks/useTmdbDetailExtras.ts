@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { pickTmdbSearchResult } from '../../lib/tmdbPosterCache';
 import type { AnyTitulo, MediaTipo } from '../../types/catalog';
 import {
+  durationFromTmdb,
   fetchTmdbCredits,
   fetchTmdbDetails,
+  fetchTmdbMovieCertification,
+  fetchTmdbSeriesCertification,
   posterUrl,
   searchTmdb,
   tmdbConfigured,
@@ -25,6 +28,8 @@ export interface TmdbDetailExtras {
   generos: string[];
   ano?: number;
   tituloOriginal?: string;
+  duracaoMin?: number;
+  classificacao?: string;
   loading: boolean;
 }
 
@@ -46,6 +51,8 @@ export function useTmdbDetailExtras(
   const [tituloOriginal, setTituloOriginal] = useState<string | undefined>(
     titulo.tituloOriginal,
   );
+  const [duracaoMin, setDuracaoMin] = useState<number | undefined>(titulo.duracaoMin);
+  const [classificacao, setClassificacao] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -58,6 +65,8 @@ export function useTmdbDetailExtras(
     setGeneros(titulo.generos?.length ? [...titulo.generos] : []);
     setAno(titulo.ano);
     setTituloOriginal(titulo.tituloOriginal);
+    setDuracaoMin(titulo.duracaoMin);
+    setClassificacao(undefined);
 
     if (!tmdbConfigured()) return;
 
@@ -81,28 +90,27 @@ export function useTmdbDetailExtras(
       if (orig && orig !== titulo.titulo && !titulo.tituloOriginal) {
         setTituloOriginal(orig);
       }
+      const dm = durationFromTmdb(d, media);
+      if (dm && !titulo.duracaoMin) setDuracaoMin(dm);
     };
 
     (async () => {
       try {
         if (titulo.tmdbId) {
-          const needSinopse = !baseSinopse;
-          const needElenco = baseElenco.length === 0;
-          const jobs: Promise<void>[] = [];
-          if (needSinopse || !titulo.capa) {
-            jobs.push(
-              fetchTmdbDetails(titulo.tmdbId, tipo).then((d) => {
-                if (!cancelled) applyDetails(d, tipo);
-              }),
-            );
-          }
-          if (needElenco) {
-            jobs.push(
-              fetchTmdbCredits(titulo.tmdbId, tipo).then((cast) => {
-                if (!cancelled) setElenco(cast);
-              }),
-            );
-          }
+          const jobs: Promise<void>[] = [
+            fetchTmdbDetails(titulo.tmdbId, tipo).then((d) => {
+              if (!cancelled) applyDetails(d, tipo);
+            }),
+            fetchTmdbCredits(titulo.tmdbId, tipo).then((cast) => {
+              if (!cancelled && cast.length) setElenco(cast);
+            }),
+            (tipo === 'movie'
+              ? fetchTmdbMovieCertification(titulo.tmdbId!)
+              : fetchTmdbSeriesCertification(titulo.tmdbId!)
+            ).then((cert) => {
+              if (!cancelled && cert) setClassificacao(cert);
+            }),
+          ];
           await Promise.all(jobs);
           return;
         }
@@ -129,6 +137,8 @@ export function useTmdbDetailExtras(
         if (cancelled) return;
         applyDetails(d, 'movie');
         if (cast.length) setElenco(cast);
+        const cert = await fetchTmdbMovieCertification(hit.id);
+        if (!cancelled && cert) setClassificacao(cert);
       } catch {
         /* TMDB indisponível */
       } finally {
@@ -149,6 +159,7 @@ export function useTmdbDetailExtras(
     titulo.tituloOriginal,
     titulo.generos,
     titulo.capa,
+    titulo.duracaoMin,
     enrichMovieByTitle,
   ]);
 
@@ -168,6 +179,8 @@ export function useTmdbDetailExtras(
     generos,
     ano,
     tituloOriginal,
+    duracaoMin,
+    classificacao,
     loading,
   };
 }

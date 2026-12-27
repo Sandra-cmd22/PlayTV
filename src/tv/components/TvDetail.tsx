@@ -14,10 +14,13 @@ import {
   episodeMetaKey,
   useTmdbEpisodeMeta,
 } from '../hooks/useTmdbEpisodeMeta';
+import { posterCoverBadges } from '../../lib/posterCoverBadges';
 import { formatRuntime } from '../lib/rows';
 import { IconPlay } from './IconPlay';
 import { useHeroAssets } from '../hooks/useHeroAssets';
+import { useTmdbDetailSuggestions } from '../hooks/useTmdbDetailSuggestions';
 import { TvHeroBackdrop } from './TvHeroBackdrop';
+import { TvRow } from './TvRow';
 import { TvSmartImage } from './TvSmartImage';
 
 function TvEpisodeFocusRow({
@@ -71,6 +74,7 @@ interface Props {
     episode?: PlayEpisodeInfo | null,
     episodioLinks?: VideoLink[],
   ) => void;
+  onOpenTitle: (id: string) => void;
 }
 
 export function TvDetail({
@@ -80,6 +84,7 @@ export function TvDetail({
   onClose,
   onToggleFavorito,
   onPlay,
+  onOpenTitle,
 }: Props) {
   const [epFocus, setEpFocus] = useState(1);
   const [seasonNum, setSeasonNum] = useState(1);
@@ -90,18 +95,9 @@ export function TvDetail({
   );
   const primaryLink = moviePlayLinks[0];
   const isSeries = catalogKind === 'series' && isSerieParaUi(titulo, catalog);
-  const { logoUrl: movieLogoUrl } = useHeroAssets(isSeries ? null : titulo);
+  const { logoUrl: movieLogoUrl, backdropUrls } = useHeroAssets(titulo);
   const tmdbExtras = useTmdbDetailExtras(titulo, !isSeries);
   const poster = posterForTitulo(tituloRec) || tmdbExtras.posterUrl;
-  const tituloParaBackdrop = useMemo(
-    () =>
-      ({
-        ...titulo,
-        capa: poster || titulo.capa,
-        imagemFundo: tmdbExtras.backdropUrl || titulo.imagemFundo,
-      }) as AnyTitulo,
-    [titulo, poster, tmdbExtras.backdropUrl],
-  );
   const { seasons, loading: seasonsLoading } = useSerieTemporadasParaUi(titulo, catalog);
   const showEpisodeUi = isSeries && serieDeveMostrarEpisodios(titulo, catalog);
   const allEps = useMemo(
@@ -109,8 +105,22 @@ export function TvDetail({
     [seasons],
   );
 
-  const { sinopse, elenco, generos: tmdbGeneros, ano: tmdbAno, tituloOriginal: tmdbOriginal, loading: tmdbLoading } =
-    tmdbExtras;
+  const {
+    sinopse,
+    elenco,
+    generos: tmdbGeneros,
+    ano: tmdbAno,
+    tituloOriginal: tmdbOriginal,
+    duracaoMin: tmdbDuracaoMin,
+    classificacao: tmdbClassificacao,
+    loading: tmdbLoading,
+  } = tmdbExtras;
+  const { row: suggestionsRow } = useTmdbDetailSuggestions(
+    titulo,
+    catalog,
+    catalogKind,
+    !isSeries,
+  );
   const epMeta = useTmdbEpisodeMeta(titulo, seasons);
   const tituloOriginalLinha = titulo.tituloOriginal || tmdbOriginal;
 
@@ -157,14 +167,31 @@ export function TvDetail({
   };
 
   const episodeCount = allEps.length;
-  const generosLinha = (titulo.generos?.length ? titulo.generos : tmdbGeneros).slice(0, 3);
+  const generosDisplay = titulo.generos?.length ? titulo.generos : tmdbGeneros;
   const anoLinha = titulo.ano ?? tmdbAno;
-  const metaParts = [
-    ...generosLinha,
-    titulo.duracaoMin ? formatRuntime(titulo.duracaoMin) : '',
-    isSeries && episodeCount > 0 ? `${episodeCount} episódios` : '',
+  const duracaoLinha = titulo.duracaoMin ?? tmdbDuracaoMin;
+  const qualityBadges = posterCoverBadges(moviePlayLinks).map((b) => b.label);
+  const metaPrimary = [
     anoLinha ? String(anoLinha) : '',
+    tmdbClassificacao ? `${tmdbClassificacao}+` : '',
+    duracaoLinha ? formatRuntime(duracaoLinha) : '',
+    isSeries && episodeCount > 0 ? `${episodeCount} episódios` : '',
   ].filter(Boolean);
+
+  const openSuggestion = (id: string) => {
+    if (id.startsWith('tmdb-suggest:')) {
+      const tmdbId = Number(id.slice('tmdb-suggest:'.length));
+      if (!Number.isFinite(tmdbId)) return;
+      const hit =
+        catalog?.filmes.find((f) => f.tmdbId === tmdbId) ??
+        catalog?.series.find((s) => s.tmdbId === tmdbId);
+      if (hit) onOpenTitle(hit.id);
+      return;
+    }
+    onOpenTitle(id);
+  };
+
+  const castFeatured = elenco.slice(0, 5);
 
   useEffect(() => {
     if (sortedSeasons.length) {
@@ -246,9 +273,66 @@ export function TvDetail({
     [seasonIndex, sortedSeasons],
   );
 
-  const castLine = elenco.length
-    ? elenco.map((c) => c.name).join(', ')
-    : '';
+  const proseBlock = (
+    <>
+      {sinopse ? (
+        <p className="tv-detail__synopsis">{sinopse}</p>
+      ) : tmdbLoading ? (
+        <p className="tv-detail__synopsis tv-detail__synopsis--muted">Carregando sinopse…</p>
+      ) : null}
+    </>
+  );
+
+  const metaBlock = (
+    <>
+      {metaPrimary.length > 0 || qualityBadges.length > 0 ? (
+        <div className="tv-detail__meta-cluster">
+          {metaPrimary.length > 0 ? (
+            <p className="tv-detail__meta-primary">{metaPrimary.join(' • ')}</p>
+          ) : null}
+          {qualityBadges.length > 0 ? (
+            <ul className="tv-detail__meta-badges" aria-label="Qualidade">
+              {qualityBadges.map((label) => (
+                <li key={label}>{label}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {generosDisplay.length > 0 ? (
+        <p className="tv-detail__genres">{generosDisplay.join(' • ')}</p>
+      ) : null}
+    </>
+  );
+
+  const castBlock =
+    castFeatured.length > 0 ? (
+      <section className="tv-detail__cast-row" aria-label="Elenco">
+        <h2 className="tv-detail__section-title">Elenco</h2>
+        <ul className="tv-detail__cast-list">
+          {castFeatured.map((person) => (
+            <li key={`${person.name}-${person.character ?? ''}`} className="tv-detail__cast-person">
+              <span className="tv-detail__cast-avatar">
+                {person.profileUrl ? (
+                  <img
+                    src={person.profileUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="tv-detail__cast-initial" aria-hidden>
+                    {person.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+              </span>
+              <span className="tv-detail__cast-name">{person.name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null;
 
   return (
     <div
@@ -257,7 +341,7 @@ export function TvDetail({
       aria-label={titulo.titulo}
     >
       <div className="tv-detail__backdrop" aria-hidden>
-        <TvHeroBackdrop item={tituloParaBackdrop} variant="detail" />
+        <TvHeroBackdrop item={titulo} variant="detail" heroUrls={backdropUrls} />
         <div className="tv-detail__shade" />
       </div>
       <div className="tv-detail__panel">
@@ -291,9 +375,7 @@ export function TvDetail({
             {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
               <p className="tv-detail__original">{tituloOriginalLinha}</p>
             ) : null}
-            {metaParts.length > 0 ? (
-              <p className="tv-detail__meta-line">{metaParts.join(' | ')}</p>
-            ) : null}
+            {metaBlock}
             <div className="tv-hero__cta-row tv-detail__masthead-cta">
               <button
                 ref={playF.ref as Ref<HTMLButtonElement>}
@@ -314,47 +396,28 @@ export function TvDetail({
                 onClick={onToggleFavorito}
                 tabIndex={favF.tabIndex}
               >
-                {titulo.favorito ? 'Salvo' : 'Salvar'}
+                {titulo.favorito ? 'Na lista' : 'Minha lista'}
               </button>
             </div>
           </header>
         ) : null}
-        <div className={`tv-detail__grid${isSeries ? '' : ' tv-detail__grid--movie-text'}`}>
-          {isSeries && poster ? (
-            <TvSmartImage
-              src={poster}
-              className="tv-detail__poster"
-              loading="eager"
-              fallbackLabel={titulo.titulo}
-            />
-          ) : null}
-          <div className="tv-detail__body">
-            <p className="tv-detail__type visually-hidden">
-              {isSeries ? 'Série' : 'Filme'}
-            </p>
-            {isSeries ? (
-              <>
-                <h1 className="tv-detail__title">{titulo.titulo}</h1>
-                {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
-                  <p className="tv-detail__original">{tituloOriginalLinha}</p>
-                ) : null}
-                {metaParts.length > 0 ? (
-                  <p className="tv-detail__meta-line">{metaParts.join(' | ')}</p>
-                ) : null}
-              </>
+        {isSeries ? (
+          <div className="tv-detail__grid tv-detail__grid--series">
+            {poster ? (
+              <TvSmartImage
+                src={poster}
+                className="tv-detail__poster"
+                loading="eager"
+                fallbackLabel={titulo.titulo}
+              />
             ) : null}
-            {sinopse ? (
-              <p className="tv-detail__synopsis">{sinopse}</p>
-            ) : !isSeries && tmdbLoading ? (
-              <p className="tv-detail__synopsis tv-detail__synopsis--muted">Carregando sinopse…</p>
-            ) : null}
-            {castLine ? (
-              <p className="tv-detail__cast">
-                <span className="tv-detail__cast-label">Elenco</span>
-                {castLine}
-              </p>
-            ) : null}
-            {isSeries ? (
+            <div className="tv-detail__head">
+              <p className="tv-detail__type visually-hidden">Série</p>
+              <h1 className="tv-detail__title">{titulo.titulo}</h1>
+              {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
+                <p className="tv-detail__original">{tituloOriginalLinha}</p>
+              ) : null}
+              {metaBlock}
               <div className="tv-detail__actions">
                 <button
                   ref={playF.ref as Ref<HTMLButtonElement>}
@@ -375,9 +438,12 @@ export function TvDetail({
                   onClick={onToggleFavorito}
                   tabIndex={favF.tabIndex}
                 >
-                  {titulo.favorito ? 'Salvo' : 'Salvar'}
+                  {titulo.favorito ? 'Na lista' : 'Minha lista'}
                 </button>
               </div>
+            </div>
+            {sinopse || tmdbLoading ? (
+              <div className="tv-detail__prose">{proseBlock}</div>
             ) : null}
             {showEpisodeUi && seasonsLoading && !seasons.length ? (
               <p className="tv-detail__eps-loading muted">Carregando episódios…</p>
@@ -481,8 +547,23 @@ export function TvDetail({
               </section>
             ) : null}
           </div>
-        </div>
+        ) : (
+          (sinopse || tmdbLoading) && (
+            <div className="tv-detail__prose tv-detail__prose--movie">{proseBlock}</div>
+          )
+        )}
+        {castBlock}
       </div>
+      {suggestionsRow ? (
+        <div className="tv-detail__suggestions">
+          <TvRow
+            row={suggestionsRow}
+            rowIndex={0}
+            onSelect={openSuggestion}
+            variant="carousel"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

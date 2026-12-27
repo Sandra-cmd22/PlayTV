@@ -6,7 +6,7 @@ import type { AnyTitulo } from '../../types/catalog';
 interface Props {
   item: AnyTitulo;
   variant?: 'hero' | 'detail';
-  /** URLs do hero (TMDB original/w1280); só variant hero. */
+  /** URLs em alta (original → w1280), mesma fonte que o banner da home. */
   heroUrls?: string[];
   isActive?: boolean;
   onExhausted?: () => void;
@@ -24,18 +24,15 @@ export function TvHeroBackdrop({
     variant === 'detail' ? 'tv-detail__bg tv-detail__bg--empty' : 'tv-hero__bg tv-hero__bg--empty';
   const rec = item as AnyTitulo & Record<string, unknown>;
 
-  const detailCandidates =
-    variant === 'detail'
-      ? (() => {
-          const primary = backdropForTitulo(rec);
-          const poster = posterForTitulo(rec);
-          const list = [...imageUrlAlternates(primary)];
-          if (poster && poster !== primary) list.push(...imageUrlAlternates(poster));
-          return [...new Set(list.filter(Boolean))];
-        })()
-      : [];
+  const detailFallback = (() => {
+    const primary = backdropForTitulo(rec);
+    const poster = posterForTitulo(rec);
+    const list = [...imageUrlAlternates(primary)];
+    if (poster && poster !== primary) list.push(...imageUrlAlternates(poster));
+    return [...new Set(list.filter(Boolean))];
+  })();
 
-  const candidates = variant === 'hero' ? heroUrls : detailCandidates;
+  const candidates = heroUrls.length > 0 ? heroUrls : detailFallback;
 
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -62,13 +59,12 @@ export function TvHeroBackdrop({
 
   const onLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
-      if (variant !== 'hero') return;
       const img = e.currentTarget;
-      if (!isValidHeroBackdropImage(img)) {
+      if (heroUrls.length > 0 && !isValidHeroBackdropImage(img)) {
         tryNext();
       }
     },
-    [variant, tryNext],
+    [heroUrls.length, tryNext],
   );
 
   if (!src) {

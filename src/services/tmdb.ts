@@ -71,6 +71,30 @@ export interface TmdbDetails {
   runtime?: number;
   episode_run_time?: number[];
   genres?: { id: number; name: string }[];
+  belongs_to_collection?: {
+    id: number;
+    name?: string;
+    poster_path?: string | null;
+    backdrop_path?: string | null;
+  } | null;
+}
+
+export interface TmdbCollectionPart {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path?: string | null;
+  release_date?: string;
+  first_air_date?: string;
+}
+
+export interface TmdbRecommendationItem {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path?: string | null;
+  release_date?: string;
+  first_air_date?: string;
 }
 
 export async function fetchTmdbDetails(
@@ -136,6 +160,7 @@ export function tituloOriginalFromTmdb(details: TmdbDetails, tipo: MediaTipo): s
 export interface TmdbCastMember {
   name: string;
   character?: string;
+  profileUrl?: string;
 }
 
 export interface TmdbEpisodeBrief {
@@ -216,9 +241,14 @@ export async function fetchTmdbCredits(
   tipo: MediaTipo,
 ): Promise<TmdbCastMember[]> {
   const segment = tipo === 'movie' ? 'movie' : 'tv';
-  const data = await tmdbFetch<{ cast?: { name?: string; character?: string; order?: number }[] }>(
-    `/${segment}/${tmdbId}/credits`,
-  );
+  const data = await tmdbFetch<{
+    cast?: {
+      name?: string;
+      character?: string;
+      order?: number;
+      profile_path?: string | null;
+    }[];
+  }>(`/${segment}/${tmdbId}/credits`);
   return (data.cast || [])
     .filter((c) => c?.name?.trim())
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
@@ -226,5 +256,56 @@ export async function fetchTmdbCredits(
     .map((c) => ({
       name: String(c.name).trim(),
       character: c.character?.trim() || undefined,
+      profileUrl: c.profile_path ? posterUrl(c.profile_path, 'w185') : undefined,
     }));
+}
+
+export async function fetchTmdbCollection(collectionId: number): Promise<{
+  name?: string;
+  parts: TmdbCollectionPart[];
+}> {
+  const data = await tmdbFetch<{ name?: string; parts?: TmdbCollectionPart[] }>(
+    `/collection/${collectionId}`,
+  );
+  return { name: data.name, parts: data.parts ?? [] };
+}
+
+export async function fetchTmdbRecommendations(
+  tmdbId: number,
+  tipo: MediaTipo,
+  limit = 18,
+): Promise<TmdbRecommendationItem[]> {
+  const segment = tipo === 'movie' ? 'movie' : 'tv';
+  const data = await tmdbFetch<{ results?: TmdbRecommendationItem[] }>(
+    `/${segment}/${tmdbId}/recommendations`,
+  );
+  return (data.results ?? []).filter((r) => r?.id).slice(0, limit);
+}
+
+export async function fetchTmdbMovieCertification(tmdbId: number): Promise<string | undefined> {
+  const data = await tmdbFetch<{
+    results?: {
+      iso_3166_1?: string;
+      release_dates?: { certification?: string }[];
+    }[];
+  }>(`/movie/${tmdbId}/release_dates`);
+  const country =
+    data.results?.find((r) => r.iso_3166_1 === 'BR') ??
+    data.results?.find((r) => r.iso_3166_1 === 'US');
+  for (const d of country?.release_dates ?? []) {
+    const c = d.certification?.trim();
+    if (c) return c;
+  }
+  return undefined;
+}
+
+export async function fetchTmdbSeriesCertification(tmdbId: number): Promise<string | undefined> {
+  const data = await tmdbFetch<{
+    results?: { iso_3166_1?: string; rating?: string }[];
+  }>(`/tv/${tmdbId}/content_ratings`);
+  const country =
+    data.results?.find((r) => r.iso_3166_1 === 'BR') ??
+    data.results?.find((r) => r.iso_3166_1 === 'US');
+  const rating = country?.rating?.trim();
+  return rating || undefined;
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { driveProxiedMediaUrl } from '../../lib/googleDriveResolve';
+import { isMediaProxyConfigured } from '../../lib/mediaProxy';
 import { playbackSourceForUrl } from '../../lib/playLinks';
 import type { AnyTitulo, VideoLink } from '../../types/catalog';
 import {
@@ -43,7 +44,9 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
   const driveProxySrc =
     playback.kind === 'drive' ? driveProxiedMediaUrl(playback.fileId) : null;
 
-  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('ready');
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>(() =>
+    playback.kind === 'drive' ? 'loading' : 'ready',
+  );
   const [error, setError] = useState('');
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);
@@ -101,12 +104,21 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
   }, [onClose]);
 
   useEffect(() => {
-    if (!isDrive || !driveProxySrc) return;
+    if (!isDrive) return;
+    if (!driveProxySrc) {
+      setPhase('error');
+      setError(
+        import.meta.env.PROD && !isMediaProxyConfigured()
+          ? 'Proxy de vídeo não configurado (VITE_MEDIA_PROXY_URL).'
+          : 'Não foi possível montar o link deste vídeo no Drive.',
+      );
+      return;
+    }
     setError('');
     setPhase('loading');
     const probe = async () => {
       try {
-        const head = await fetch(driveProxySrc, { method: 'HEAD' });
+        const head = await fetch(driveProxySrc, { method: 'HEAD', mode: 'cors' });
         const type = head.headers.get('content-type') ?? '';
         if (!head.ok || type.includes('text/html')) {
           setPhase('error');

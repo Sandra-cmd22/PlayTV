@@ -1,3 +1,8 @@
+import {
+  driveProxiedMediaPlaybackUrl,
+  driveProxiedStreamResolveUrl,
+} from './mediaProxy';
+
 const DRIVE_UA =
   'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/108.0.5359.1 TV Safari/537.36';
 
@@ -33,17 +38,14 @@ async function resolveDriveOnDevice(fileId: string): Promise<string> {
   return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 }
 
-/** Resolve URL de streaming MP4 (com token uuid quando o arquivo é grande). */
+/** Resolve URL direta do Drive (legendas / fallback). Prefere `/api/drive-stream` quando o proxy está ativo. */
 export async function resolveGoogleDriveStreamUrl(fileId: string): Promise<string> {
   const id = fileId.trim();
   if (!id) throw new Error('ID do Drive inválido');
 
-  const useOriginProxy = useDriveOriginProxy();
-
-  if (useOriginProxy) {
-    const streamApi = driveProxyApiUrl('/api/drive-stream', id);
-    if (!streamApi) return resolveDriveOnDevice(id);
-    const res = await fetch(streamApi);
+  const streamApi = driveProxiedStreamResolveUrl(id);
+  if (streamApi) {
+    const res = await fetch(streamApi, { mode: 'cors' });
     if (!res.ok) throw new Error('Falha ao resolver link do Drive');
     const data = (await res.json()) as { url?: string };
     if (!data.url) throw new Error('Resposta inválida do proxy Drive');
@@ -61,30 +63,9 @@ export function drivePreviewUrl(fileId: string): string {
   return `https://drive.google.com/file/d/${fileId.trim()}/preview`;
 }
 
-/** `vite dev` (proxy local), Cloudflare Worker (`VITE_MEDIA_PROXY_URL`) ou Firebase Functions na mesma origem. */
-function useDriveOriginProxy(): boolean {
-  return import.meta.env.VITE_PLATFORM !== 'tizen' && typeof window !== 'undefined';
-}
-
-/** URL base do Worker (sem barra final). Produção: obrigatório para Drive no Firebase Hosting. */
-export function mediaProxyBaseUrl(): string {
-  const ext =
-    import.meta.env.VITE_MEDIA_PROXY_URL?.trim() ||
-    import.meta.env.VITE_DRIVE_PROXY_BASE?.trim();
-  return ext?.replace(/\/$/, '') ?? '';
-}
-
-function driveProxyApiUrl(path: string, fileId: string): string | null {
-  const id = fileId.trim();
-  if (!id) return null;
-  const qs = `${path}?id=${encodeURIComponent(id)}`;
-  const base = mediaProxyBaseUrl();
-  if (base) return `${base}${qs}`;
-  if (import.meta.env.DEV) return qs;
-  return null;
-}
-
+/** URL de `<video src>` para arquivos Google Drive via proxy (`/api/drive-media`). */
 export function driveProxiedMediaUrl(fileId: string): string | null {
-  if (!useDriveOriginProxy()) return null;
-  return driveProxyApiUrl('/api/drive-media', fileId);
+  return driveProxiedMediaPlaybackUrl(fileId);
 }
+
+export { mediaProxyBaseUrl, isMediaProxyConfigured } from './mediaProxy';

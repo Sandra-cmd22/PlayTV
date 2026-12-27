@@ -84,7 +84,7 @@ export function FocusProvider({
     const active = document.activeElement;
     if (
       active instanceof HTMLElement &&
-      active.id !== 'tv-sidebar-search' &&
+      active.id !== 'tv-header-search' &&
       !active.classList.contains('tv-detail__link-input')
     ) {
       active.blur();

@@ -51,7 +51,11 @@ function HomeFilterTab({
 
 export function TvHomeFilter({ value, onChange }: Props) {
   return (
-    <div className="tv-home-filter" role="tablist" aria-label="Filtrar início">
+    <div
+      className="tv-home-filter"
+      role="tablist"
+      aria-label="Filtrar fileiras da página inicial"
+    >
       {OPTIONS.map((opt, i) => (
         <HomeFilterTab
           key={opt.id}

@@ -36,6 +36,14 @@ export const TvRow = memo(function TvRow({
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const isGrid = variant === 'grid';
+  const showCarouselNav = !isGrid;
+
+  const scrollRow = useCallback((dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(280, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }, []);
 
   return (
     <section
@@ -47,7 +55,19 @@ export const TvRow = memo(function TvRow({
           <h2 className="tv-row__title">{row.title}</h2>
         </div>
       ) : null}
-      <div className="tv-row__track-wrap">
+      <div
+        className={`tv-row__track-wrap${showCarouselNav ? ' tv-row__track-wrap--carousel' : ''}`}
+      >
+        {showCarouselNav ? (
+          <button
+            type="button"
+            className="tv-row__arrow tv-row__arrow--prev"
+            aria-label={`Títulos anteriores em ${row.title}`}
+            onClick={() => scrollRow(-1)}
+          >
+            ‹
+          </button>
+        ) : null}
         <div
           className={`tv-row__track${isGrid ? ' tv-row__track--grid' : ''}${hoverPreview ? ' tv-row__track--hover-preview' : ''}`}
           ref={trackRef}
@@ -68,6 +88,16 @@ export const TvRow = memo(function TvRow({
             />
           ))}
         </div>
+        {showCarouselNav ? (
+          <button
+            type="button"
+            className="tv-row__arrow tv-row__arrow--next"
+            aria-label={`Próximos títulos em ${row.title}`}
+            onClick={() => scrollRow(1)}
+          >
+            ›
+          </button>
+        ) : null}
       </div>
     </section>
   );

@@ -9,7 +9,7 @@ import { PlayScreen } from './components/PlayScreen';
 import { TvDetail } from './components/TvDetail';
 import { TvHero } from './components/TvHero';
 import { TvRow } from './components/TvRow';
-import { TvSidebar, type TvNav } from './components/TvSidebar';
+import { TvHeader, type TvNav } from './components/TvHeader';
 import { TvGenreFilter } from './components/TvGenreFilter';
 import { TvHomeFilter } from './components/TvHomeFilter';
 import {
@@ -110,7 +110,7 @@ export default function TvApp() {
       <FocusProvider
         initialSidebarId={sidebarIdForNav(tvNav)}
         onRequestSearchInput={() => {
-          const el = document.getElementById('tv-sidebar-search');
+          const el = document.getElementById('tv-header-search');
           if (el instanceof HTMLInputElement) el.focus();
           setTvNav('search');
         }}
@@ -341,10 +341,34 @@ function TvAppBody({
   closeDetailRef.current = closeDetail;
 
   const isGridSection = section !== 'home';
+  const browseScrollRef = useRef<HTMLDivElement>(null);
+  const [headerSolid, setHeaderSolid] = useState(false);
+
+  useEffect(() => {
+    if (inDetail) {
+      setHeaderSolid(true);
+      return;
+    }
+    const el = browseScrollRef.current;
+    if (!el) {
+      setHeaderSolid(section !== 'home');
+      return;
+    }
+    const onScroll = () => setHeaderSolid(el.scrollTop > 36);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [inDetail, section]);
 
   return (
     <>
-      <TvSidebar active={tvNav} onChange={onNav} query={c.query} onQuery={c.setQuery} />
+      <TvHeader
+        active={tvNav}
+        onChange={onNav}
+        query={c.query}
+        onQuery={c.setQuery}
+        solid={headerSolid}
+      />
       <div className={`tv-stage${inDetail ? ' tv-stage--detail' : ''}`}>
         {c.selected ? (
           <TvDetail
@@ -356,7 +380,7 @@ function TvAppBody({
             onPlay={onPlayLink}
           />
         ) : (
-          <div className="tv-browse-scroll">
+          <div className="tv-browse-scroll" ref={browseScrollRef}>
             {section === 'home' && (
               <TvHero
                 items={heroItems}
@@ -416,7 +440,7 @@ function TvAppBody({
               ))}
               {section === 'search' && !c.query.trim() && (
                 <p className="tv-empty tv-empty--search-hint">
-                  Digite na barra de busca à esquerda — título, ano ou gênero.
+                  Digite na busca no topo — título, ano ou gênero.
                 </p>
               )}
               {section === 'search' && c.query.trim() && !searchResults.length && (

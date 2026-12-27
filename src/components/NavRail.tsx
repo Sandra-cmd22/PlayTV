@@ -30,7 +30,7 @@ export function NavRail({ view, onChange, counts }: Props) {
       <div className="brand">
         <img
           className="brand__logo-img"
-          src={publicAssetUrl('playtvlogo.svg')}
+          src={publicAssetUrl('logo.png')}
           alt="Play-TV"
           width={36}
           height={36}

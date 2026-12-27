@@ -142,10 +142,12 @@ body,
 
 .tv-header__logo {
   justify-self: start;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: auto;
+  height: 2.65rem;
+  max-width: min(10.5rem, 32vw);
   padding: 0;
   border: none;
   background: transparent;
@@ -153,11 +155,25 @@ body,
 }
 
 .tv-header__logo-img {
-  width: 100%;
+  width: auto;
   height: 100%;
+  max-height: 2.65rem;
+  max-width: 100%;
   object-fit: contain;
+  object-position: left center;
   display: block;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+}
+
+@media (min-width: 900px) {
+  .tv-header__logo {
+    height: 3rem;
+    max-width: 12.5rem;
+  }
+
+  .tv-header__logo-img {
+    max-height: 3rem;
+  }
 }
 
 .tv-header__nav {

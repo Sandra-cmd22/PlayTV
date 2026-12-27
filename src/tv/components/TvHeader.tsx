@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { publicAssetUrl } from '../../lib/publicAssetUrl';
 
-const LOGO_SRC = publicAssetUrl('playtvlogo.svg');
+const LOGO_SRC = publicAssetUrl('logo.png');
 
 export type TvNav = 'home' | 'search' | 'movies' | 'series' | 'favorites' | 'browse';
 
@@ -51,7 +51,7 @@ export function TvHeader({ active, onChange, query, onQuery, solid = false }: Pr
           onClick={() => onChange('home')}
           aria-label="Play-TV — Início"
         >
-          <img className="tv-header__logo-img" src={LOGO_SRC} alt="" width={36} height={36} />
+          <img className="tv-header__logo-img" src={LOGO_SRC} alt="" width={168} height={48} />
         </button>
 
         <nav className="tv-header__nav" aria-label="Navegação principal">

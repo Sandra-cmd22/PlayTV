@@ -1,26 +1,37 @@
-# Proxy Drive na Cloudflare (site continua no Firebase)
+# Proxy Drive (Cloudflare) + app (Firebase)
 
-## Erro “Cannot modify Vite config”
+Dois deploys **separados** — não misturar.
 
-O painel Cloudflare estava com **Framework: Vite**. O `wrangler deploy` tenta alterar o `vite.config.ts` do Play-TV e falha.
+| O quê | Onde |
+|--------|------|
+| Site Play-TV (`dist/`) | Firebase Hosting → `npm run deploy:firebase` |
+| Proxy Drive (`worker/index.ts` só) | Worker `playtv-media-proxy` → `npx wrangler deploy` no repo do Worker |
 
-**Corrija no painel** (Workers & Pages → **playtv-media-proxy** → **Settings** → **Build**):
+O Firebase **não** faz rewrite para URL externa; o app chama `workers.dev` direto (CORS `*` no Worker).
 
-| Campo | Valor correto |
-|--------|----------------|
-| **Root directory** | *(vazio — raiz do repo)* |
-| **Framework preset** | **None** (não Vite) |
-| **Build command** | `npm ci && npm run cf-worker:build` |
-| **Deploy command** | `npx wrangler deploy --config worker/wrangler.toml` |
+## URL do proxy
 
-Não uses `npm run build` nem pasta `dist` neste projeto Cloudflare — isso é o **site** (Firebase). Aqui só sobe o ficheiro `worker/index.ts`.
+`https://playtv-media-proxy.sandrinhaoliveira86.workers.dev`
 
-## Depois do deploy
+Rotas: `/api/drive-stream?id=` e `/api/drive-media?id=`
 
-1. Copie a URL do Worker (ex.: `https://playtv-media-proxy.xxx.workers.dev`).
-2. No `.env` do Mac: `VITE_DRIVE_PROXY_BASE=https://playtv-media-proxy.xxx.workers.dev`
-3. `npm run build && npx firebase deploy --only hosting`
+## App Vite
 
-## Teste rápido
+No `.env` ou `.env.production` (antes do `npm run build`):
 
-Abrir no browser: `https://SUA-URL.workers.dev` → JSON com `"service": "playtv-media-proxy"`.
+```env
+VITE_MEDIA_PROXY_URL=https://playtv-media-proxy.sandrinhaoliveira86.workers.dev
+```
+
+Sem barra no final. O código está em `src/lib/googleDriveResolve.ts`.
+
+## Worker na Cloudflare (este repo ou pasta à parte)
+
+- **Não** usar preset Vite no Workers Builds.
+- **Build:** `npm run cf-worker:build` (no-op) ou vazio na pasta só-Worker.
+- **Deploy:** `npx wrangler deploy --config worker/wrangler.toml`
+- Sem `[assets]`, sem `vite build` no deploy do Worker.
+
+## CORS
+
+`Access-Control-Allow-Origin: *` está ok para vídeo público. Para restringir ao Firebase, no Worker troque `*` por `https://playtv-14591.web.app` (e preview domains se usar).

@@ -12,7 +12,9 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MESSAGING_SENDER_ID?: string;
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string;
-  /** URL do Worker Cloudflare, ex. https://playtv-media-proxy.SEU_SUBDOMINIO.workers.dev */
+  /** Worker Cloudflare (proxy Drive), sem barra final */
+  readonly VITE_MEDIA_PROXY_URL?: string;
+  /** @deprecated use VITE_MEDIA_PROXY_URL */
   readonly VITE_DRIVE_PROXY_BASE?: string;
 }
 

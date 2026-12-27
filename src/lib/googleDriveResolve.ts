@@ -41,7 +41,9 @@ export async function resolveGoogleDriveStreamUrl(fileId: string): Promise<strin
   const useOriginProxy = useDriveOriginProxy();
 
   if (useOriginProxy) {
-    const res = await fetch(`${driveProxyBase()}/api/drive-stream?id=${encodeURIComponent(id)}`);
+    const streamApi = driveProxyApiUrl('/api/drive-stream', id);
+    if (!streamApi) return resolveDriveOnDevice(id);
+    const res = await fetch(streamApi);
     if (!res.ok) throw new Error('Falha ao resolver link do Drive');
     const data = (await res.json()) as { url?: string };
     if (!data.url) throw new Error('Resposta inválida do proxy Drive');
@@ -59,18 +61,30 @@ export function drivePreviewUrl(fileId: string): string {
   return `https://drive.google.com/file/d/${fileId.trim()}/preview`;
 }
 
-/** Vite dev / Firebase Functions (mesma origem) ou Cloudflare Worker (`VITE_DRIVE_PROXY_BASE`). */
+/** `vite dev` (proxy local), Cloudflare Worker (`VITE_MEDIA_PROXY_URL`) ou Firebase Functions na mesma origem. */
 function useDriveOriginProxy(): boolean {
   return import.meta.env.VITE_PLATFORM !== 'tizen' && typeof window !== 'undefined';
 }
 
-function driveProxyBase(): string {
-  const ext = import.meta.env.VITE_DRIVE_PROXY_BASE?.trim().replace(/\/$/, '');
-  return ext ?? '';
+/** URL base do Worker (sem barra final). Produção: obrigatório para Drive no Firebase Hosting. */
+export function mediaProxyBaseUrl(): string {
+  const ext =
+    import.meta.env.VITE_MEDIA_PROXY_URL?.trim() ||
+    import.meta.env.VITE_DRIVE_PROXY_BASE?.trim();
+  return ext?.replace(/\/$/, '') ?? '';
+}
+
+function driveProxyApiUrl(path: string, fileId: string): string | null {
+  const id = fileId.trim();
+  if (!id) return null;
+  const qs = `${path}?id=${encodeURIComponent(id)}`;
+  const base = mediaProxyBaseUrl();
+  if (base) return `${base}${qs}`;
+  if (import.meta.env.DEV) return qs;
+  return null;
 }
 
 export function driveProxiedMediaUrl(fileId: string): string | null {
-  const id = fileId.trim();
-  if (!id || !useDriveOriginProxy()) return null;
-  return `${driveProxyBase()}/api/drive-media?id=${encodeURIComponent(id)}`;
+  if (!useDriveOriginProxy()) return null;
+  return driveProxyApiUrl('/api/drive-media', fileId);
 }

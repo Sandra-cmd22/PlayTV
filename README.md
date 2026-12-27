@@ -53,10 +53,7 @@ npm run deploy:firebase
 
 O site fica em `https://playtv-14591.web.app` (ou `.firebaseapp.com`). Catálogo e `localStorage` continuam como no modelo só-front; Firestore/Auth ficam para uma fase futura se precisar.
 
-**Player Drive em produção** (escolha uma):
-
-1. **Cloudflare Workers (grátis)** — projeto `playtv-media-proxy` em `worker/` + `wrangler.toml`. No painel Workers Builds: **Build** `npm run cf-worker:build`, **Deploy** `npx wrangler deploy`. Copie a URL (`https://playtv-media-proxy….workers.dev`) para `.env` → `VITE_DRIVE_PROXY_BASE=…` e rode `npm run deploy:firebase` (só Hosting).
-2. **Firebase Functions** — `functions/` + plano **Blaze**; `npm run deploy:firebase` com Hosting + Functions (sem `VITE_DRIVE_PROXY_BASE`).
+**Player Drive em produção:** Worker Cloudflare **à parte** (`playtv-media-proxy`). No `.env`: `VITE_MEDIA_PROXY_URL=https://….workers.dev`, depois `npm run deploy:firebase` (só Hosting). Ver [docs/CLOUDFLARE-WORKER.md](docs/CLOUDFLARE-WORKER.md). Opcional: `functions/` + plano Blaze (legado).
 
 ## Samsung Tizen (WGT)
 

@@ -39,11 +39,14 @@ async function resolveDriveOnDevice(fileId: string): Promise<string> {
 }
 
 /** Resolve URL direta do Drive (legendas / fallback). Prefere `/api/drive-stream` quando o proxy está ativo. */
-export async function resolveGoogleDriveStreamUrl(fileId: string): Promise<string> {
+export async function resolveGoogleDriveStreamUrl(
+  fileId: string,
+  driveResourceKey?: string,
+): Promise<string> {
   const id = fileId.trim();
   if (!id) throw new Error('ID do Drive inválido');
 
-  const streamApi = driveProxiedStreamResolveUrl(id);
+  const streamApi = driveProxiedStreamResolveUrl(id, driveResourceKey);
   if (streamApi) {
     const res = await fetch(streamApi, { mode: 'cors' });
     if (!res.ok) throw new Error('Falha ao resolver link do Drive');
@@ -64,8 +67,8 @@ export function drivePreviewUrl(fileId: string): string {
 }
 
 /** URL de `<video src>` para arquivos Google Drive via proxy (`/api/drive-media`). */
-export function driveProxiedMediaUrl(fileId: string): string | null {
-  return driveProxiedMediaPlaybackUrl(fileId);
+export function driveProxiedMediaUrl(fileId: string, driveResourceKey?: string): string | null {
+  return driveProxiedMediaPlaybackUrl(fileId, driveResourceKey);
 }
 
 export { mediaProxyBaseUrl, isMediaProxyConfigured } from './mediaProxy';

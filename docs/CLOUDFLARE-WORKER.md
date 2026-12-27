@@ -13,7 +13,9 @@ O Firebase **não** faz rewrite para URL externa; o app chama `workers.dev` dire
 
 `https://playtv-media-proxy.sandrinhaoliveira86.workers.dev`
 
-Rotas: `/api/drive-stream?id=` e `/api/drive-media?id=`
+Rotas: `/api/drive-stream?id=` e `/api/drive-media?id=` (opcional `&resourcekey=` para links do catálogo).
+
+Se vir `{"error":"drive_not_streamable"}`, o arquivo no Drive está inacessível (removido, privado ou link antigo). Atualize o `worker/index.ts` neste repo e rode **`npx wrangler deploy`** no projeto Cloudflare **playtv-media-proxy**.
 
 ## App Vite
 

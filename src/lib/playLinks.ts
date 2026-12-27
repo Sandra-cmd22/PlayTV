@@ -1,5 +1,5 @@
 import { isDriveFolderUrl } from './googleDriveResolve';
-import { createVideoLink, parseGoogleDriveFileId } from './hosting';
+import { createVideoLink, parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
 import type {
   AnyTitulo,
   Episodio,
@@ -328,7 +328,14 @@ export function isHlsUrl(url: string): boolean {
 
 export type PlaybackSource =
   | { kind: 'native'; src: string }
-  | { kind: 'drive'; fileId: string; previewSrc: string; directSrc: string; streamUrls: string[] }
+  | {
+      kind: 'drive';
+      fileId: string;
+      driveResourceKey?: string;
+      previewSrc: string;
+      directSrc: string;
+      streamUrls: string[];
+    }
   | { kind: 'gofile'; pageUrl: string; embedSrc: string }
   | { kind: 'embed'; src: string }
   | { kind: 'external'; src: string };
@@ -354,9 +361,11 @@ export function playbackSourceForUrl(url: string): PlaybackSource {
   const driveId = parseGoogleDriveFileId(clean);
   if (driveId) {
     const streamUrls = googleDriveStreamUrls(driveId);
+    const driveResourceKey = parseGoogleDriveResourceKey(clean);
     return {
       kind: 'drive',
       fileId: driveId,
+      driveResourceKey,
       previewSrc: `https://drive.google.com/file/d/${driveId}/preview`,
       directSrc: streamUrls[0] ?? `https://drive.google.com/uc?export=download&id=${driveId}`,
       streamUrls,

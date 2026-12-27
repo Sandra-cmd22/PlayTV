@@ -26,23 +26,36 @@ export function shouldUseDriveMediaProxy(): boolean {
   return true;
 }
 
-export function buildDriveProxyUrl(route: DriveProxyRoute, fileId: string): string | null {
+export function buildDriveProxyUrl(
+  route: DriveProxyRoute,
+  fileId: string,
+  driveResourceKey?: string,
+): string | null {
   const id = fileId.trim();
   if (!id) return null;
 
-  const path = `${route}?id=${encodeURIComponent(id)}`;
+  const qs = new URLSearchParams({ id });
+  const rk = driveResourceKey?.trim();
+  if (rk) qs.set('resourcekey', rk);
+  const path = `${route}?${qs.toString()}`;
   const base = mediaProxyBaseUrl();
   if (base) return `${base}${path}`;
   if (import.meta.env.DEV) return path;
   return null;
 }
 
-export function driveProxiedMediaPlaybackUrl(fileId: string): string | null {
+export function driveProxiedMediaPlaybackUrl(
+  fileId: string,
+  driveResourceKey?: string,
+): string | null {
   if (!shouldUseDriveMediaProxy()) return null;
-  return buildDriveProxyUrl('/api/drive-media', fileId);
+  return buildDriveProxyUrl('/api/drive-media', fileId, driveResourceKey);
 }
 
-export function driveProxiedStreamResolveUrl(fileId: string): string | null {
+export function driveProxiedStreamResolveUrl(
+  fileId: string,
+  driveResourceKey?: string,
+): string | null {
   if (!shouldUseDriveMediaProxy()) return null;
-  return buildDriveProxyUrl('/api/drive-stream', fileId);
+  return buildDriveProxyUrl('/api/drive-stream', fileId, driveResourceKey);
 }

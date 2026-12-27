@@ -1,4 +1,4 @@
-import { parseGoogleDriveFileId } from './hosting';
+import { parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
 import { driveProxiedMediaUrl, resolveGoogleDriveStreamUrl } from './googleDriveResolve';
 import type { AnyTitulo, VideoLink } from '../types/catalog';
 
@@ -54,10 +54,10 @@ export function srtToVtt(srt: string): string {
   return `WEBVTT\n\n${cues.join('\n\n')}\n`;
 }
 
-export function driveSubtitleProxyUrl(fileId: string): string | null {
+export function driveSubtitleProxyUrl(fileId: string, driveResourceKey?: string): string | null {
   const id = fileId.trim();
   if (!id) return null;
-  const media = driveProxiedMediaUrl(id);
+  const media = driveProxiedMediaUrl(id, driveResourceKey);
   if (!media) return null;
   return media.replace('/api/drive-media?', '/api/drive-subtitle?');
 }
@@ -67,7 +67,7 @@ export function subtitleUrlForPlayback(url: string): string | null {
   if (!clean) return null;
   const fileId = parseGoogleDriveFileId(clean);
   if (fileId) {
-    const proxied = driveSubtitleProxyUrl(fileId);
+    const proxied = driveSubtitleProxyUrl(fileId, parseGoogleDriveResourceKey(clean));
     if (proxied) return proxied;
   }
   if (clean.toLowerCase().includes('.vtt')) return clean;
@@ -142,7 +142,10 @@ export async function resolveSubtitleTracks(
     if (!fileId) continue;
 
     try {
-      const downloadUrl = await resolveGoogleDriveStreamUrl(fileId);
+      const downloadUrl = await resolveGoogleDriveStreamUrl(
+        fileId,
+        parseGoogleDriveResourceKey(url),
+      );
       const res = await fetch(downloadUrl);
       if (!res.ok) continue;
       const text = await res.text();

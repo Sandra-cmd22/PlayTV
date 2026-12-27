@@ -26,6 +26,17 @@ export function parseGoogleDriveFileId(url: string): string | undefined {
   return undefined;
 }
 
+/** Chave de partilha em links Drive (obrigatória para alguns arquivos). */
+export function parseGoogleDriveResourceKey(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    const rk = u.searchParams.get('resourcekey')?.trim();
+    return rk || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function buildDriveRefFromUrl(url: string): DriveAssetRef | undefined {
   const fileId = parseGoogleDriveFileId(url);
   if (!fileId) return undefined;

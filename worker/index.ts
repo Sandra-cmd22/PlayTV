@@ -1,6 +1,6 @@
 /**
- * Proxy Google Drive (mesma lógica do vite dev / Firebase Functions).
- * Hospede na Cloudflare Workers; no Firebase defina VITE_DRIVE_PROXY_BASE com a URL do worker.
+ * Proxy Google Drive — deploy separado (playtv-media-proxy).
+ * Query: id= (obrigatório), resourcekey= (opcional, links do catálogo).
  */
 
 const DRIVE_UA =
@@ -16,19 +16,48 @@ function corsHeaders(): HeadersInit {
   };
 }
 
-async function resolveDriveStreamOnServer(fileId: string): Promise<string> {
+function isStreamableContentType(ctype: string): boolean {
+  if (!ctype) return false;
+  if (ctype.includes('text/html')) return false;
+  if (ctype.includes('application/json')) return false;
+  if (ctype.includes('application/vnd.google-apps')) return false;
+  return true;
+}
+
+function driveDownloadCandidates(fileId: string, resourceKey?: string): string[] {
   const id = fileId.trim();
-  const landing = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download`;
+  const rk = resourceKey?.trim();
+  const mk = (base: URLSearchParams) => {
+    if (rk) base.set('resourcekey', rk);
+    return base;
+  };
+
+  const urls: string[] = [];
+  const u1 = mk(new URLSearchParams({ id, export: 'download' }));
+  urls.push(`https://drive.usercontent.google.com/download?${u1.toString()}`);
+
+  const u2 = mk(new URLSearchParams({ id, export: 'download', confirm: 't', authuser: '0' }));
+  urls.push(`https://drive.usercontent.google.com/download?${u2.toString()}`);
+
+  const u3 = new URLSearchParams({ export: 'download', confirm: 't', id });
+  if (rk) u3.set('resourcekey', rk);
+  urls.push(`https://drive.google.com/uc?${u3.toString()}`);
+
+  const u4 = new URLSearchParams({ export: 'download', id });
+  urls.push(`https://drive.google.com/uc?${u4.toString()}`);
+
+  return [...new Set(urls)];
+}
+
+async function resolveDriveStreamOnServer(fileId: string, resourceKey?: string): Promise<string> {
+  const id = fileId.trim();
+  const landing = driveDownloadCandidates(id, resourceKey)[0];
   const res = await fetch(landing, {
     headers: { Accept: 'text/html,application/xhtml+xml', 'User-Agent': DRIVE_UA },
     redirect: 'follow',
   });
   const type = res.headers.get('content-type') ?? '';
-  if (
-    type.includes('video/') ||
-    type.includes('application/octet-stream') ||
-    type.includes('application/mp4')
-  ) {
+  if (isStreamableContentType(type)) {
     return res.url || landing;
   }
   const html = await res.text();
@@ -37,38 +66,66 @@ async function resolveDriveStreamOnServer(fileId: string): Promise<string> {
   const parsedId = html.match(/name="id"\s+value="([^"]+)"/i)?.[1] ?? id;
   const params = new URLSearchParams({ id: parsedId, export: 'download', confirm });
   if (uuid) params.set('uuid', uuid);
+  if (resourceKey?.trim()) params.set('resourcekey', resourceKey.trim());
   return `https://drive.usercontent.google.com/download?${params.toString()}`;
 }
 
-function mergeCors(base: HeadersInit, extra: Headers): Headers {
-  const h = new Headers(base);
-  extra.forEach((v, k) => h.set(k, v));
-  return h;
-}
-
-async function handleDriveStream(id: string): Promise<Response> {
-  const url = await resolveDriveStreamOnServer(id);
-  return Response.json({ url }, { headers: corsHeaders() });
-}
-
-async function handleDriveMedia(id: string, request: Request): Promise<Response> {
-  const streamUrl = await resolveDriveStreamOnServer(id);
+async function fetchUpstream(
+  streamUrl: string,
+  request: Request,
+): Promise<Response> {
   const headers: Record<string, string> = {
     'User-Agent': DRIVE_UA,
     Accept: '*/*',
   };
   const range = request.headers.get('Range');
+  const method = request.method === 'HEAD' ? 'GET' : request.method;
   if (range) headers.Range = range;
+  else if (method === 'GET' && request.method === 'HEAD') headers.Range = 'bytes=0-0';
 
-  const upstream = await fetch(streamUrl, { headers, redirect: 'follow' });
+  return fetch(streamUrl, { headers, redirect: 'follow' });
+}
+
+async function openDriveStream(
+  fileId: string,
+  resourceKey: string | undefined,
+  request: Request,
+): Promise<Response> {
+  const primary = await resolveDriveStreamOnServer(fileId, resourceKey);
+  const candidates = [
+    primary,
+    ...driveDownloadCandidates(fileId, resourceKey).filter((u) => u !== primary),
+  ];
+
+  for (const url of candidates) {
+    const upstream = await fetchUpstream(url, request);
+    const ctype = upstream.headers.get('content-type') ?? '';
+    if (upstream.ok && isStreamableContentType(ctype)) {
+      return upstream;
+    }
+    await upstream.body?.cancel();
+  }
+
+  return new Response(JSON.stringify({ error: 'drive_not_streamable' }), {
+    status: 502,
+    headers: { 'Content-Type': 'application/json', ...corsHeaders() },
+  });
+}
+
+async function handleDriveStream(id: string, resourceKey?: string): Promise<Response> {
+  const url = await resolveDriveStreamOnServer(id, resourceKey);
+  return Response.json({ url }, { headers: corsHeaders() });
+}
+
+async function handleDriveMedia(
+  id: string,
+  resourceKey: string | undefined,
+  request: Request,
+): Promise<Response> {
+  const upstream = await openDriveStream(id, resourceKey, request);
   const ctype = upstream.headers.get('content-type') ?? '';
-
-  if (!upstream.ok || ctype.includes('text/html')) {
-    const status = upstream.ok && ctype.includes('text/html') ? 502 : upstream.status;
-    return Response.json(
-      { error: 'drive_not_streamable' },
-      { status, headers: corsHeaders() },
-    );
+  if (!upstream.ok || !isStreamableContentType(ctype)) {
+    return upstream;
   }
 
   const out = new Headers(corsHeaders());
@@ -77,25 +134,8 @@ async function handleDriveMedia(id: string, request: Request): Promise<Response>
     if (v) out.set(key, v);
   }
 
-  return new Response(upstream.body, { status: upstream.status, headers: out });
-}
-
-async function handleDriveMediaHead(id: string): Promise<Response> {
-  const streamUrl = await resolveDriveStreamOnServer(id);
-  const probe = await fetch(streamUrl, {
-    method: 'HEAD',
-    headers: { 'User-Agent': DRIVE_UA },
-    redirect: 'follow',
-  });
-  const ctype = probe.headers.get('content-type') ?? '';
-  if (!probe.ok || ctype.includes('text/html')) {
-    return new Response(null, { status: 502, headers: corsHeaders() });
-  }
-  const out = mergeCors(corsHeaders(), new Headers());
-  if (ctype) out.set('Content-Type', ctype);
-  const len = probe.headers.get('content-length');
-  if (len) out.set('Content-Length', len);
-  return new Response(null, { status: 200, headers: out });
+  const body = request.method === 'HEAD' ? null : upstream.body;
+  return new Response(body, { status: upstream.status, headers: out });
 }
 
 export default {
@@ -119,6 +159,7 @@ export default {
     }
 
     const id = url.searchParams.get('id')?.trim() ?? '';
+    const resourceKey = url.searchParams.get('resourcekey')?.trim() || undefined;
     if (!id) {
       return Response.json({ error: 'missing id' }, { status: 400, headers: corsHeaders() });
     }
@@ -128,14 +169,13 @@ export default {
         if (request.method !== 'GET') {
           return new Response('Method not allowed', { status: 405, headers: corsHeaders() });
         }
-        return await handleDriveStream(id);
+        return await handleDriveStream(id, resourceKey);
       }
 
-      if (request.method === 'HEAD') return await handleDriveMediaHead(id);
-      if (request.method !== 'GET') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
         return new Response('Method not allowed', { status: 405, headers: corsHeaders() });
       }
-      return await handleDriveMedia(id, request);
+      return await handleDriveMedia(id, resourceKey, request);
     } catch (e) {
       return Response.json({ error: String(e) }, { status: 502, headers: corsHeaders() });
     }

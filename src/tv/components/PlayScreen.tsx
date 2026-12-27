@@ -42,7 +42,9 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
   const hideTimer = useRef<number | null>(null);
 
   const driveProxySrc =
-    playback.kind === 'drive' ? driveProxiedMediaUrl(playback.fileId) : null;
+    playback.kind === 'drive'
+      ? driveProxiedMediaUrl(playback.fileId, playback.driveResourceKey)
+      : null;
 
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>(() =>
     playback.kind === 'drive' ? 'loading' : 'ready',
@@ -120,15 +122,28 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
       try {
         const head = await fetch(driveProxySrc, { method: 'HEAD', mode: 'cors' });
         const type = head.headers.get('content-type') ?? '';
-        if (!head.ok || type.includes('text/html')) {
+        if (!head.ok || type.includes('text/html') || type.includes('application/json')) {
+          let msg =
+            'Este vídeo não está disponível no Google Drive (link morto, removido ou sem partilha “qualquer pessoa com o link”).';
+          if (type.includes('application/json')) {
+            try {
+              const body = (await head.json()) as { error?: string };
+              if (body.error === 'drive_not_streamable') {
+                msg =
+                  'O Google Drive não liberou este arquivo para streaming. Verifique se o ficheiro ainda existe e está partilhado como “Qualquer pessoa com o link”.';
+              }
+            } catch {
+              /* ignore */
+            }
+          }
           setPhase('error');
-          setError('Não foi possível reproduzir este vídeo.');
+          setError(msg);
           return;
         }
         setPhase('ready');
       } catch {
         setPhase('error');
-        setError('Não foi possível reproduzir este vídeo.');
+        setError('Não foi possível ligar ao servidor de vídeo. Tente outro filme ou mais tarde.');
       }
     };
     void probe();

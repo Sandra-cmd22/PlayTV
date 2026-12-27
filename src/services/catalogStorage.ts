@@ -2,7 +2,7 @@ import { GENEROS_PADRAO } from '../data/generosPadrao';
 import { publicAssetUrl } from '../lib/publicAssetUrl';
 import { posterForTitulo } from '../lib/mediaImages';
 import type { CatalogoCompleto, Filme, Genero, Serie } from '../types/catalog';
-import { mergeCatalog, migrateCatalogMediaFields } from './importExport';
+import { mergeCatalog, migrateCatalogMediaFields, parseCatalogJson } from './importExport';
 
 const STORAGE_KEY = 'playtv_catalog_v1';
 
@@ -186,6 +186,40 @@ export async function reloadCatalogFromFiles(): Promise<CatalogoCompleto> {
   const fresh = await loadSeedCatalog();
   saveCatalogToStorage(fresh);
   return fresh;
+}
+
+const SYNC_CACHE_KEYS = [
+  'playtv_sync_state_v1',
+  'playtv_sync_cache_json_v1',
+  'playtv_sync_cache_meta_v1',
+] as const;
+
+function clearCatalogSyncCache(): void {
+  for (const key of SYNC_CACHE_KEYS) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/** Notebook/dev: lê acervo_playtv.json e substitui o catálogo local (limpa cache de sync). */
+export async function reloadCatalogFromAcervo(): Promise<CatalogoCompleto> {
+  localStorage.removeItem(STORAGE_KEY);
+  seedLoadPromise = null;
+  clearCatalogSyncCache();
+
+  const res = await fetchWithTimeout(publicAssetUrl('catalogo/acervo_playtv.json'), 25_000, {
+    cache: 'no-store',
+  });
+  if (!res?.ok) {
+    throw new Error('Não foi possível carregar catalogo/acervo_playtv.json');
+  }
+  const text = await res.text();
+  const parsed = migrateCatalogMediaFields(parseCatalogJson(text));
+  saveCatalogToStorage(parsed);
+  return parsed;
 }
 
 export function splitExports(catalog: CatalogoCompleto): {

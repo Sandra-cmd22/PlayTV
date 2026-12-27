@@ -1,0 +1,17 @@
+Relatório — expansão de pastas Drive (séries)
+Modo: APLICADO no catálogo
+Séries com pasta analisadas: 1
+
+## O Corpo (VtASk4rsQgkan6MnD6bQ)
+   Pasta: https://drive.google.com/drive/folders/1kwOdKtWoalkYyUjrSsBMpqwYk8extASA
+   Crawl: 1 pastas, 8 vídeos confirmados (MIME+ext)
+   Episódios mapeados: 8
+   Links novos (estimativa): 8
+   - S01E01 → 1Nt_QrHd5GxSEjskAJSEQ6ED3iRLMLwyS  S01E01.mkv
+   - S01E02 → 1jxMN20yfBrjo3te8XB2qDgIfceMHG0Dn  S01E02.mkv
+   - S01E03 → 1gq2LwgSVeh5MHbSsZsX12MDEF5OVs8gv  S01E03.mkv
+   - S01E04 → 1_U6jcTYNs7iJsoe66yKjgKSJ7ojGM_b9  S01E04.mkv
+   - S01E05 → 18up_OoIvYngbW4T2yFkKqfK8ATPCwGmf  S01E05.mkv
+   - S01E06 → 1cykGusHN0zlBUjEjllPKDjay34GzV3FD  S01E06.mkv
+   - S01E07 → 1KJcmbdFQsXwZrL1_iIRW7FYygXHK4xuU  S01E07.mkv
+   - S01E08 → 1029tqEUn8zgVWBWrCYL2MtdQRhoLNS4J  S01E08.mkv

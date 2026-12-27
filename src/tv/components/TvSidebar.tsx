@@ -1,7 +1,6 @@
 import { useRef, type ReactNode, type Ref } from 'react';
 import { useFocusable } from '../focus/useFocusable';
 import { publicAssetUrl } from '../../lib/publicAssetUrl';
-import { isTizenBuild } from '../platform/isTizenBuild';
 
 const LOGO_SRC = publicAssetUrl('playtvlogo.svg');
 
@@ -150,7 +149,6 @@ export function TvSidebar({ active, onChange, query, onQuery }: Props) {
         className="tv-logo-box"
         onClick={() => onChange('home')}
         aria-label="Início"
-        tabIndex={isTizenBuild() ? -1 : undefined}
       >
         <img className="tv-logo-box__img" src={LOGO_SRC} alt="" width={44} height={44} />
       </button>
@@ -188,7 +186,6 @@ export function TvSidebar({ active, onChange, query, onQuery }: Props) {
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            tabIndex={isTizenBuild() ? -1 : undefined}
           />
           {query.trim() ? (
             <button
@@ -231,7 +228,7 @@ export function TvSidebar({ active, onChange, query, onQuery }: Props) {
           label="Catálogo"
           active={active === 'browse'}
           onClick={() => onChange('browse')}
-          className={isTizenBuild() ? '' : 'tv-sidebar__btn--bottom'}
+          className="tv-sidebar__btn--bottom"
         >
           <IconGrid />
         </NavBtn>

@@ -1,12 +1,15 @@
 import { parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
-import { driveProxiedMediaUrl, resolveGoogleDriveStreamUrl } from './googleDriveResolve';
+import { buildDriveProxyUrl } from './mediaProxy';
+import { resolveGoogleDriveStreamUrl } from './googleDriveResolve';
+import { fetchSubdlSubtitleTracks } from '../services/subdl';
 import type { AnyTitulo, VideoLink } from '../types/catalog';
+import type { PlayEpisodeInfo } from '../tv/play/types';
 
 export interface ResolvedSubtitleTrack {
-  key: string;
+  id: string;
   label: string;
   lang: string;
-  /** URL utilizável em &lt;track src&gt; (mesma origem ou VTT remoto). */
+  /** Blob ou URL do proxy — uso em &lt;track src&gt; */
   vttUrl: string;
 }
 
@@ -33,7 +36,7 @@ export function isSubtitleLink(link: VideoLink): boolean {
   return Boolean(label && SUBTITLE_LABEL.test(label) && isSubtitleFileUrl(url));
 }
 
-/** Converte SRT básico para WebVTT (navegador não lê SRT nativamente). */
+/** Converte SRT básico para WebVTT (navegador usa WebVTT). */
 export function srtToVtt(srt: string): string {
   const normalized = srt.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const blocks = normalized.split(/\n\n+/);
@@ -54,28 +57,69 @@ export function srtToVtt(srt: string): string {
   return `WEBVTT\n\n${cues.join('\n\n')}\n`;
 }
 
-export function driveSubtitleProxyUrl(fileId: string, driveResourceKey?: string): string | null {
-  const id = fileId.trim();
-  if (!id) return null;
-  const media = driveProxiedMediaUrl(id, driveResourceKey);
-  if (!media) return null;
-  return media.replace('/api/drive-media?', '/api/drive-subtitle?');
+function subtitleLangFromLabel(label: string): string {
+  if (/english|\(en\)|\ben\b/i.test(label)) return 'en';
+  if (/portugu|pt-br|\bpt\b/i.test(label)) return 'pt';
+  return 'pt';
 }
 
-export function subtitleUrlForPlayback(url: string): string | null {
+/** Rótulo no menu de legendas (mesmo estilo do áudio). */
+export function subtitleMenuLabel(label: string, lang: string): string {
+  const t = label.trim();
+  const low = t.toLowerCase();
+  const isCc = /\bcc\b|closed\s*caption/i.test(low);
+  if (/portugu|pt-br|\bpt\b/i.test(low)) {
+    return isCc ? 'Português (CC)' : 'Português';
+  }
+  if (/english|\(en\)|\ben\b/i.test(low)) {
+    return isCc ? 'English (CC)' : 'English';
+  }
+  if (t) return t;
+  return lang === 'en' ? 'English' : 'Português';
+}
+
+async function fetchSubtitleTextFromUrl(url: string): Promise<string | null> {
   const clean = url.trim();
   if (!clean) return null;
+
   const fileId = parseGoogleDriveFileId(clean);
+  const resourceKey = parseGoogleDriveResourceKey(clean);
+
   if (fileId) {
-    const proxied = driveSubtitleProxyUrl(fileId, parseGoogleDriveResourceKey(clean));
-    if (proxied) return proxied;
+    const proxy = buildDriveProxyUrl('/api/drive-subtitle', fileId, resourceKey);
+    if (proxy) {
+      const res = await fetch(proxy, { mode: 'cors' });
+      if (res.ok) return res.text();
+    }
+    try {
+      const direct = await resolveGoogleDriveStreamUrl(fileId, resourceKey);
+      const res = await fetch(direct);
+      if (res.ok) return res.text();
+    } catch {
+      /* fallback */
+    }
+    return null;
   }
-  if (clean.toLowerCase().includes('.vtt')) return clean;
+
+  if (/^https?:\/\//i.test(clean)) {
+    const res = await fetch(clean);
+    if (res.ok) return res.text();
+  }
   return null;
 }
 
-/** Legendas associadas ao vídeo (outros links do título + subtitleUrl do link ativo). */
-export function collectSubtitleSources(titulo: AnyTitulo, videoLink: VideoLink): { url: string; label: string }[] {
+function toVttBlobUrl(raw: string): string {
+  const text = raw.trimStart().startsWith('WEBVTT') ? raw : srtToVtt(raw);
+  const blob = new Blob([text], { type: 'text/vtt' });
+  return URL.createObjectURL(blob);
+}
+
+/** Legendas do link ativo, outros links do episódio/título e campos do catálogo. */
+export function collectSubtitleSources(
+  titulo: AnyTitulo,
+  videoLink: VideoLink,
+  episodioLinks: VideoLink[] = [],
+): { url: string; label: string }[] {
   const out: { url: string; label: string }[] = [];
   const seen = new Set<string>();
 
@@ -88,10 +132,15 @@ export function collectSubtitleSources(titulo: AnyTitulo, videoLink: VideoLink):
   };
 
   if (videoLink.subtitleUrl) {
-    push(videoLink.subtitleUrl, 'Legenda');
+    push(videoLink.subtitleUrl, videoLink.label || 'Legenda');
   }
 
-  const all = titulo.links || [];
+  for (const l of episodioLinks) {
+    if (l.subtitleUrl) push(l.subtitleUrl, l.label || 'Legenda');
+    if (isSubtitleLink(l)) push(l.subtitleUrl || l.url, l.label || 'Legenda');
+  }
+
+  const all = [...(titulo.links || []), ...episodioLinks];
   for (const l of all) {
     if (l.id === videoLink.id) continue;
     if (isSubtitleLink(l)) {
@@ -122,46 +171,89 @@ export function collectSubtitleSources(titulo: AnyTitulo, videoLink: VideoLink):
 export async function resolveSubtitleTracks(
   titulo: AnyTitulo,
   videoLink: VideoLink,
+  episodioLinks: VideoLink[] = [],
+  episode?: PlayEpisodeInfo | null,
 ): Promise<ResolvedSubtitleTrack[]> {
-  const sources = collectSubtitleSources(titulo, videoLink);
+  const sources = collectSubtitleSources(titulo, videoLink, episodioLinks);
   const tracks: ResolvedSubtitleTrack[] = [];
+  const seenIds = new Set<string>();
+
+  const pushTrack = (tr: ResolvedSubtitleTrack) => {
+    if (seenIds.has(tr.id)) return;
+    seenIds.add(tr.id);
+    tracks.push(tr);
+  };
 
   for (const { url, label } of sources) {
-    const proxy = subtitleUrlForPlayback(url);
-    if (proxy) {
-      tracks.push({
-        key: proxy,
-        label,
-        lang: /en|eng/i.test(label) ? 'en' : 'pt',
-        vttUrl: proxy,
-      });
-      continue;
-    }
-
-    const fileId = parseGoogleDriveFileId(url);
-    if (!fileId) continue;
-
     try {
-      const downloadUrl = await resolveGoogleDriveStreamUrl(
-        fileId,
-        parseGoogleDriveResourceKey(url),
-      );
-      const res = await fetch(downloadUrl);
-      if (!res.ok) continue;
-      const text = await res.text();
-      const vtt = text.trimStart().startsWith('WEBVTT') ? text : srtToVtt(text);
-      const blob = new Blob([vtt], { type: 'text/vtt' });
-      const blobUrl = URL.createObjectURL(blob);
-      tracks.push({
-        key: blobUrl,
+      const text = await fetchSubtitleTextFromUrl(url);
+      if (!text?.trim()) continue;
+      const vttUrl = toVttBlobUrl(text);
+      pushTrack({
+        id: vttUrl,
         label,
-        lang: /en|eng/i.test(label) ? 'en' : 'pt',
-        vttUrl: blobUrl,
+        lang: subtitleLangFromLabel(label),
+        vttUrl,
       });
     } catch {
-      /* próximo */
+      /* próxima legenda */
+    }
+  }
+
+  if (titulo.tmdbId) {
+    try {
+      const { tracks: subdl } = await fetchSubdlSubtitleTracks(titulo, episode, {
+        max: 4,
+        portugueseBrOnly: true,
+      });
+      for (const tr of subdl) {
+        pushTrack({
+          id: tr.id,
+          label: tr.label,
+          lang: tr.lang,
+          vttUrl: tr.vttUrl,
+        });
+      }
+    } catch {
+      /* SubDL opcional */
     }
   }
 
   return tracks;
+}
+
+/** Busca legendas SubDL (usa cache após primeira vez). */
+export async function loadSubdlTracksForPlayback(
+  titulo: AnyTitulo,
+  episode?: PlayEpisodeInfo | null,
+): Promise<{ tracks: ResolvedSubtitleTrack[]; error?: string }> {
+  const result = await fetchSubdlSubtitleTracks(titulo, episode, {
+    portugueseBrOnly: true,
+    max: 8,
+  });
+  const messages: Record<string, string> = {
+    not_configured:
+      result.detail ||
+      'SubDL indisponível. Coloque SUBDL_API_KEY no .env e reinicie o npm run dev; no site, use wrangler secret put SUBDL_API_KEY.',
+    no_tmdb: 'Sem TMDB — não dá para buscar no SubDL.',
+    search_failed: result.detail || 'Falha ao consultar SubDL.',
+      search_empty: result.detail || 'Nenhuma legenda em português (BR) no SubDL para este TMDB.',
+    download_failed: result.detail || 'Download da legenda falhou.',
+  };
+
+  const tracks = result.tracks.map((tr) => ({
+    id: tr.id,
+    label: tr.label,
+    lang: tr.lang,
+    vttUrl: tr.vttUrl,
+  }));
+
+  if (!tracks.length) {
+    return {
+      tracks: [],
+      error: result.error ? messages[result.error] || 'Erro SubDL.' : messages.search_empty,
+    };
+  }
+
+  return { tracks };
 }

@@ -1,0 +1,104 @@
+{
+  "geradoEm": "2026-12-27T16:43:08.675141+00:00",
+  "modo": "apply",
+  "titulosNoCatalogo": 1000,
+  "seriesAnalisadas": 1,
+  "propostas": [
+    {
+      "serieId": "VtASk4rsQgkan6MnD6bQ",
+      "titulo": "O Corpo",
+      "folderId": "1kwOdKtWoalkYyUjrSsBMpqwYk8extASA",
+      "folderUrl": "https://drive.google.com/drive/folders/1kwOdKtWoalkYyUjrSsBMpqwYk8extASA",
+      "aplicavel": true,
+      "episodiosIdentificados": [
+        {
+          "temporada": 1,
+          "episodio": 1,
+          "fileId": "1Nt_QrHd5GxSEjskAJSEQ6ED3iRLMLwyS",
+          "arquivo": "S01E01.mkv",
+          "caminho": "S01E01.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 2,
+          "fileId": "1jxMN20yfBrjo3te8XB2qDgIfceMHG0Dn",
+          "arquivo": "S01E02.mkv",
+          "caminho": "S01E02.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 3,
+          "fileId": "1gq2LwgSVeh5MHbSsZsX12MDEF5OVs8gv",
+          "arquivo": "S01E03.mkv",
+          "caminho": "S01E03.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 4,
+          "fileId": "1_U6jcTYNs7iJsoe66yKjgKSJ7ojGM_b9",
+          "arquivo": "S01E04.mkv",
+          "caminho": "S01E04.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 5,
+          "fileId": "18up_OoIvYngbW4T2yFkKqfK8ATPCwGmf",
+          "arquivo": "S01E05.mkv",
+          "caminho": "S01E05.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 6,
+          "fileId": "1cykGusHN0zlBUjEjllPKDjay34GzV3FD",
+          "arquivo": "S01E06.mkv",
+          "caminho": "S01E06.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 7,
+          "fileId": "1KJcmbdFQsXwZrL1_iIRW7FYygXHK4xuU",
+          "arquivo": "S01E07.mkv",
+          "caminho": "S01E07.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        },
+        {
+          "temporada": 1,
+          "episodio": 8,
+          "fileId": "1029tqEUn8zgVWBWrCYL2MtdQRhoLNS4J",
+          "arquivo": "S01E08.mkv",
+          "caminho": "S01E08.mkv",
+          "subtitleFileId": null,
+          "avisos": []
+        }
+      ],
+      "ambiguidades": [],
+      "conflitos": [],
+      "naoReconhecidos": [],
+      "arquivosIgnorados": [],
+      "errosPasta": [],
+      "crawl": {
+        "pastasVisitadas": 1,
+        "videosConfirmados": 8
+      },
+      "resumo": {
+        "episodiosMapeados": 8,
+        "episodiosNovosEstimados": 8,
+        "linksNovosEstimados": 8,
+        "linksDuplicadosIgnorados": 0
+      }
+    }
+  ]
+}

@@ -39,13 +39,12 @@ export function getFirebaseApp(): FirebaseApp | null {
   return app;
 }
 
-/** Analytics só em produção web (não Tizen); ignora falhas silenciosamente. */
+/** Analytics em produção no browser; ignora falhas silenciosamente. */
 export async function initFirebaseAnalytics(): Promise<Analytics | null> {
   if (analytics) return analytics;
   const firebaseApp = initFirebase();
   if (!firebaseApp) return null;
   if (import.meta.env.DEV) return null;
-  if (import.meta.env.VITE_PLATFORM === 'tizen') return null;
   if (typeof window === 'undefined') return null;
 
   try {

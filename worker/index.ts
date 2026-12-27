@@ -1,10 +1,12 @@
+import { handleSubdlDownload, handleSubdlSearch } from './subdlProxy';
+
 /**
  * Proxy Google Drive — deploy separado (playtv-media-proxy).
  * Query: id= (obrigatório), resourcekey= (opcional, links do catálogo).
  */
 
 const DRIVE_UA =
-  'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/108.0.5359.1 TV Safari/537.36';
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 function corsHeaders(): HeadersInit {
   return {
@@ -129,7 +131,13 @@ async function handleDriveMedia(
   }
 
   const out = new Headers(corsHeaders());
-  for (const key of ['content-type', 'content-length', 'content-range', 'accept-ranges'] as const) {
+  for (const key of [
+    'content-type',
+    'content-length',
+    'content-range',
+    'accept-ranges',
+    'content-disposition',
+  ] as const) {
     const v = upstream.headers.get(key);
     if (v) out.set(key, v);
   }
@@ -138,8 +146,12 @@ async function handleDriveMedia(
   return new Response(body, { status: upstream.status, headers: out });
 }
 
+export interface WorkerEnv {
+  SUBDL_API_KEY?: string;
+}
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
@@ -147,12 +159,39 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
-    if (path !== '/api/drive-stream' && path !== '/api/drive-media') {
+    if (path === '/api/subdl/search' || path === '/api/subdl/download') {
+      const key = env.SUBDL_API_KEY?.trim();
+      if (!key) {
+        return Response.json({ error: 'subdl_not_configured' }, { status: 503, headers: corsHeaders() });
+      }
+      try {
+        if (path === '/api/subdl/search') {
+          const res = await handleSubdlSearch(url, key);
+          return new Response(res.body, { status: res.status, headers: { ...corsHeaders(), 'Content-Type': 'application/json' } });
+        }
+        const res = await handleSubdlDownload(url, key);
+        return new Response(res.body, { status: res.status, headers: { ...corsHeaders(), 'Content-Type': 'text/plain; charset=utf-8' } });
+      } catch (e) {
+        return Response.json({ error: String(e) }, { status: 502, headers: corsHeaders() });
+      }
+    }
+
+    if (
+      path !== '/api/drive-stream' &&
+      path !== '/api/drive-media' &&
+      path !== '/api/drive-subtitle'
+    ) {
       return Response.json(
         {
           ok: true,
           service: 'playtv-media-proxy',
-          routes: ['/api/drive-stream?id=', '/api/drive-media?id='],
+          routes: [
+            '/api/drive-stream?id=',
+            '/api/drive-media?id=',
+            '/api/drive-subtitle?id=',
+            '/api/subdl/search?',
+            '/api/subdl/download?path=',
+          ],
         },
         { headers: corsHeaders() },
       );
@@ -170,6 +209,28 @@ export default {
           return new Response('Method not allowed', { status: 405, headers: corsHeaders() });
         }
         return await handleDriveStream(id, resourceKey);
+      }
+
+      if (path === '/api/drive-subtitle') {
+        if (request.method !== 'GET') {
+          return new Response('Method not allowed', { status: 405, headers: corsHeaders() });
+        }
+        const upstream = await openDriveStream(id, resourceKey, new Request(request.url, { method: 'GET' }));
+        const ctype = upstream.headers.get('content-type') ?? '';
+        if (!upstream.ok || ctype.includes('text/html')) {
+          return Response.json(
+            { error: 'subtitle_not_found' },
+            { status: 502, headers: corsHeaders() },
+          );
+        }
+        const text = await upstream.text();
+        if (text.length > 8_000_000) {
+          return Response.json({ error: 'subtitle_too_large' }, { status: 413, headers: corsHeaders() });
+        }
+        const outType = text.trimStart().startsWith('WEBVTT') ? 'text/vtt' : 'text/plain';
+        return new Response(text, {
+          headers: { 'Content-Type': outType, ...corsHeaders() },
+        });
       }
 
       if (request.method !== 'GET' && request.method !== 'HEAD') {

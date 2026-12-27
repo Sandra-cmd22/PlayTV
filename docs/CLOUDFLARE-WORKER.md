@@ -13,7 +13,7 @@ O Firebase **não** faz rewrite para URL externa; o app chama `workers.dev` dire
 
 `https://playtv-media-proxy.sandrinhaoliveira86.workers.dev`
 
-Rotas: `/api/drive-stream?id=` e `/api/drive-media?id=` (opcional `&resourcekey=` para links do catálogo).
+Rotas: `/api/drive-stream?id=`, `/api/drive-media?id=` e `/api/drive-subtitle?id=` (opcional `&resourcekey=` para links do catálogo). Legendas SRT/VTT no player usam **drive-subtitle** em produção.
 
 Se vir `{"error":"drive_not_streamable"}`, o arquivo no Drive está inacessível (removido, privado ou link antigo). Atualize o `worker/index.ts` neste repo e rode **`npx wrangler deploy`** no projeto Cloudflare **playtv-media-proxy**.
 

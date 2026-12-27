@@ -1,8 +1,0 @@
-Relatório — merge Google Drive → acervo_playtv.json
-Pastas raiz: 19LZ94WjyaCAyFZvmrisFF_ykhzYNYgXn, 1PUdEJRFUngr_I-SF09wJSLIyMXdt1B5f, 1y5bj-L9kAdXqIXFnxD9mndEjr3PH7iM2
-Pastas visitadas: 1065
-Arquivos de vídeo encontrados: 454
-Títulos existentes com novo link: 0
-Títulos novos adicionados: 0
-Links ignorados (já no catálogo): 454
-Episódios de série (não mesclados automaticamente): 0

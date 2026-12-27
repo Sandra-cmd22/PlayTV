@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { imageUrlAlternates } from '../../lib/mediaImages';
-import { isTizenBuild } from '../platform/isTizenBuild';
 
 interface Props {
   src: string;
@@ -19,7 +18,7 @@ export function TvSmartImage({
   fallbackLabel,
   urlAlternates,
 }: Props) {
-  const loading = loadingProp ?? (isTizenBuild() ? 'eager' : 'lazy');
+  const loading = loadingProp ?? 'lazy';
   const candidates = useMemo(
     () => (urlAlternates ? urlAlternates(src) : imageUrlAlternates(src)),
     [src, urlAlternates],

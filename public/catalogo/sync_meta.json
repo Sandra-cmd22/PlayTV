@@ -1,12 +1,12 @@
 {
-  "ultimaAtualizacao": "2026-12-25T23:35:03.643400+00:00",
+  "ultimaAtualizacao": "2026-12-27T17:07:00.000Z",
   "ultimaAtualizacaoOk": true,
-  "totalTitulos": 778,
-  "filmes": 749,
-  "series": 29,
-  "episodios": 132,
+  "totalTitulos": 1000,
+  "filmes": 965,
+  "series": 35,
+  "episodios": 144,
   "modoLeitura": "public",
-  "ultimaPublicacao": "2026-12-24T16:01:25.920319+00:00",
+  "ultimaPublicacao": "2026-12-27T15:55:03.253506+00:00",
   "urlPublicada": null,
   "publicacaoOk": true,
   "driveMerge": {
@@ -24,5 +24,12 @@
     "titulosNovos": 0,
     "titulosAtualizados": 0,
     "linksDuplicados": 910
+  },
+  "pdfMerge": {
+    "arquivo": "pdfcoffee.com_1000-filmes-google-drive-pdf-free.pdf",
+    "entradasPdf": 995,
+    "titulosNovos": 0,
+    "titulosAtualizados": 0,
+    "legendasAnexadas": 0
   }
 }

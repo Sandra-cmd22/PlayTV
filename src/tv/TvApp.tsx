@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import { useCatalog } from '../hooks/useCatalog';
 import { catalogKindForId } from '../lib/mediaKind';
 import { filtrarTitulosComReproducao, playLinksForTitulo } from '../lib/playLinks';
+import { isSubtitleLink } from '../lib/subtitles';
 import { matchesQuery, sortTitulos } from '../lib/search';
 import type { VideoLink } from '../types/catalog';
 import { PlayScreen } from './components/PlayScreen';
@@ -31,8 +32,7 @@ import {
   type HomeFeedFilter,
   type TvRow as TvRowModel,
 } from './lib/rows';
-import { installTizenRemoteBridge, uninstallTizenRemoteBridge } from './platform/tizenRemote';
-import { isTizenBuild } from './platform/isTizenBuild';
+import type { PlayEpisodeInfo } from './play/types';
 import './tv.css';
 
 type CatalogApi = ReturnType<typeof useCatalog>;
@@ -50,17 +50,16 @@ export default function TvApp() {
   const c = useCatalog();
   const [tvNav, setTvNav] = useState<TvNav>('home');
   const [playingLink, setPlayingLink] = useState<VideoLink | null>(null);
+  const [playEpisode, setPlayEpisode] = useState<PlayEpisodeInfo | null>(null);
+  const [playEpisodeLinks, setPlayEpisodeLinks] = useState<VideoLink[]>([]);
   const backHandlerRef = useRef<() => boolean>(() => false);
   const closeDetailRef = useRef(() => {});
   const closePlayerRef = useRef(() => {});
 
-  useEffect(() => {
-    installTizenRemoteBridge();
-    return () => uninstallTizenRemoteBridge();
-  }, []);
-
   const closePlayer = useCallback(() => {
     setPlayingLink(null);
+    setPlayEpisode(null);
+    setPlayEpisodeLinks([]);
   }, []);
 
   closePlayerRef.current = closePlayer;
@@ -88,11 +87,26 @@ export default function TvApp() {
 
   /** Assistir → substitui o app pela tela de player (mesmo estado de catálogo). */
   if (c.selected && playingLink) {
-    return <PlayScreen titulo={c.selected} link={playingLink} onClose={closePlayer} />;
+    return (
+      <PlayScreen
+        key={`${playingLink.id}-${playEpisode?.temporada ?? 0}-${playEpisode?.episodio ?? 0}`}
+        titulo={c.selected}
+        link={playingLink}
+        episode={playEpisode}
+        episodioLinks={playEpisodeLinks}
+        onClose={closePlayer}
+        onPlayEpisode={(link, episode, episodioLinks) => {
+          setPlayingLink(link);
+          setPlayEpisode(episode);
+          setPlayEpisodeLinks(episodioLinks);
+        }}
+        onSwitchLink={(link) => setPlayingLink(link)}
+      />
+    );
   }
 
   return (
-    <div className={`tv-app${isTizenBuild() ? ' tv-app--tizen' : ''}`}>
+    <div className="tv-app">
       <FocusProvider
         initialSidebarId={sidebarIdForNav(tvNav)}
         onRequestSearchInput={() => {
@@ -106,7 +120,16 @@ export default function TvApp() {
           c={c}
           tvNav={tvNav}
           setTvNav={setTvNav}
-          setPlayingLink={setPlayingLink}
+          onStartPlay={(link, episode, episodioLinks) => {
+            setPlayingLink(link);
+            setPlayEpisode(episode ?? null);
+            setPlayEpisodeLinks(episodioLinks ?? []);
+          }}
+          onClearPlay={() => {
+            setPlayingLink(null);
+            setPlayEpisode(null);
+            setPlayEpisodeLinks([]);
+          }}
           closeDetailRef={closeDetailRef}
         />
       </FocusProvider>
@@ -118,13 +141,19 @@ function TvAppBody({
   c,
   tvNav,
   setTvNav,
-  setPlayingLink,
+  onStartPlay,
+  onClearPlay,
   closeDetailRef,
 }: {
   c: CatalogApi;
   tvNav: TvNav;
   setTvNav: (n: TvNav) => void;
-  setPlayingLink: (l: VideoLink | null) => void;
+  onStartPlay: (
+    link: VideoLink,
+    episode?: PlayEpisodeInfo | null,
+    episodioLinks?: VideoLink[],
+  ) => void;
+  onClearPlay: () => void;
   closeDetailRef: MutableRefObject<() => void>;
 }) {
   const focus = useFocusManager();
@@ -271,7 +300,7 @@ function TvAppBody({
 
   const onNav = (nav: TvNav) => {
     c.setSelectedId(null);
-    setPlayingLink(null);
+    onClearPlay();
     setGeneroSlug(null);
     if (nav !== 'home') setHomeFilter('all');
     if (nav !== 'search') c.setQuery('');
@@ -281,22 +310,31 @@ function TvAppBody({
 
   const openTitle = (id: string) => {
     if (focus.enabled) focus.rememberFocus();
-    setPlayingLink(null);
+    onClearPlay();
     c.setSelectedId(id);
   };
 
   const startPlay = (id: string, link: VideoLink) => {
     c.setSelectedId(id);
-    setPlayingLink(link);
+    const titulo = c.catalog
+      ? [...c.catalog.filmes, ...c.catalog.series].find((t) => t.id === id)
+      : undefined;
+    const alternates = titulo
+      ? playLinksForTitulo(titulo).filter((l) => l?.url?.trim() && !isSubtitleLink(l))
+      : [link];
+    onStartPlay(link, null, alternates);
   };
 
-  const onPlayLink = useCallback((link: VideoLink) => {
-    setPlayingLink(link);
-  }, []);
+  const onPlayLink = useCallback(
+    (link: VideoLink, episode?: PlayEpisodeInfo | null, episodioLinks?: VideoLink[]) => {
+      onStartPlay(link, episode, episodioLinks);
+    },
+    [onStartPlay],
+  );
 
   const closeDetail = useCallback(() => {
     c.setSelectedId(null);
-    setPlayingLink(null);
+    onClearPlay();
     if (focus.enabled) focus.restoreFocus();
   }, [c, focus]);
 

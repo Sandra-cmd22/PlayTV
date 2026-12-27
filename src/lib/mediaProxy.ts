@@ -3,7 +3,10 @@
  * Única fonte da URL base — use VITE_MEDIA_PROXY_URL em produção.
  */
 
-export type DriveProxyRoute = '/api/drive-media' | '/api/drive-stream';
+export type DriveProxyRoute =
+  | '/api/drive-media'
+  | '/api/drive-stream'
+  | '/api/drive-subtitle';
 
 export function mediaProxyBaseUrl(): string | null {
   const raw =
@@ -17,12 +20,9 @@ export function isMediaProxyConfigured(): boolean {
   return Boolean(mediaProxyBaseUrl()) || import.meta.env.DEV;
 }
 
-/** Web: proxy local (dev) ou Worker (prod). Tizen: só se VITE_MEDIA_PROXY_URL estiver definida (URL absoluta). */
+/** Proxy local (dev) ou Worker (prod). */
 export function shouldUseDriveMediaProxy(): boolean {
   if (typeof window === 'undefined') return false;
-  if (import.meta.env.VITE_PLATFORM === 'tizen') {
-    return Boolean(mediaProxyBaseUrl());
-  }
   return true;
 }
 

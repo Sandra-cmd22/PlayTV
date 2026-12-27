@@ -14,6 +14,7 @@ import {
   catalogoVazio,
   downloadJson,
   loadCatalogFromStorage,
+  reloadCatalogFromAcervo,
   saveCatalogToStorage,
   splitExports,
 } from '../services/catalogStorage';
@@ -105,7 +106,11 @@ export function useCatalog() {
     (async () => {
       let cat: CatalogoCompleto;
       try {
-        cat = normalizeCat(await bootstrapCatalog());
+        if (import.meta.env.VITE_CATALOG_FROM_ACERVO === '1') {
+          cat = normalizeCat(await reloadCatalogFromAcervo());
+        } else {
+          cat = normalizeCat(await bootstrapCatalog());
+        }
       } catch {
         cat = normalizeCat(readInitialCatalog());
       }

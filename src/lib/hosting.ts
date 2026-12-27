@@ -26,6 +26,18 @@ export function parseGoogleDriveFileId(url: string): string | undefined {
   return undefined;
 }
 
+/** ID de pasta do Google Drive (`/drive/folders/…` ou `/mobile/folders/…`). */
+export function parseGoogleDriveFolderId(url: string): string | undefined {
+  try {
+    const u = new URL(url);
+    if (!u.hostname.includes('google.com')) return undefined;
+    const m = u.pathname.match(/\/folders\/([^/?]+)/);
+    return m?.[1]?.trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Chave de partilha em links Drive (obrigatória para alguns arquivos). */
 export function parseGoogleDriveResourceKey(url: string): string | undefined {
   try {
@@ -39,8 +51,10 @@ export function parseGoogleDriveResourceKey(url: string): string | undefined {
 
 export function buildDriveRefFromUrl(url: string): DriveAssetRef | undefined {
   const fileId = parseGoogleDriveFileId(url);
-  if (!fileId) return undefined;
-  return { fileId };
+  if (fileId) return { fileId };
+  const folderId = parseGoogleDriveFolderId(url);
+  if (folderId) return { folderId };
+  return undefined;
 }
 
 export function createVideoLink(url: string, label?: string, badges?: string[]): VideoLink {

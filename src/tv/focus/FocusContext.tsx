@@ -2,12 +2,10 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   type ReactNode,
 } from 'react';
-import { isTizenBuild } from '../platform/isTizenBuild';
 import {
   browseEntryNodeId,
   defaultSidebarId,
@@ -30,7 +28,6 @@ import type {
 } from './focusTypes';
 import { SIDEBAR_ORDER } from './focusTypes';
 import { scrollFocusIntoView } from './scrollFocus';
-import { installTizenFocusInput, type FocusInputHandlers } from './tizenInputBridge';
 
 export interface FocusManagerValue {
   enabled: boolean;
@@ -69,9 +66,10 @@ export function FocusProvider({
   children,
   initialSidebarId = 'sidebar:home',
   onRequestSearchInput,
-  onBack,
+  onBack: _onBack,
 }: FocusProviderProps) {
-  const enabled = isTizenBuild();
+  void _onBack;
+  const enabled = false;
   const registryRef = useRef(new Map<string, RegisteredFocusNode>());
   const layoutRef = useRef<BrowseLayoutSnapshot>({
     hasHero: false,
@@ -307,58 +305,6 @@ export function FocusProvider({
       enterScope,
     ],
   );
-
-  const handlersRef = useRef<FocusInputHandlers>({
-    move: () => {},
-    activate: () => {},
-    back: () => false,
-  });
-  handlersRef.current = {
-    move,
-    activate,
-    back: () => {
-      if (restoreFocus()) return true;
-      return onBack?.() ?? false;
-    },
-  };
-
-  useEffect(() => {
-    if (!enabled) return;
-    document.documentElement.classList.add('tv-tizen-widget');
-    return () => {
-      document.documentElement.classList.remove('tv-tizen-widget');
-      clearFocusVisual();
-    };
-  }, [enabled]);
-
-  useEffect(() => {
-    if (!enabled) return;
-    const blockNativeFocus = (e: MouseEvent) => {
-      const t = e.target;
-      if (!(t instanceof Element) || !t.closest('.tv-app')) return;
-      if (t.closest('#tv-sidebar-search, .tv-detail__link-input, input, textarea')) return;
-      e.preventDefault();
-    };
-    document.addEventListener('mousedown', blockNativeFocus, true);
-    return () => document.removeEventListener('mousedown', blockNativeFocus, true);
-  }, [enabled]);
-
-  useEffect(() => {
-    if (!enabled) return;
-    return installTizenFocusInput(() => handlersRef.current);
-  }, [enabled]);
-
-  useEffect(() => {
-    if (!enabled || getFocusedId()) return;
-    const t = window.setTimeout(() => {
-      const start = registryRef.current.has(initialSidebarId)
-        ? initialSidebarId
-        : defaultSidebarId(registryRef.current);
-      setFocusScope('sidebar');
-      applyFocus(start, false);
-    }, 80);
-    return () => window.clearTimeout(t);
-  }, [enabled, initialSidebarId, applyFocus]);
 
   return <FocusContext.Provider value={value}>{children}</FocusContext.Provider>;
 }

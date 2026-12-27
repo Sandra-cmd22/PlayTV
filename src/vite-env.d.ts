@@ -3,8 +3,6 @@
 interface ImportMetaEnv {
   readonly VITE_TMDB_API_KEY?: string;
   readonly VITE_TMDB_LANGUAGE?: string;
-  /** `web` (padrão) ou `tizen` — ativa bridge de controle remoto Samsung */
-  readonly VITE_PLATFORM?: string;
   readonly VITE_FIREBASE_API_KEY?: string;
   readonly VITE_FIREBASE_AUTH_DOMAIN?: string;
   readonly VITE_FIREBASE_PROJECT_ID?: string;

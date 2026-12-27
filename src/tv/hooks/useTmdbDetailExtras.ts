@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
+import { pickTmdbSearchResult } from '../../lib/tmdbPosterCache';
 import type { AnyTitulo, MediaTipo } from '../../types/catalog';
 import {
   fetchTmdbCredits,
   fetchTmdbDetails,
+  posterUrl,
+  searchTmdb,
   tmdbConfigured,
+  yearFromTmdb,
+  type TmdbDetails,
   type TmdbCastMember,
 } from '../../services/tmdb';
 import {
@@ -12,13 +17,35 @@ import {
   setTitleProfileExtras,
 } from '../cache/titleProfileCache';
 
-export function useTmdbDetailExtras(titulo: AnyTitulo) {
+export interface TmdbDetailExtras {
+  sinopse: string;
+  elenco: TmdbCastMember[];
+  posterUrl: string;
+  backdropUrl: string;
+  generos: string[];
+  ano?: number;
+  tituloOriginal?: string;
+  loading: boolean;
+}
+
+export function useTmdbDetailExtras(
+  titulo: AnyTitulo,
+  /** Filmes sem `tmdbId` (ex.: import Drive): busca TMDB pelo título. Séries: ignorado. */
+  enrichMovieByTitle = false,
+): TmdbDetailExtras {
   const cachedSinopse = getTitleProfileSinopse(titulo.id);
   const cachedElenco = getTitleProfileElenco(titulo.id);
   const [sinopse, setSinopse] = useState(
     titulo.sinopse?.trim() || cachedSinopse || '',
   );
   const [elenco, setElenco] = useState<TmdbCastMember[]>(cachedElenco ?? []);
+  const [posterUrlResolved, setPosterUrlResolved] = useState('');
+  const [backdropUrl, setBackdropUrl] = useState('');
+  const [generos, setGeneros] = useState<string[]>([]);
+  const [ano, setAno] = useState<number | undefined>(titulo.ano);
+  const [tituloOriginal, setTituloOriginal] = useState<string | undefined>(
+    titulo.tituloOriginal,
+  );
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -26,41 +53,84 @@ export function useTmdbDetailExtras(titulo: AnyTitulo) {
     const baseElenco = getTitleProfileElenco(titulo.id) ?? [];
     setSinopse(baseSinopse);
     setElenco(baseElenco);
-    if (!titulo.tmdbId || !tmdbConfigured()) return;
+    setPosterUrlResolved('');
+    setBackdropUrl('');
+    setGeneros(titulo.generos?.length ? [...titulo.generos] : []);
+    setAno(titulo.ano);
+    setTituloOriginal(titulo.tituloOriginal);
 
-    const needSinopse = !baseSinopse;
-    const needElenco = baseElenco.length === 0;
-    if (!needSinopse && !needElenco) return;
+    if (!tmdbConfigured()) return;
 
     const tipo: MediaTipo = titulo.tipo === 'series' ? 'series' : 'movie';
     let cancelled = false;
     setLoading(true);
 
+    const applyDetails = (d: TmdbDetails, media: MediaTipo) => {
+      if (d.overview?.trim() && !titulo.sinopse?.trim()) {
+        setSinopse(d.overview.trim());
+      }
+      if (d.poster_path) setPosterUrlResolved(posterUrl(d.poster_path, 'w500'));
+      if (d.backdrop_path) {
+        setBackdropUrl(posterUrl(d.backdrop_path, 'w1280'));
+      }
+      const g = (d.genres ?? []).map((x) => x.name).filter(Boolean);
+      if (g.length && !(titulo.generos?.length ?? 0)) setGeneros(g);
+      const y = yearFromTmdb(d, media);
+      if (y && !titulo.ano) setAno(y);
+      const orig = (media === 'movie' ? d.original_title : d.original_name)?.trim();
+      if (orig && orig !== titulo.titulo && !titulo.tituloOriginal) {
+        setTituloOriginal(orig);
+      }
+    };
+
     (async () => {
       try {
-        const jobs: Promise<void>[] = [];
-
-        if (needSinopse) {
-          jobs.push(
-            fetchTmdbDetails(titulo.tmdbId!, tipo).then((d) => {
-              if (!cancelled && d.overview?.trim()) {
-                setSinopse(d.overview.trim());
-              }
-            }),
-          );
+        if (titulo.tmdbId) {
+          const needSinopse = !baseSinopse;
+          const needElenco = baseElenco.length === 0;
+          const jobs: Promise<void>[] = [];
+          if (needSinopse || !titulo.capa) {
+            jobs.push(
+              fetchTmdbDetails(titulo.tmdbId, tipo).then((d) => {
+                if (!cancelled) applyDetails(d, tipo);
+              }),
+            );
+          }
+          if (needElenco) {
+            jobs.push(
+              fetchTmdbCredits(titulo.tmdbId, tipo).then((cast) => {
+                if (!cancelled) setElenco(cast);
+              }),
+            );
+          }
+          await Promise.all(jobs);
+          return;
         }
 
-        if (needElenco) {
-          jobs.push(
-            fetchTmdbCredits(titulo.tmdbId!, tipo).then((cast) => {
-              if (!cancelled) setElenco(cast);
-            }),
-          );
+        if (
+          !enrichMovieByTitle ||
+          titulo.tipo === 'series' ||
+          tipo !== 'movie'
+        ) {
+          return;
         }
 
-        await Promise.all(jobs);
+        const q = titulo.titulo?.trim();
+        if (!q || q.length < 2) return;
+
+        const results = await searchTmdb(q, 'movie');
+        const hit = pickTmdbSearchResult(results, titulo.ano ?? undefined);
+        if (!hit?.id || cancelled) return;
+
+        const [d, cast] = await Promise.all([
+          fetchTmdbDetails(hit.id, 'movie'),
+          fetchTmdbCredits(hit.id, 'movie'),
+        ]);
+        if (cancelled) return;
+        applyDetails(d, 'movie');
+        if (cast.length) setElenco(cast);
       } catch {
-        /* TMDB indisponível — mantém local */
+        /* TMDB indisponível */
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -69,7 +139,18 @@ export function useTmdbDetailExtras(titulo: AnyTitulo) {
     return () => {
       cancelled = true;
     };
-  }, [titulo.id, titulo.tmdbId, titulo.sinopse, titulo.tipo]);
+  }, [
+    titulo.id,
+    titulo.tmdbId,
+    titulo.sinopse,
+    titulo.tipo,
+    titulo.titulo,
+    titulo.ano,
+    titulo.tituloOriginal,
+    titulo.generos,
+    titulo.capa,
+    enrichMovieByTitle,
+  ]);
 
   useEffect(() => {
     if (!sinopse && !elenco.length) return;
@@ -79,5 +160,14 @@ export function useTmdbDetailExtras(titulo: AnyTitulo) {
     });
   }, [titulo.id, sinopse, elenco]);
 
-  return { sinopse, elenco, loading };
+  return {
+    sinopse,
+    elenco,
+    posterUrl: posterUrlResolved,
+    backdropUrl,
+    generos,
+    ano,
+    tituloOriginal,
+    loading,
+  };
 }

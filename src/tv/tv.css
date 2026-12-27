@@ -5,7 +5,6 @@
   --tv-muted: #9aa1ab;
   --tv-accent: #f97316;
   --tv-sidebar-w: 76px;
-  --tv-sidebar-w-tizen: 200px;
   --tv-focus: #ffffff;
   --tv-gutter-x: 1.5rem;
   --tv-hero-pad-bottom: 2.75rem;
@@ -48,12 +47,6 @@ body,
   outline-offset: 3px;
 }
 
-html.tv-tizen-widget :focus,
-html.tv-tizen-widget :focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -82,319 +75,8 @@ html.tv-tizen-widget :focus-visible {
   --tv-sidebar-w: 212px;
 }
 
-/* Samsung WGT: barra fixa maior, menus centralizados, sem comportamento de site */
-.tv-app--tizen {
-  --tv-sidebar-w: var(--tv-sidebar-w-tizen);
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* —— Tizen: modo app (sem chrome de navegador) —— */
-html.tv-tizen-widget,
-html.tv-tizen-widget body,
-.tv-app--tizen,
-.tv-app--tizen * {
-  -webkit-tap-highlight-color: transparent;
-}
-
-.tv-app--tizen {
-  --tv-focus-ring: #f97316;
-  --tv-focus-glow: rgba(249, 115, 22, 0.28);
-}
-
-.tv-app--tizen,
-.tv-app--tizen .tv-poster,
-.tv-app--tizen .tv-sidebar,
-.tv-app--tizen .tv-hero__cta {
-  transition: none !important;
-}
-
-.tv-app--tizen *:focus,
-.tv-app--tizen *:focus-visible {
-  outline: none !important;
-}
-
-.tv-app--tizen button,
-.tv-app--tizen a,
-.tv-app--tizen input[type='range'] {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.tv-app--tizen button::-moz-focus-inner {
-  border: 0;
-}
-
-/* Único indicador de foco — `[data-tv-focused]` via FocusManager (box-shadow, não outline) */
-.tv-app--tizen [data-tv-focused] {
-  outline: none !important;
-  position: relative;
-  z-index: 4;
-}
-
-.tv-app--tizen .tv-sidebar__btn[data-tv-focused],
-.tv-app--tizen .tv-sidebar__search-icon-btn[data-tv-focused] {
-  background: rgba(249, 115, 22, 0.14);
-  box-shadow: inset 0 0 0 2px var(--tv-focus-ring);
-}
-
-.tv-app--tizen .tv-poster--card[data-tv-focused] {
-  transform: scale(1.04);
-}
-
-.tv-app--tizen .tv-poster--card[data-tv-focused] .tv-poster__frame {
-  box-shadow:
-    inset 0 0 0 3px var(--tv-focus-ring),
-    0 14px 36px rgba(0, 0, 0, 0.55);
-}
-
-.tv-app--tizen .tv-hero__cta[data-tv-focused] {
-  box-shadow:
-    0 0 0 2px var(--tv-focus-ring),
-    0 0 0 6px var(--tv-focus-glow);
-}
-
-.tv-app--tizen .tv-home-filter__tab[data-tv-focused],
-.tv-app--tizen .tv-genre-filter__chip[data-tv-focused] {
-  color: #fff;
-  box-shadow: inset 0 -3px 0 0 var(--tv-focus-ring);
-}
-
-.tv-app--tizen .tv-btn[data-tv-focused],
-.tv-app--tizen .tv-ep-row[data-tv-focused],
-.tv-app--tizen .tv-play__back[data-tv-focused],
-.tv-app--tizen .tv-play__btn[data-tv-focused] {
-  box-shadow: inset 0 0 0 2px var(--tv-focus-ring);
-}
-
-.tv-app--tizen .tv-poster:focus-visible,
-.tv-app--tizen .tv-poster:hover,
-.tv-app--tizen .tv-poster--card:focus-visible .tv-poster__frame,
-.tv-app--tizen .tv-poster--card:hover .tv-poster__frame {
-  transform: none;
-  box-shadow: none;
-}
-
-.tv-app--tizen:has(.tv-sidebar:hover),
-.tv-app--tizen:has(.tv-sidebar:focus-within) {
-  --tv-sidebar-w: var(--tv-sidebar-w-tizen);
-}
-
 .tv-app--player {
   grid-template-columns: 1fr;
-}
-
-.tv-app--tizen .tv-browse-scroll,
-.tv-app--tizen .tv-rows-scroll {
-  scroll-behavior: auto;
-  overscroll-behavior: contain;
-}
-
-/* Barra lateral larga, conteúdo centrado (58" / 1080p–4K) */
-.tv-app--tizen .tv-sidebar {
-  justify-content: center;
-  align-items: center;
-  padding: 2rem 0.65rem;
-  text-align: center;
-}
-
-.tv-app--tizen .tv-logo-box {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 1.75rem;
-  font-size: 1.28rem;
-  border-radius: 16px;
-}
-
-.tv-app--tizen .tv-sidebar__stack {
-  flex: 0 1 auto;
-  justify-content: center;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0 0.35rem;
-  width: 100%;
-  max-width: 11.5rem;
-  margin: 0 auto;
-}
-
-.tv-app--tizen .tv-sidebar__search {
-  min-height: 58px;
-  margin-bottom: 0.75rem;
-  justify-content: center;
-  border: none;
-  background: transparent;
-}
-
-.tv-app--tizen .tv-sidebar__search-icon-btn {
-  width: 58px;
-  height: 58px;
-  border-radius: 14px;
-  margin: 0 auto;
-}
-
-.tv-app--tizen .tv-sidebar__search-icon-btn svg {
-  width: 28px;
-  height: 28px;
-}
-
-.tv-app--tizen .tv-sidebar__nav {
-  margin-top: 0.25rem;
-  padding-top: 0.85rem;
-  gap: 0.7rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  align-items: stretch;
-}
-
-.tv-app--tizen .tv-sidebar__btn {
-  min-height: 80px;
-  padding: 0.55rem 0.45rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-}
-
-.tv-app--tizen .tv-sidebar__btn.is-active::before {
-  left: 0;
-  top: auto;
-  bottom: 0;
-  width: 70%;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  transform: none;
-  margin: 0 auto;
-  right: 0;
-}
-
-.tv-app--tizen .tv-sidebar__icon {
-  width: 52px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  margin: 0 auto;
-}
-
-.tv-app--tizen .tv-sidebar__icon svg {
-  width: 30px;
-  height: 30px;
-}
-
-.tv-app--tizen .tv-sidebar__label {
-  opacity: 1;
-  max-width: 9rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  white-space: normal;
-  margin-left: 0;
-}
-
-.tv-app--tizen .tv-sidebar__btn:focus-visible {
-  background: transparent;
-}
-
-.tv-app--tizen .tv-sidebar__btn--bottom {
-  margin-top: 0;
-  padding-top: 0;
-}
-
-.tv-app--tizen .tv-sidebar__btn.is-active::after {
-  display: none;
-}
-
-/* Home: mais espaço entre capas nos carrosséis */
-.tv-app--tizen .tv-rows-scroll--home .tv-row__track:not(.tv-row__track--grid) {
-  gap: 1.45rem;
-  padding: 0.45rem 0.35rem 1rem;
-  scroll-padding-inline: 0.35rem;
-}
-
-.tv-app--tizen .tv-rows-scroll--home .tv-row {
-  margin-bottom: 2.1rem;
-}
-
-.tv-app--tizen .tv-rows-scroll--home .tv-poster--card {
-  width: clamp(142px, 11vw, 192px);
-}
-
-.tv-app--tizen .tv-home-toolbar {
-  margin-top: 0.15rem;
-  padding-bottom: 0.65rem;
-}
-
-/* Detalhe: botões Assistir / lista com mais respiro */
-.tv-app--tizen .tv-detail__actions {
-  gap: 1.1rem;
-  margin-top: 1.65rem;
-}
-
-.tv-app--tizen .tv-detail__actions .tv-btn--play-main {
-  min-height: 54px;
-  padding-inline: 2.15rem;
-  font-size: 1.12rem;
-  font-weight: 700;
-}
-
-.tv-app--tizen .tv-detail__actions .tv-btn--primary {
-  min-height: 50px;
-  padding-inline: 1.5rem;
-  font-size: 1.02rem;
-}
-
-body.tv-tizen-input {
-  overscroll-behavior: none;
-}
-
-/* Tipografia TV — títulos e subtítulos maiores */
-.tv-app--tizen .tv-page-head__title {
-  font-size: 2.4rem;
-  letter-spacing: -0.03em;
-}
-
-.tv-app--tizen .tv-page-head__subtitle {
-  font-size: 1.12rem;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.tv-app--tizen .tv-row__title,
-.tv-app--tizen .tv-rows-scroll--home .tv-row:first-child .tv-row__title {
-  font-size: 1.5rem;
-}
-
-.tv-app--tizen .tv-hero__title {
-  font-size: clamp(2.55rem, 4.5vw, 3.85rem);
-}
-
-.tv-app--tizen .tv-hero__meta-line {
-  font-size: 1.08rem;
-}
-
-.tv-app--tizen .tv-hero__desc,
-.tv-app--tizen .tv-hero__desc--brief {
-  font-size: 1.12rem;
-  max-width: 52ch;
-}
-
-.tv-app--tizen .tv-detail__title,
-.tv-app--tizen .tv-detail__body h1 {
-  font-size: clamp(2.35rem, 4.2vw, 3.35rem);
-}
-
-.tv-app--tizen .tv-detail__meta-line,
-.tv-app--tizen .tv-detail__original {
-  font-size: 1.05rem;
-}
-
-.tv-app--tizen .tv-detail__synopsis {
-  font-size: 1.08rem;
-  line-height: 1.55;
-}
-
-
-.tv-app--tizen .tv-home-filter__tab,
-.tv-app--tizen .tv-genre-filter__chip {
-  font-size: 1rem;
 }
 
 @media (min-width: 900px) {
@@ -1255,6 +937,53 @@ body.tv-tizen-input {
   pointer-events: none;
 }
 
+.tv-poster__badges-tr {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.28rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tv-poster__badge--quality-4k {
+  top: auto;
+  left: auto;
+  background: #2563eb;
+  color: #fff;
+}
+
+.tv-poster__badge--quality-hd {
+  top: auto;
+  left: auto;
+  background: rgba(12, 14, 18, 0.88);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tv-poster__badge--lang-dub {
+  top: auto;
+  left: auto;
+  background: #22c55e;
+  color: #052e12;
+}
+
+.tv-poster__badge--lang-leg {
+  top: auto;
+  left: auto;
+  background: #f97316;
+  color: #1c0a00;
+}
+
+.tv-poster--card:has(.tv-poster__badges-tr) .tv-poster__badge--fav {
+  top: auto;
+  bottom: 0.45rem;
+}
+
 .tv-poster__badge--novo {
   background: #00e054;
   color: #081910;
@@ -1423,9 +1152,28 @@ body.tv-tizen-input {
 
 .tv-detail__grid {
   display: grid;
-  grid-template-columns: 210px 1fr;
+  grid-template-columns: 210px minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
+}
+
+.tv-detail--movie .tv-detail__grid {
+  grid-template-columns: 210px minmax(0, 1fr);
+  max-width: min(1120px, 100%);
+}
+
+.tv-detail--movie .tv-detail__body {
+  min-width: 0;
+}
+
+.tv-detail--movie .tv-detail__actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.tv-detail__synopsis--muted {
+  color: rgba(255, 255, 255, 0.45);
+  font-style: italic;
 }
 
 .tv-detail--series .tv-detail__grid {
@@ -1843,16 +1591,6 @@ body.tv-tizen-input {
 .tv-play__btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.tv-app--tizen .tv-play__back,
-.tv-app--tizen .tv-play__btn {
-  font-size: 1rem;
-  min-height: 48px;
-}
-
-.tv-app--tizen .tv-play__title {
-  font-size: 1.35rem;
 }
 
 .tv-empty {

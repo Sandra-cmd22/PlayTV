@@ -40,10 +40,38 @@ export function IconForward({ size = S }: { size?: number }) {
   );
 }
 
+export function IconEpisodes({ size = S }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden width={size} height={size}>
+      <path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h10v2H4v-2Z" />
+    </svg>
+  );
+}
+
+export function IconAudio({ size = S }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden width={size} height={size}>
+      <path d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05a4.5 4.5 0 0 0 2.5-4.02ZM14 3.23v2.06a7 7 0 0 1 0 13.54v2.06a9 9 0 0 0 0-17.66Z" />
+    </svg>
+  );
+}
+
 export function IconSubtitles({ size = S }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden width={size} height={size}>
       <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2ZM8 14H6v-2h2v2Zm6.5 0H9v-2h5.5v2Zm4 0H15v-2h3.5v2ZM8 10H6V8h2v2Zm9 0H9V8h8v2Z" />
+    </svg>
+  );
+}
+
+export function IconSettings({ size = S }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden width={size} height={size}>
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

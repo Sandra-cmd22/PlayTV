@@ -92,6 +92,17 @@ export function buildTvRows(
     });
   }
 
+  const lancamentos2026 = semRepetir(
+    homePick(disponiveis.filter((t) => Number(t.ano) === 2026)),
+  ).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm));
+  if (lancamentos2026.length) {
+    rows.push({
+      id: 'releases-2026',
+      title: 'Lançamentos de 2026',
+      items: reservar(lancamentos2026.slice(0, 24)),
+    });
+  }
+
   const popularPool = semRepetir(homePick(disponiveis))
     .filter(temImagem)
     .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0));

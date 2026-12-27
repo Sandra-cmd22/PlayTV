@@ -1,1 +1,4137 @@
-[]
+[
+  {
+    "id": "0dfsUGE6bV1JKgxQvBEs",
+    "titulo": "Pluribus",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 225171,
+    "capa": "https://image.tmdb.org/t/p/w500/p9J7CXVI5gjkyUo6trV7m85gssW.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2025,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1WOspUlqrJbdzRaJTzfk8a83efU3awWiO",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1n7zgsiP_yeU3ajt_3Qb6GCbIMpuNX5Ey",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Pluribus",
+    "nota": 7.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "5OnZcsQ7BrONjTWXDfhS",
+    "titulo": "Loki",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 84958,
+    "capa": "https://image.tmdb.org/t/p/w500/2TwPJfPiBI2lVrofggw3H0b4cDC.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2021,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1v524m89vRSPIdRPZVoi-iwcqZzz4f0dw/view?usp=drive_link",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1BwWSGgy0WTXsffq1XF3_kTJYh7u6K4oS/view?usp=drive_link",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1DZhCCHTnCAjcIIoCAZ_7MyeoBCsIWK_S/view?usp=drive_link",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1mw582edmJ4vlu-UDwl-h00EN37AHzCLc/view?usp=drive_link",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1yy165rwdx4FLF7_TJFu-RORzjkYU-3ik/view?usp=drive_link",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1JU1h2Yc9N20MBJlPEOsQLNi6eMU-g_cn/view?usp=drive_link",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/14y7n-VJLeUkzX5fxMfTIRK5mq00WWnXA/view?usp=drive_link",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1goBSZNymw51M00JubgJ66jHfTEtLCvzd/view?usp=drive_link",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ZfjRUUEPJf7tYDD53m9AMwqc9EYeS9rR/view?usp=drive_link",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ctFqUFAEFC6Gnm2Fhc49rXtjyoJgkfTX/view?usp=drive_link",
+        "label": "Assistir • Opção 10",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1nQtNvgC0QOmOAFMFzfdUU3o8-D0ymXMJ/view?usp=drive_link",
+        "label": "Assistir • Opção 11",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1AOIpkBVjVtVYwWYBJlD0ZzI0KjotCVUF/view?usp=drive_link",
+        "label": "Assistir • Opção 12",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1v524m89vRSPIdRPZVoi-iwcqZzz4f0dw/view?usp=drive_link",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1BwWSGgy0WTXsffq1XF3_kTJYh7u6K4oS/view?usp=drive_link",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1DZhCCHTnCAjcIIoCAZ_7MyeoBCsIWK_S/view?usp=drive_link",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1mw582edmJ4vlu-UDwl-h00EN37AHzCLc/view?usp=drive_link",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1yy165rwdx4FLF7_TJFu-RORzjkYU-3ik/view?usp=drive_link",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1JU1h2Yc9N20MBJlPEOsQLNi6eMU-g_cn/view?usp=drive_link",
+                "label": "T1E6"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Temporada 2",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/14y7n-VJLeUkzX5fxMfTIRK5mq00WWnXA/view?usp=drive_link",
+                "label": "T2E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1goBSZNymw51M00JubgJ66jHfTEtLCvzd/view?usp=drive_link",
+                "label": "T2E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ZfjRUUEPJf7tYDD53m9AMwqc9EYeS9rR/view?usp=drive_link",
+                "label": "T2E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ctFqUFAEFC6Gnm2Fhc49rXtjyoJgkfTX/view?usp=drive_link",
+                "label": "T2E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1nQtNvgC0QOmOAFMFzfdUU3o8-D0ymXMJ/view?usp=drive_link",
+                "label": "T2E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1AOIpkBVjVtVYwWYBJlD0ZzI0KjotCVUF/view?usp=drive_link",
+                "label": "T2E6"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Loki",
+    "nota": 8.2,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "5r38aOcqA0oDfvJPYQ7T",
+    "titulo": "It: Uma Obra-Prima do Medo (FILME)",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 19614,
+    "capa": "https://image.tmdb.org/t/p/w500/5DS2AO9nsrmlcTOFcaPpNOTI1FQ.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Mistério",
+      "Sci-Fi & Fantasy",
+      "Drama"
+    ],
+    "ano": 1990,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1pDYvfrnReN9i5kPssiCLJYJkMWciUpGC/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "Legendado"
+        ],
+        "idioma": "en"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "It",
+    "nota": 6.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "6leGLlOAy4mBUJ8tV5lo",
+    "titulo": "Magnum",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 198178,
+    "capa": "https://image.tmdb.org/t/p/w500/zf6P1MoickMplupklydA2zfCguO.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Comédia",
+      "Drama"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1HHdwJ9McMYSqJjzevVz3rLe4lbTZomXR/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1tBDyyNKq-DVgOqLUJ60GU6I2qJiK1Jb1/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1zRJUdDsuYo38-izW1_8Kmbn29lO33qeA/view?usp=drivesdk",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1yEJLPwKA1e1Fyq9TKVR2IUSoMB6739oo/view?usp=drivesdk",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/18uNl6EjjyKBjim-7kK3lxJfMbPseC7d9/view?usp=drivesdk",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11QWmB56hpGywfw0n2M9XV8EkGUrWVSur/view?usp=drivesdk",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1DjAH05UE425joqOBT2o0hNn8IkDlzIo1/view?usp=drivesdk",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1_-vYK4tSHOESILs8P_69KFB2bzMag_dm/view?usp=drivesdk",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1HHdwJ9McMYSqJjzevVz3rLe4lbTZomXR/view?usp=drivesdk",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1tBDyyNKq-DVgOqLUJ60GU6I2qJiK1Jb1/view?usp=drivesdk",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1zRJUdDsuYo38-izW1_8Kmbn29lO33qeA/view?usp=drivesdk",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1yEJLPwKA1e1Fyq9TKVR2IUSoMB6739oo/view?usp=drivesdk",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/18uNl6EjjyKBjim-7kK3lxJfMbPseC7d9/view?usp=drivesdk",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11QWmB56hpGywfw0n2M9XV8EkGUrWVSur/view?usp=drivesdk",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1DjAH05UE425joqOBT2o0hNn8IkDlzIo1/view?usp=drivesdk",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1_-vYK4tSHOESILs8P_69KFB2bzMag_dm/view?usp=drivesdk",
+                "label": "T1E8"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Wonder Man",
+    "nota": 7.1,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "7e1X9oRmplBKis0kdyza",
+    "titulo": "VisionQuest",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 213375,
+    "capa": "https://image.tmdb.org/t/p/w500/WGyAyBPncfuu8MZhLY9RtfZPM0.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Sci-Fi & Fantasy",
+      "Drama"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1Q6qQ5yRQOVzA2vcp1U_Sc5FW7zhl9rFC",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "VisionQuest",
+    "nota": 8.1,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "7p4zh1qE4KSVWZxLNhkg",
+    "titulo": "O Cavaleiro dos Sete Reinos",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 224372,
+    "capa": "https://image.tmdb.org/t/p/w500/whIZtYminSyVOwjxhjxYcOaCuBg.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Sci-Fi & Fantasy",
+      "Action & Adventure"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1gLMpcQyGp03aECAv_6998KhcBPiilpBk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "A Knight of the Seven Kingdoms",
+    "nota": 8.4,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "AaAzkk5AXK1I9Ssb40pM",
+    "titulo": "The Pitt",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 250307,
+    "capa": "https://image.tmdb.org/t/p/w500/kvFSpESyBZMjaeOJDx7RS3P1jey.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2025,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/16BsdnNuo4y-RrJjTpsVwAex6YwaLJD_k/view?usp=drive_link",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11ZXaVtJJ75hcl59i1MGrmCMmqkVjuXY7/view?usp=drive_link",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1zKtJTrnXc2PdHo0-BrFDvSiguiI7n1UF/view?usp=drive_link",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1I9dUF1iSrN-Yk157F9dyxu8HXPDqPFj3/view?usp=drive_link",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1x8vC4vTY4mccQFewuHc2IqPoQYj9exDo/view?usp=drive_link",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/10P1XrNt1Y_yTNeI4Aw9-kkXb6pvY57iQ/view?usp=drive_link",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1aqpcL0l7uAfLHHAm2iVqWpyLc2r_Hwdh/view?usp=drive_link",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1dvZmVlPijdfW-1c0xA-jjdnOxra8u_yO/view?usp=drive_link",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/10t8yKm_ubjYS5N-oLFbejA9OhaLzIE6f/view?usp=drive_link",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1YApDZvgtzBHZhaQOZGl4QLYH5vUFxl0y/view?usp=drive_link",
+        "label": "Assistir • Opção 10",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11NtqfNoPmCmHpczfpx_g0_zcduf1Xkjw/view?usp=drive_link",
+        "label": "Assistir • Opção 11",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/19jA4tRP4JJCdcgVdrX55iwKN4Wngdfzp/view?usp=drive_link",
+        "label": "Assistir • Opção 12",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1GqDrzvQraTrJ2pek1azNtf24YrqRhDK7/view?usp=drive_link",
+        "label": "Assistir • Opção 13",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1tbTzYE-PRJfMMo1WCOjdzyHyxneh0gSP/view?usp=drive_link",
+        "label": "Assistir • Opção 14",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1na0keBsQV6iJxrsPDtB4dD8aThx_QBfk/view?usp=drive_link",
+        "label": "Assistir • Opção 15",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1EXKYu5Bv1_4AV1B21pQknouO8cIodcBe/view?usp=drive_link",
+        "label": "Assistir • Opção 16",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1xTGuc3vwwnoAuvaiHsLV4rFBCQYjqZoQ/view?usp=drive_link",
+        "label": "Assistir • Opção 17",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1rbRUNmNoG_s-rHLM6W_MnavpFH1WvqDk/view?usp=drive_link",
+        "label": "Assistir • Opção 18",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1q451WvzIWyGfCy6YqUmJLsXl960TSsUv/view?usp=drive_link",
+        "label": "Assistir • Opção 19",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1JrA2183rOAAZdXNi4K8uaIGt8l_JkKoG/view?usp=drive_link",
+        "label": "Assistir • Opção 20",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/170_ScbDyDFBAUrS0z513paTdeCMR_1kZ/view?usp=drive_link",
+        "label": "Assistir • Opção 21",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1S-u75hFpemL_PirgVmfSwU5ygleir3fZ/view?usp=drive_link",
+        "label": "Assistir • Opção 22",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1k8Qu9Zma8txjJ188Zz5f88kfMY_SwKxC/view?usp=drive_link",
+        "label": "Assistir • Opção 23",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/19GVjliszdis54-tj0txMnHaTAIU9rxDr/view?usp=drive_link",
+        "label": "Assistir • Opção 24",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1Pq0mPZoIUbu4BlJAGEERr9drD5ZvpC5H/view?usp=drive_link",
+        "label": "Assistir • Opção 25",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1678FRo1fGJLLegn7CM9mTK6MGWnelqZV/view?usp=drive_link",
+        "label": "Assistir • Opção 26",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1cKHgIvE7k0qC_Va8Z6axAFxVsm4LCI8u/view?usp=drive_link",
+        "label": "Assistir • Opção 27",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ykr7Y3drNh6BUR8u-ddJ12uwojn27DiL/view?usp=drive_link",
+        "label": "Assistir • Opção 28",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1osN6F39iw8sTt9QTuTJo4K7wohQ3VmxM/view?usp=drive_link",
+        "label": "Assistir • Opção 29",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1O_MgqU7W9DGyI2HFS9ltQLbgdDbWYwK9/view?usp=drive_link",
+        "label": "Assistir • Opção 30",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/16BsdnNuo4y-RrJjTpsVwAex6YwaLJD_k/view?usp=drive_link",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11ZXaVtJJ75hcl59i1MGrmCMmqkVjuXY7/view?usp=drive_link",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1zKtJTrnXc2PdHo0-BrFDvSiguiI7n1UF/view?usp=drive_link",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1I9dUF1iSrN-Yk157F9dyxu8HXPDqPFj3/view?usp=drive_link",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1x8vC4vTY4mccQFewuHc2IqPoQYj9exDo/view?usp=drive_link",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/10P1XrNt1Y_yTNeI4Aw9-kkXb6pvY57iQ/view?usp=drive_link",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1aqpcL0l7uAfLHHAm2iVqWpyLc2r_Hwdh/view?usp=drive_link",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1dvZmVlPijdfW-1c0xA-jjdnOxra8u_yO/view?usp=drive_link",
+                "label": "T1E8"
+              }
+            ]
+          },
+          {
+            "numero": 9,
+            "titulo": "Episódio 9",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/10t8yKm_ubjYS5N-oLFbejA9OhaLzIE6f/view?usp=drive_link",
+                "label": "T1E9"
+              }
+            ]
+          },
+          {
+            "numero": 10,
+            "titulo": "Episódio 10",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1YApDZvgtzBHZhaQOZGl4QLYH5vUFxl0y/view?usp=drive_link",
+                "label": "T1E10"
+              }
+            ]
+          },
+          {
+            "numero": 11,
+            "titulo": "Episódio 11",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11NtqfNoPmCmHpczfpx_g0_zcduf1Xkjw/view?usp=drive_link",
+                "label": "T1E11"
+              }
+            ]
+          },
+          {
+            "numero": 12,
+            "titulo": "Episódio 12",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/19jA4tRP4JJCdcgVdrX55iwKN4Wngdfzp/view?usp=drive_link",
+                "label": "T1E12"
+              }
+            ]
+          },
+          {
+            "numero": 13,
+            "titulo": "Episódio 13",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1GqDrzvQraTrJ2pek1azNtf24YrqRhDK7/view?usp=drive_link",
+                "label": "T1E13"
+              }
+            ]
+          },
+          {
+            "numero": 14,
+            "titulo": "Episódio 14",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1tbTzYE-PRJfMMo1WCOjdzyHyxneh0gSP/view?usp=drive_link",
+                "label": "T1E14"
+              }
+            ]
+          },
+          {
+            "numero": 15,
+            "titulo": "Episódio 15",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1na0keBsQV6iJxrsPDtB4dD8aThx_QBfk/view?usp=drive_link",
+                "label": "T1E15"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Temporada 2",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1EXKYu5Bv1_4AV1B21pQknouO8cIodcBe/view?usp=drive_link",
+                "label": "T2E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1xTGuc3vwwnoAuvaiHsLV4rFBCQYjqZoQ/view?usp=drive_link",
+                "label": "T2E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1rbRUNmNoG_s-rHLM6W_MnavpFH1WvqDk/view?usp=drive_link",
+                "label": "T2E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1q451WvzIWyGfCy6YqUmJLsXl960TSsUv/view?usp=drive_link",
+                "label": "T2E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1JrA2183rOAAZdXNi4K8uaIGt8l_JkKoG/view?usp=drive_link",
+                "label": "T2E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/170_ScbDyDFBAUrS0z513paTdeCMR_1kZ/view?usp=drive_link",
+                "label": "T2E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1S-u75hFpemL_PirgVmfSwU5ygleir3fZ/view?usp=drive_link",
+                "label": "T2E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1k8Qu9Zma8txjJ188Zz5f88kfMY_SwKxC/view?usp=drive_link",
+                "label": "T2E8"
+              }
+            ]
+          },
+          {
+            "numero": 9,
+            "titulo": "Episódio 9",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/19GVjliszdis54-tj0txMnHaTAIU9rxDr/view?usp=drive_link",
+                "label": "T2E9"
+              }
+            ]
+          },
+          {
+            "numero": 10,
+            "titulo": "Episódio 10",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1Pq0mPZoIUbu4BlJAGEERr9drD5ZvpC5H/view?usp=drive_link",
+                "label": "T2E10"
+              }
+            ]
+          },
+          {
+            "numero": 11,
+            "titulo": "Episódio 11",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1678FRo1fGJLLegn7CM9mTK6MGWnelqZV/view?usp=drive_link",
+                "label": "T2E11"
+              }
+            ]
+          },
+          {
+            "numero": 12,
+            "titulo": "Episódio 12",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1cKHgIvE7k0qC_Va8Z6axAFxVsm4LCI8u/view?usp=drive_link",
+                "label": "T2E12"
+              }
+            ]
+          },
+          {
+            "numero": 13,
+            "titulo": "Episódio 13",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ykr7Y3drNh6BUR8u-ddJ12uwojn27DiL/view?usp=drive_link",
+                "label": "T2E13"
+              }
+            ]
+          },
+          {
+            "numero": 14,
+            "titulo": "Episódio 14",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1osN6F39iw8sTt9QTuTJo4K7wohQ3VmxM/view?usp=drive_link",
+                "label": "T2E14"
+              }
+            ]
+          },
+          {
+            "numero": 15,
+            "titulo": "Episódio 15",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1O_MgqU7W9DGyI2HFS9ltQLbgdDbWYwK9/view?usp=drive_link",
+                "label": "T2E15"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Pitt",
+    "nota": 8.7,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "BQ4Wn3MOK8lxLEDjCHP7",
+    "titulo": "O Incrível Circo Digital",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 261145,
+    "capa": "https://image.tmdb.org/t/p/w500/m6IDVi9F5G5ugrGNhKFFBYXZi6B.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Sci-Fi & Fantasy",
+      "Animação",
+      "Drama",
+      "Comédia"
+    ],
+    "ano": 2023,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/19wIjLcaFqr1BAKkqO6Yo31F2HaJbknJS",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Amazing Digital Circus",
+    "nota": 8.6,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "G7i4qjkXYMeE9PBTj6C3",
+    "titulo": "Motel Bates",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 46786,
+    "capa": "https://image.tmdb.org/t/p/w500/qlVLk28uGOwVHqxSZlakdRyGMdU.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Crime",
+      "Mistério"
+    ],
+    "ano": 2013,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1yh4N10jRJC4VVYr5WoU4eZpfd8s1vhrQ",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1yilo5CxLp1sw1W9T7VpUL29nMKJlEVJE",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1ykFYLPS00EAkn1nHQUYL0yKTtsY0REDS",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1yo6XSomCNfUPdAP84VqHgXEzhB9NOP7q",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1yqO_cfMqj9cWCO0rjV4YjPCM1b7giKA2",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Bates Motel",
+    "nota": 8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "HDTFL82fGTEVZP9OvfYq",
+    "titulo": "Off Campus: Amores Improváveis",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 273240,
+    "capa": "https://image.tmdb.org/t/p/w500/iQ1WbmoC08ql4qRZkfUD2LlzNOL.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/15-9Oe3lV83oiHGASQHqUFG4vf6JOabFk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ],
+        "idioma": "pt-BR"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Off Campus",
+    "nota": 8.8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "KdAWst7FG0BffOsP0HBt",
+    "titulo": "As Visões da Raven",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 4602,
+    "capa": "https://image.tmdb.org/t/p/w500/gvmxbx3k5KfIJhL0JYdm7rNC8FH.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Comédia",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2003,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1-AyvivQOYz-rdKthS-X3CLO1eFwlv9Zn",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "That's So Raven",
+    "nota": 7.2,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "NT9OwhovhmCSAZDpkABJ",
+    "titulo": "O Estúdio",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 247767,
+    "capa": "https://image.tmdb.org/t/p/w500/7Qlpnaj2aBSfLZ1e99ee7J8JogV.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Comédia",
+      "Drama"
+    ],
+    "ano": 2025,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/12XPok4uSdgj0EvR-d59R_qUOJpEgPflQ/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/12XJS36dbn9LVCY1Fr7466lqWCL7QIcXS/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1r2TeYAX2GmDIPw2Kwdigo-kLCA8M-JCL/view?usp=drivesdk",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1hYF2qDkBZ5fCvLGhyUAH7GSWqgditdzN/view?usp=drivesdk",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1nAeLtY80b70ZYNmxgnW2pV3C82iHfan-/view?usp=drivesdk",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1jej6Jt9bR7_4BgGyg79Eaw7BXzk1r23B/view?usp=drivesdk",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1PyBpJXU8wxptqcsWzrbGKIThMOMVFMhE/view?usp=drivesdk",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1av18asetuCAj3pR_8ZaZ3OnlmXpH5xjI/view?usp=drivesdk",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1-Q6eQOGf9jIAlv-ZrAFuq3CGrCMsPEId/view?usp=drivesdk",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1MVQ--8CDrVbfFP69uR1qr-4bz36rUgby/view?usp=drivesdk",
+        "label": "Assistir • Opção 10",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/12XPok4uSdgj0EvR-d59R_qUOJpEgPflQ/view?usp=drivesdk",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/12XJS36dbn9LVCY1Fr7466lqWCL7QIcXS/view?usp=drivesdk",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1r2TeYAX2GmDIPw2Kwdigo-kLCA8M-JCL/view?usp=drivesdk",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1hYF2qDkBZ5fCvLGhyUAH7GSWqgditdzN/view?usp=drivesdk",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1nAeLtY80b70ZYNmxgnW2pV3C82iHfan-/view?usp=drivesdk",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1jej6Jt9bR7_4BgGyg79Eaw7BXzk1r23B/view?usp=drivesdk",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1PyBpJXU8wxptqcsWzrbGKIThMOMVFMhE/view?usp=drivesdk",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1av18asetuCAj3pR_8ZaZ3OnlmXpH5xjI/view?usp=drivesdk",
+                "label": "T1E8"
+              }
+            ]
+          },
+          {
+            "numero": 9,
+            "titulo": "Episódio 9",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1-Q6eQOGf9jIAlv-ZrAFuq3CGrCMsPEId/view?usp=drivesdk",
+                "label": "T1E9"
+              }
+            ]
+          },
+          {
+            "numero": 10,
+            "titulo": "Episódio 10",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1MVQ--8CDrVbfFP69uR1qr-4bz36rUgby/view?usp=drivesdk",
+                "label": "T1E10"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Studio",
+    "nota": 7.8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "OuNhqFSw6E5KVxE8uy2k",
+    "titulo": "Falcão e o Soldado Invernal",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 88396,
+    "capa": "https://image.tmdb.org/t/p/w342/oF9njYCN6lBdrsi6wfulcxTggvn.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Action & Adventure",
+      "Sci-Fi & Fantasy",
+      "Drama"
+    ],
+    "ano": 2021,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1L5BbeltOcAFUHc7PpLyljxsujx2HSZOr/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1Qtn95cDv9Zw9eiNSgL0OF4s-mQ44Og8H/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/13zlRdbyazpWIE6nd09sSLWqS37uQbs4-/view?usp=drivesdk",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1oaJaQFTJBbzmx039Jd_VBP3G4DbwO704/view?usp=drivesdk",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1KC3GQa8QoZs737JAasYyRQoJHkTu9YP3/view?usp=drivesdk",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1KxxNAuB7zcL2Tfj73mkmgg_syFUveS-B/view?usp=drivesdk",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1L5BbeltOcAFUHc7PpLyljxsujx2HSZOr/view?usp=drivesdk",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1Qtn95cDv9Zw9eiNSgL0OF4s-mQ44Og8H/view?usp=drivesdk",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/13zlRdbyazpWIE6nd09sSLWqS37uQbs4-/view?usp=drivesdk",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1oaJaQFTJBbzmx039Jd_VBP3G4DbwO704/view?usp=drivesdk",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1KC3GQa8QoZs737JAasYyRQoJHkTu9YP3/view?usp=drivesdk",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1KxxNAuB7zcL2Tfj73mkmgg_syFUveS-B/view?usp=drivesdk",
+                "label": "T1E6"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Falcon and the Winter Soldier",
+    "nota": 7.6,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "VtASk4rsQgkan6MnD6bQ",
+    "titulo": "O Corpo",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 291507,
+    "capa": "https://image.tmdb.org/t/p/w500/iHG87S3P8409qOFtYA616BiNLPj.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Mistério",
+      "Drama"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1kwOdKtWoalkYyUjrSsBMpqwYk8extASA",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Body",
+    "nota": 8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "WYSW5SEEa1RXoIRBcWnN",
+    "titulo": "Gravity Falls: Um Verão de Mistérios",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 40075,
+    "capa": "https://image.tmdb.org/t/p/w500/21WVSbe9BB3GYnlxr4UF9H4DmO6.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Animação",
+      "Action & Adventure",
+      "Mistério",
+      "Família",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2012,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1WTyDN0J8iOLf_c2YqO6TUKyMBTxFy09K",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1cIp0q6_L0qwMInv53vkNJPYqR1wg2cqb",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1KXnEDAPohChv4BDcaxCgTQigVd-aYfO0",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Gravity Falls",
+    "nota": 8.6,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "Y8498TAmzPi3kWkroO3r",
+    "titulo": "Crystal Lake",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 213562,
+    "capa": "https://image.tmdb.org/t/p/w500/gaq4lJRMkQmlhVtEwdKVT4RjfdE.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Mistério"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1bC35nU2WzxUjfldo25L90HvQWkz7mT3w",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1KcRFAODwXKjVi55R9eADwhMcsGlw-ilE",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ],
+        "idioma": "pt-BR"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Crystal Lake",
+    "nota": 8.4,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "YyQCf032rHXH6Vg7F72Y",
+    "titulo": "X-Men: Evolution",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 668,
+    "capa": "https://image.tmdb.org/t/p/w500/At5aZIKkN8zHTAXOnQR9D3b7usW.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Kids",
+      "Animação",
+      "Sci-Fi & Fantasy",
+      "Action & Adventure",
+      "Drama"
+    ],
+    "ano": 2000,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1X1js9M6X00YbN7iUjnMUZ1CcNRpP3a_p",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "X-Men: Evolution",
+    "nota": 7.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "cg1yjCvMgEHl7eJ825tq",
+    "titulo": "WandaVision",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 85271,
+    "capa": "https://image.tmdb.org/t/p/w500/8mAyDNSCZDiejPTm4lwgbztut7y.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Sci-Fi & Fantasy",
+      "Mistério",
+      "Drama"
+    ],
+    "ano": 2021,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1kt5FYt-nBVFFjO2LOh6D6h_iLyEghaXZ/view?usp=drive_link",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1kz7t3DnhGgCNv4BpQFLJtUcltolx_KU7/view?usp=drive_link",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1l9sNGyNnKHVhV0l80nX-M9aNVI4IFStH/view?usp=drive_link",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1lAKvnfSf9kpPWEPzfxIVgWgdg_qqz04r/view?usp=drive_link",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ltfk189zzjbj65yldUz3vKqoIX3g3Oge/view?usp=drive_link",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ltsReuWERh3Bt2Pjp45sWUDfel9p37yX/view?usp=drive_link",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1lxGOa01v6BQkfxfluTnQCcHoj1Bpldd4/view?usp=drive_link",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1m3XfYV_cMRbrbq4aCc_uQWUp_dTgISFb/view?usp=drive_link",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1mDQhByOVa1FhpqYiPzGH838H7XSxJ3C5/view?usp=drive_link",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1kt5FYt-nBVFFjO2LOh6D6h_iLyEghaXZ/view?usp=drive_link",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1kz7t3DnhGgCNv4BpQFLJtUcltolx_KU7/view?usp=drive_link",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1l9sNGyNnKHVhV0l80nX-M9aNVI4IFStH/view?usp=drive_link",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1lAKvnfSf9kpPWEPzfxIVgWgdg_qqz04r/view?usp=drive_link",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ltfk189zzjbj65yldUz3vKqoIX3g3Oge/view?usp=drive_link",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ltsReuWERh3Bt2Pjp45sWUDfel9p37yX/view?usp=drive_link",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1lxGOa01v6BQkfxfluTnQCcHoj1Bpldd4/view?usp=drive_link",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1m3XfYV_cMRbrbq4aCc_uQWUp_dTgISFb/view?usp=drive_link",
+                "label": "T1E8"
+              }
+            ]
+          },
+          {
+            "numero": 9,
+            "titulo": "Episódio 9",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1mDQhByOVa1FhpqYiPzGH838H7XSxJ3C5/view?usp=drive_link",
+                "label": "T1E9"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "WandaVision",
+    "nota": 8.2,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "deGOMtiEC2eMv2vGFq3L",
+    "titulo": "Attack on Titan",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 1429,
+    "capa": "https://image.tmdb.org/t/p/w500/8aMqmB5xSblsZc7bLMEhE28yHa2.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Animação",
+      "Sci-Fi & Fantasy",
+      "Action & Adventure"
+    ],
+    "ano": 2013,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1JE1oM1IKPYnW0Etd5q8Qs3_YY1uxBCDg?usp=drive_link",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1lAIGUmdjLJMyDQAegNfi40Yr9tmw25an?usp=drive_link",
+        "label": "Assistir • Opção 2"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1JgwyRuk-rsKRZPdYnluSrH-NCAaG5RsA?usp=drive_link",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/11woRSrtBPo-FypX9mFvQx0Tjw5ItwdSj?usp=drive_link",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "進撃の巨人",
+    "nota": 8.7,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "fWtDXh05nW3l4QVytwFQ",
+    "titulo": "O Gambito da Rainha",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 87739,
+    "capa": "https://image.tmdb.org/t/p/w500/ubWpLTkwcms5PfZJMFZkNXVYXqJ.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2020,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/177XeXvv1d65EKFQYl9uHML-ZG-Ir0KFY/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ODCdc5rjRbsTJpR3J2Q05Rm7oyqACgze/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1MfKRjEk0H5XVl-hEYObVaYvd8YtpCVxb/view?usp=drivesdk",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1SIqdM1D7OkFXjeHySoxs67K85Fz2sWWy/view?usp=drivesdk",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1U4CDstHEylJr4Cw3qliyk8R5fEOdgLNO/view?usp=drivesdk",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1zEt3vrdWh5w0jELDPZWslSTnixYCuBj9/view?usp=drivesdk",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1wNkSTAyjoxk_XAKKMUsoZv6HpnF3Cwq7/view?usp=drivesdk",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/177XeXvv1d65EKFQYl9uHML-ZG-Ir0KFY/view?usp=drivesdk",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ODCdc5rjRbsTJpR3J2Q05Rm7oyqACgze/view?usp=drivesdk",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1MfKRjEk0H5XVl-hEYObVaYvd8YtpCVxb/view?usp=drivesdk",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1SIqdM1D7OkFXjeHySoxs67K85Fz2sWWy/view?usp=drivesdk",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1U4CDstHEylJr4Cw3qliyk8R5fEOdgLNO/view?usp=drivesdk",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1zEt3vrdWh5w0jELDPZWslSTnixYCuBj9/view?usp=drivesdk",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1wNkSTAyjoxk_XAKKMUsoZv6HpnF3Cwq7/view?usp=drivesdk",
+                "label": "T1E7"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Queen's Gambit",
+    "nota": 8.4,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "gfkLlNAp0uErMNszIyeK",
+    "titulo": "Cavaleiro da Lua",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 92749,
+    "capa": "https://image.tmdb.org/t/p/w500/tkc7AVyUoG9VEeDvukN0TVqa24C.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Sci-Fi & Fantasy",
+      "Mistério",
+      "Action & Adventure"
+    ],
+    "ano": 2022,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1ngJlCXfreQtG2j6EjLVhuRQBIpY8zoVC",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Moon Knight",
+    "nota": 7.6,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "hsCf63cdPckAe7MegRMr",
+    "titulo": "Agatha Desde Sempre",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 138501,
+    "capa": "https://image.tmdb.org/t/p/w500/4TnWiIc9VFqX1HKU4HJ8vNWKHvX.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Sci-Fi & Fantasy",
+      "Mistério"
+    ],
+    "ano": 2024,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1LWe_b_8zC9r2VygyxV8vZafUWRo8PjRb",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Agatha All Along",
+    "nota": 7.4,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "jw3Sn92ZJVboZ6MIgcTZ",
+    "titulo": "Os Dinossauros",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 313298,
+    "capa": "https://image.tmdb.org/t/p/w500/wdpc2htHKoUX42rQNCmlRQ1dMGn.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Documentário"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/15_6-FsIqYpO_G5MnrQny0489nSgqGE1U",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "The Dinosaurs",
+    "nota": 8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "k9cn5wrUOFimwxPxbBIU",
+    "titulo": "Bridgerton",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 91239,
+    "capa": "https://image.tmdb.org/t/p/w500/k54GKSjE0vXACHN2qkCGXvaafn5.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2020,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1FDZcUckpdiEUsB2fZoQ8GG-JVtUn_cQk/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ZJ9sAOZT2IThtn3hlU4jCX2E4EV7ixzF/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1lsx6JCIMKMIL6ux7eBUjfbOtoz3EJxDC/view?usp=drivesdk",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/18i8Eo_-9zuSnsbH_hONb3m5WJYG2G3if/view?usp=drivesdk",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11sfAFacp8X2SU3ulFuvbLUoKqkJlxe-3/view?usp=drivesdk",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1zCpBLJ4eRE3iUhKcWCbsmak__bru6Yey/view?usp=drivesdk",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11sR1k6VWaTVaf-9n3jQNUCN9M5-t4YOC/view?usp=drivesdk",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1MD3shtf-oby7fcs9tQqNJ5uqkykRwnYG/view?usp=drivesdk",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1dg_GlmGpDB4R88wdHmLNf54iqiEY_eLB/view?usp=drivesdk",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/19t8uAZXbzBNH5nR4-mhGmdIkaPmU6XQq/view?usp=drivesdk",
+        "label": "Assistir • Opção 10",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1f2nXKJ8LHj1-HL-N5zNCNs4RIbMeyOle/view?usp=drivesdk",
+        "label": "Assistir • Opção 11",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1wkDF2IcbcHOc1Qbm6sJLQSZGXZbWXnfW/view?usp=drivesdk",
+        "label": "Assistir • Opção 12",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/12pEU04Bi6l_FjEWxfJ4M_PaWi-q0wMSB/view?usp=drivesdk",
+        "label": "Assistir • Opção 13",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1T7Lk0CMLKTumaqEb0SgSNUSnP7uXOwHQ/view?usp=drivesdk",
+        "label": "Assistir • Opção 14",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1qFIe_asETQDJe463h2gho9SJAfpOE26B/view?usp=drivesdk",
+        "label": "Assistir • Opção 15",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1V5ThS0nbqHlWdPnDltLv1A7n49lxaLdH/view?usp=drivesdk",
+        "label": "Assistir • Opção 16",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1QX7qup8jlX_20eFtomrTPkRFPVss1lYG/view?usp=drivesdk",
+        "label": "Assistir • Opção 17",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1QXAfDCs6EqX7fmINw2lhj-No79BOIxhj/view?usp=drivesdk",
+        "label": "Assistir • Opção 18",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1QaN7AM3NO6gkewxTAtHR3DhORfKTYmUu/view?usp=drivesdk",
+        "label": "Assistir • Opção 19",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1QawZUEsm99fAWAC2TrGXhIcoQKXmlSOP/view?usp=drivesdk",
+        "label": "Assistir • Opção 20",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1cfNQ7ZHgCP5dqJIDg2oXVoMmeDRU6YwL/view?usp=drivesdk",
+        "label": "Assistir • Opção 21",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1crDgCqT2Tn2utxfnLncHrxaPTExbIUrR/view?usp=drivesdk",
+        "label": "Assistir • Opção 22",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1cuB-l8eqEDHjkqop1rMMlX6NVTtoNSW5/view?usp=drivesdk",
+        "label": "Assistir • Opção 23",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1d1-tiej91zCEcxOvJSPbr87ee5gU3e-g/view?usp=drivesdk",
+        "label": "Assistir • Opção 24",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1FDZcUckpdiEUsB2fZoQ8GG-JVtUn_cQk/view?usp=drivesdk",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ZJ9sAOZT2IThtn3hlU4jCX2E4EV7ixzF/view?usp=drivesdk",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1lsx6JCIMKMIL6ux7eBUjfbOtoz3EJxDC/view?usp=drivesdk",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/18i8Eo_-9zuSnsbH_hONb3m5WJYG2G3if/view?usp=drivesdk",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11sfAFacp8X2SU3ulFuvbLUoKqkJlxe-3/view?usp=drivesdk",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1zCpBLJ4eRE3iUhKcWCbsmak__bru6Yey/view?usp=drivesdk",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11sR1k6VWaTVaf-9n3jQNUCN9M5-t4YOC/view?usp=drivesdk",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1MD3shtf-oby7fcs9tQqNJ5uqkykRwnYG/view?usp=drivesdk",
+                "label": "T1E8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Temporada 2",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1dg_GlmGpDB4R88wdHmLNf54iqiEY_eLB/view?usp=drivesdk",
+                "label": "T2E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/19t8uAZXbzBNH5nR4-mhGmdIkaPmU6XQq/view?usp=drivesdk",
+                "label": "T2E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1f2nXKJ8LHj1-HL-N5zNCNs4RIbMeyOle/view?usp=drivesdk",
+                "label": "T2E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1wkDF2IcbcHOc1Qbm6sJLQSZGXZbWXnfW/view?usp=drivesdk",
+                "label": "T2E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/12pEU04Bi6l_FjEWxfJ4M_PaWi-q0wMSB/view?usp=drivesdk",
+                "label": "T2E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1T7Lk0CMLKTumaqEb0SgSNUSnP7uXOwHQ/view?usp=drivesdk",
+                "label": "T2E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1qFIe_asETQDJe463h2gho9SJAfpOE26B/view?usp=drivesdk",
+                "label": "T2E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1V5ThS0nbqHlWdPnDltLv1A7n49lxaLdH/view?usp=drivesdk",
+                "label": "T2E8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "Temporada 3",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1QX7qup8jlX_20eFtomrTPkRFPVss1lYG/view?usp=drivesdk",
+                "label": "T3E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1QXAfDCs6EqX7fmINw2lhj-No79BOIxhj/view?usp=drivesdk",
+                "label": "T3E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1QaN7AM3NO6gkewxTAtHR3DhORfKTYmUu/view?usp=drivesdk",
+                "label": "T3E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1QawZUEsm99fAWAC2TrGXhIcoQKXmlSOP/view?usp=drivesdk",
+                "label": "T3E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1cfNQ7ZHgCP5dqJIDg2oXVoMmeDRU6YwL/view?usp=drivesdk",
+                "label": "T3E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1crDgCqT2Tn2utxfnLncHrxaPTExbIUrR/view?usp=drivesdk",
+                "label": "T3E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1cuB-l8eqEDHjkqop1rMMlX6NVTtoNSW5/view?usp=drivesdk",
+                "label": "T3E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1d1-tiej91zCEcxOvJSPbr87ee5gU3e-g/view?usp=drivesdk",
+                "label": "T3E8"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Bridgerton",
+    "nota": 8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "kLn6DTdm2Z8eznEI8jYQ",
+    "titulo": "Lanternas",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 95350,
+    "capa": "https://image.tmdb.org/t/p/w500/735vF021KbR8cg3Mlb3v4ajTGSY.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Mistério",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1ugOAaa1uvA4bwDxdl4T95fCebvQGiIwb",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Lanterns",
+    "nota": 8.1,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "loa35CyrxUWaUwY7LDaB",
+    "titulo": "Manual de Assassinato para Boas Garotas",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 218342,
+    "capa": "https://image.tmdb.org/t/p/w500/w21DV8moLVsDStR0emajFLxUtZl.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Crime",
+      "Mistério"
+    ],
+    "ano": 2024,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1qVV3lFMwtcq91SYo-y2Eu3rhuK0bALk5",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1Oy3acEnxv-38uEoiR-wOkWnYAyADfL9i",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "A Good Girl's Guide to Murder",
+    "nota": 7.5,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "n9rTQ4aojsR5YPcrgE9x",
+    "titulo": "Dark",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 70523,
+    "capa": "https://image.tmdb.org/t/p/w500/gw8ZlIXEg6SIx3FgMEQqmBkPYKV.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Crime",
+      "Drama",
+      "Sci-Fi & Fantasy",
+      "Mistério"
+    ],
+    "ano": 2017,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/1umy_-dsjJyuLHqcm58B8xnWocU7xz-pL/view?usp=drivesdk",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11uBE5OCX5L0rMPcD7ZLev1rsFC-pFqtn/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1HokB089RjcRYng19dCPFRIdNThFlUI02/view?usp=drivesdk",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1GRrPzR0bWIU74x7SGpqEWrgtRtnnNxFN/view?usp=drivesdk",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1niZFiMGCT7RfQ8i0mH-UFZlSnB44lbYr/view?usp=drivesdk",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1nI4BJXowrMtngZMCVi45dDvQEPaZZpHx/view?usp=drivesdk",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1TzrjwF7gS6_UYbLvtsTYwZ1DqeoHlNCN/view?usp=drivesdk",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1AkAn5q_hVTG2EjWZynjMbqplC08pLHuN/view?usp=drivesdk",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1I4zVplVf8g1m0CWl4OeweoEQTeg5-cGq/view?usp=drivesdk",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1KwhrxAe-rKDHeOkveLLPFtStf2ZjhvT6/view?usp=drivesdk",
+        "label": "Assistir • Opção 10",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1K72BPvaLsaCTxtjl1omWg-S-WLDgqm89/view?usp=drivesdk",
+        "label": "Assistir • Opção 11",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ALXJiJPQjOs2fat0AsiwR1nMvnuROLKL/view?usp=drivesdk",
+        "label": "Assistir • Opção 12",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1gSTdCL9YQ8s-u59fzwv-OuSFF5J-bdW6/view?usp=drivesdk",
+        "label": "Assistir • Opção 13",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1r5FgYdbs8U-71dDnvIskxZv7gsChLmHw/view?usp=drivesdk",
+        "label": "Assistir • Opção 14",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1zEB1YcwhhbOAVEG2GYD7zwjxwAI-ad77/view?usp=drivesdk",
+        "label": "Assistir • Opção 15",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1XPwzwJNV1vhJqSpVYVYuMjqUST8AGoFy/view?usp=drivesdk",
+        "label": "Assistir • Opção 16",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1PE09MCVx-8LxMJjZPB33v81IluzBxyHB/view?usp=drivesdk",
+        "label": "Assistir • Opção 17",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1jHknAox7nDsKqzuRWcq9jkDeuT4QgLnp/view?usp=drivesdk",
+        "label": "Assistir • Opção 18",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1HbN5mC7ykcbt_4_945SgJkpTAmdo-pWO/view?usp=drivesdk",
+        "label": "Assistir • Opção 19",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1TWnnF_4FSvqQAD6ALVDVUhC9gyzWm_PN/view?usp=drivesdk",
+        "label": "Assistir • Opção 20",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1JSDk7uhaB_nw6a114vHO0m0VvnFZqfQ4/view?usp=drivesdk",
+        "label": "Assistir • Opção 21",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1QTyM6lrtmtWlZKHrjMyL1N-wmsuzNmOd/view?usp=drivesdk",
+        "label": "Assistir • Opção 22",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1evPxQnp2gnw1BnOtSQZ-oxQUq9kaKqMb/view?usp=drivesdk",
+        "label": "Assistir • Opção 23",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1wgliBC_P4IsTn7G56BfLAwcHl66uoWY6/view?usp=drivesdk",
+        "label": "Assistir • Opção 24",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1312q2TBRxz1H38Vey2POkrUR2xPlt3Ha/view?usp=drivesdk",
+        "label": "Assistir • Opção 25",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/11c08TEr6tDage544BWGUUPPFXIX5iglx/view?usp=drivesdk",
+        "label": "Assistir • Opção 26",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1umy_-dsjJyuLHqcm58B8xnWocU7xz-pL/view?usp=drivesdk",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11uBE5OCX5L0rMPcD7ZLev1rsFC-pFqtn/view?usp=drivesdk",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1HokB089RjcRYng19dCPFRIdNThFlUI02/view?usp=drivesdk",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1GRrPzR0bWIU74x7SGpqEWrgtRtnnNxFN/view?usp=drivesdk",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1niZFiMGCT7RfQ8i0mH-UFZlSnB44lbYr/view?usp=drivesdk",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1nI4BJXowrMtngZMCVi45dDvQEPaZZpHx/view?usp=drivesdk",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1TzrjwF7gS6_UYbLvtsTYwZ1DqeoHlNCN/view?usp=drivesdk",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1AkAn5q_hVTG2EjWZynjMbqplC08pLHuN/view?usp=drivesdk",
+                "label": "T1E8"
+              }
+            ]
+          },
+          {
+            "numero": 9,
+            "titulo": "Episódio 9",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1I4zVplVf8g1m0CWl4OeweoEQTeg5-cGq/view?usp=drivesdk",
+                "label": "T1E9"
+              }
+            ]
+          },
+          {
+            "numero": 10,
+            "titulo": "Episódio 10",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1KwhrxAe-rKDHeOkveLLPFtStf2ZjhvT6/view?usp=drivesdk",
+                "label": "T1E10"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Temporada 2",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1K72BPvaLsaCTxtjl1omWg-S-WLDgqm89/view?usp=drivesdk",
+                "label": "T2E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ALXJiJPQjOs2fat0AsiwR1nMvnuROLKL/view?usp=drivesdk",
+                "label": "T2E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1gSTdCL9YQ8s-u59fzwv-OuSFF5J-bdW6/view?usp=drivesdk",
+                "label": "T2E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1r5FgYdbs8U-71dDnvIskxZv7gsChLmHw/view?usp=drivesdk",
+                "label": "T2E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1zEB1YcwhhbOAVEG2GYD7zwjxwAI-ad77/view?usp=drivesdk",
+                "label": "T2E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1XPwzwJNV1vhJqSpVYVYuMjqUST8AGoFy/view?usp=drivesdk",
+                "label": "T2E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1PE09MCVx-8LxMJjZPB33v81IluzBxyHB/view?usp=drivesdk",
+                "label": "T2E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1jHknAox7nDsKqzuRWcq9jkDeuT4QgLnp/view?usp=drivesdk",
+                "label": "T2E8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "Temporada 3",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1HbN5mC7ykcbt_4_945SgJkpTAmdo-pWO/view?usp=drivesdk",
+                "label": "T3E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1TWnnF_4FSvqQAD6ALVDVUhC9gyzWm_PN/view?usp=drivesdk",
+                "label": "T3E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1JSDk7uhaB_nw6a114vHO0m0VvnFZqfQ4/view?usp=drivesdk",
+                "label": "T3E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1QTyM6lrtmtWlZKHrjMyL1N-wmsuzNmOd/view?usp=drivesdk",
+                "label": "T3E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1evPxQnp2gnw1BnOtSQZ-oxQUq9kaKqMb/view?usp=drivesdk",
+                "label": "T3E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1wgliBC_P4IsTn7G56BfLAwcHl66uoWY6/view?usp=drivesdk",
+                "label": "T3E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1312q2TBRxz1H38Vey2POkrUR2xPlt3Ha/view?usp=drivesdk",
+                "label": "T3E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/11c08TEr6tDage544BWGUUPPFXIX5iglx/view?usp=drivesdk",
+                "label": "T3E8"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Dark",
+    "nota": 8.4,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "vQrk9Vds69Vw26mYSB8c",
+    "titulo": "Among Us",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 229544,
+    "capa": "https://image.tmdb.org/t/p/w500/2xKFj7D79gZm6rYroNmyKzm6Q6q.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Animação",
+      "Comédia",
+      "Mistério",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/10XpgQrHLRqsXOmcfZfj7YONjWu2bcqGh",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Among Us",
+    "nota": 8.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "xKyoUFPR5h1TCjVwLa8Q",
+    "titulo": "Carrie, a Estranha",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 288673,
+    "capa": "https://image.tmdb.org/t/p/w500/pgi67D7ERtedbywBHXY9Tj2vk2L.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Mistério",
+      "Drama",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1MCGzTWaDWu8QsZ1Fn_5CuCdE8tzanDv-",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Carrie",
+    "nota": 8.2,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "7zunAZtSUdNJUzptn3zH",
+    "titulo": "Orphan Black",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 56296,
+    "capa": "https://image.tmdb.org/t/p/w500/tjFYkWMafg71sihs1aa7IDx17aS.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama",
+      "Sci-Fi & Fantasy"
+    ],
+    "ano": 2013,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1g5pRTP3DutysYgf1N8HymbnC29XTHwb4",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1X3WOWa_OY6KyU1mPPVqLSoRKDi_J59Mq",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1Jo7KuLOwzg32-8uGNkJ9L30wUvbwMAaI",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1Vst99kkFuk1Rfld9w-NQHSUVZI3-riJg",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/15VJvl88_KQCHDwUX6497Ah1luWbFIeLe",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Orphan Black",
+    "nota": 7.8,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "DlZEBhceACcgv0Y9IrBo",
+    "titulo": "Pela Metade",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 257994,
+    "capa": "https://image.tmdb.org/t/p/w500/j6TXud3kXLyqZrPyVwtkIVs8mXd.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/18MH7g8annTMQVxG3izAoENrsD0_72o4c",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "Legendado"
+        ],
+        "idioma": "en"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Half Man",
+    "nota": 7.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "K0EJxWq1EaVQbr6kt6jD",
+    "titulo": "Rivalidade Ardente",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 301507,
+    "capa": "https://image.tmdb.org/t/p/w500/jBnh3nFkZWee9DszG5PCABTXRii.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2025,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1tWeVVxk1rBnisjSl81fcwRn_iwT8i2J4",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Heated Rivalry",
+    "nota": 8.7,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "SV50wFTIpTHOEaOc5YnU",
+    "titulo": "Harry Potter",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 224377,
+    "capa": "https://image.tmdb.org/t/p/w500/zctxkkQA74UoISFUlgdiwIHh6ap.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Sci-Fi & Fantasy",
+      "Action & Adventure"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1y19FqeXt93pnDK6gnrjtHYyPiLqJ4g8I",
+        "label": "T1E1 • Assistir • Opção 1",
+        "badges": [
+          "4K",
+          "HD"
+        ],
+        "idioma": "pt-BR"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/1NFdqagD8wE3eApN_qNgZRdvWsp2CfjKd",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Harry Potter",
+    "nota": 6.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "m6XtgDmiCbkEAINUBbjo",
+    "titulo": "Chainsaw Man",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 114410,
+    "capa": "https://image.tmdb.org/t/p/w500/mIz0eKhzHuSPeRSePCyoCt9bKVp.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Animação",
+      "Action & Adventure",
+      "Sci-Fi & Fantasy",
+      "Drama"
+    ],
+    "ano": 2022,
+    "links": [
+      {
+        "url": "https://drive.google.com/file/d/19EycTfqemzPpz7XVlXgeRH9mUtQSF8sp/view",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1Np-dOqdU_Fym9De4ZLiav5kYJurLGcGE/view",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/17AN5ZyYeNg9UkHrOnXcsjlkenkF0FSvH/view",
+        "label": "Assistir • Opção 3",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1im9Fe6PWvV_DNtcf9_y-T9vP39eNNSV8/view",
+        "label": "Assistir • Opção 4",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1VEqMSOUuSL01aX79LJ8NeDAUEEwxkAwB/view",
+        "label": "Assistir • Opção 5",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1tjBd7mG77dsWvqSw-rRL_uPHCnrZ8hkZ/view",
+        "label": "Assistir • Opção 6",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1qZ6malDQREM36UGzhBJkIRCNpYtvIJ1x/view",
+        "label": "Assistir • Opção 7",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1g3zg5nYxpV8-_DZn-BL1SEbvH2hBnSOP/view",
+        "label": "Assistir • Opção 8",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1GGdlqd8E34a_SFEgROFIoUAQ7G3niKEt/view",
+        "label": "Assistir • Opção 9",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1NCgZrK8iWO2_LNBV3IywsbawAnws0KM7/view",
+        "label": "Assistir • Opção 10"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ltYS2hLe6AEbLYVznms75y8rGZJfV6nG/view",
+        "label": "Assistir • Opção 11",
+        "badges": [
+          "HD"
+        ]
+      },
+      {
+        "url": "https://drive.google.com/file/d/1R7yuovzljXamBHrzOeijJUiyRgxbVkwV/view",
+        "label": "Assistir • Opção 12",
+        "badges": [
+          "HD"
+        ]
+      }
+    ],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "Episódio 1",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/19EycTfqemzPpz7XVlXgeRH9mUtQSF8sp/view",
+                "label": "T1E1"
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "Episódio 2",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1Np-dOqdU_Fym9De4ZLiav5kYJurLGcGE/view",
+                "label": "T1E2"
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "Episódio 3",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/17AN5ZyYeNg9UkHrOnXcsjlkenkF0FSvH/view",
+                "label": "T1E3"
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "Episódio 4",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1im9Fe6PWvV_DNtcf9_y-T9vP39eNNSV8/view",
+                "label": "T1E4"
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "Episódio 5",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1VEqMSOUuSL01aX79LJ8NeDAUEEwxkAwB/view",
+                "label": "T1E5"
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "Episódio 6",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1tjBd7mG77dsWvqSw-rRL_uPHCnrZ8hkZ/view",
+                "label": "T1E6"
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "Episódio 7",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1qZ6malDQREM36UGzhBJkIRCNpYtvIJ1x/view",
+                "label": "T1E7"
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "Episódio 8",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1g3zg5nYxpV8-_DZn-BL1SEbvH2hBnSOP/view",
+                "label": "T1E8"
+              }
+            ]
+          },
+          {
+            "numero": 9,
+            "titulo": "Episódio 9",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1GGdlqd8E34a_SFEgROFIoUAQ7G3niKEt/view",
+                "label": "T1E9"
+              }
+            ]
+          },
+          {
+            "numero": 10,
+            "titulo": "Episódio 10",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1NCgZrK8iWO2_LNBV3IywsbawAnws0KM7/view",
+                "label": "T1E10"
+              }
+            ]
+          },
+          {
+            "numero": 11,
+            "titulo": "Episódio 11",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1ltYS2hLe6AEbLYVznms75y8rGZJfV6nG/view",
+                "label": "T1E11"
+              }
+            ]
+          },
+          {
+            "numero": 12,
+            "titulo": "Episódio 12",
+            "sinopse": null,
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1R7yuovzljXamBHrzOeijJUiyRgxbVkwV/view",
+                "label": "T1E12"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "チェンソーマン",
+    "nota": 8.5,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  },
+  {
+    "id": "tI15TW9jKJJg4McpeFef",
+    "titulo": "Amor Animal",
+    "mediaType": "tv",
+    "tipo": "series",
+    "tmdbId": 299172,
+    "capa": "https://image.tmdb.org/t/p/w500/5KqSO36KhOCdh2rVlhg3CR85tLz.jpg",
+    "imagemFundo": null,
+    "sinopse": null,
+    "generos": [
+      "Drama"
+    ],
+    "ano": 2026,
+    "links": [
+      {
+        "url": "https://drive.google.com/drive/folders/1UjzgMyrhiIX-6YCK-dNH7KSCvqWiKyhQ",
+        "label": "Assistir • Opção 1",
+        "badges": [
+          "HD",
+          "Legendado"
+        ],
+        "idioma": "en"
+      }
+    ],
+    "temporadas": [],
+    "origemDados": "importador-acervo",
+    "tituloOriginal": "Amor animal",
+    "nota": 7.9,
+    "_camposOrigemNaoMapeados": [
+      "isLgbt",
+      "originalTitle",
+      "publicadoPor",
+      "voteAverage"
+    ]
+  }
+]

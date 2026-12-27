@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "outDir": "dist-catalog-validate",
+    "rootDir": "src/lib/catalogMaintenance",
+    "declaration": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmitOnError": true
+  },
+  "include": ["src/lib/catalogMaintenance/**/*.ts"]
+}

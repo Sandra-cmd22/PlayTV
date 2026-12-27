@@ -1,0 +1,7 @@
+Relatório — merge PDF → acervo_playtv.json
+PDF: /Users/sandraoliveira/.cursor/projects/Users-sandraoliveira-Desktop-PROJETOS-jsonfilmes/attachments/825ecd38-fcfb-4160-811c-e12534b36786/pdfcoffee.com_1000-filmes-google-drive-pdf-free.pdf
+Entradas no PDF: 995
+Títulos existentes com novo link: 2
+Títulos novos: 9
+Links ignorados (já no catálogo): 984
+Legendas anexadas (cache Drive / existentes): 0

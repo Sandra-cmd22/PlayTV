@@ -1,16 +1,36 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { driveProxiedMediaUrl } from '../../lib/googleDriveResolve';
+import { probeDrivePlaybackFromUrl } from '../../lib/playbackProbe';
 import { isMediaProxyConfigured } from '../../lib/mediaProxy';
 import { playbackSourceForUrl } from '../../lib/playLinks';
-import type { AnyTitulo, VideoLink } from '../../types/catalog';
 import {
+  audioMenuLabelsForPlayback,
+  isGenericAudioLabel,
+  samePlaybackLink,
+  videoPlaybackLinks,
+} from '../../lib/audioVariant';
+import {
+  loadSubdlTracksForPlayback,
+  resolveSubtitleTracks,
+  subtitleMenuLabel,
+  type ResolvedSubtitleTrack,
+} from '../../lib/subtitles';
+import { PlayTrackMenu, PlayTrackRow } from './PlayTrackMenu';
+import type { AnyTitulo, Serie, VideoLink } from '../../types/catalog';
+import {
+  episodeMatches,
+  findEpisodeIndex,
+  formatEpisodeListLabel,
+  listPlayableEpisodes,
+  nextPlayableEpisode,
+} from '../play/episodeNav';
+import type { PlayEpisodeInfo } from '../play/types';
+import {
+  IconAudio,
   IconBack,
-  IconForward,
-  IconFullscreen,
+  IconEpisodes,
   IconPause,
   IconPlay,
-  IconQuality,
-  IconRewind,
   IconSubtitles,
 } from './PlayerIcons';
 import '../player.css';
@@ -18,33 +38,51 @@ import '../player.css';
 interface Props {
   titulo: AnyTitulo;
   link: VideoLink;
+  episode?: PlayEpisodeInfo | null;
+  episodioLinks?: VideoLink[];
   onClose: () => void;
+  onPlayEpisode?: (
+    link: VideoLink,
+    episode: PlayEpisodeInfo,
+    episodioLinks: VideoLink[],
+  ) => void;
+  onSwitchLink?: (link: VideoLink) => void;
 }
 
-type QualityOption = 'auto';
+type MenuPanel = null | 'subs' | 'audio' | 'episodes';
 
-function fmt(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+/** Tempo estilo Emby: 00:01 ou 01:02:03 */
+function fmtClock(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return '00:00';
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
   const s = Math.floor(sec % 60);
-  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  return `${m}:${String(s).padStart(2, '0')}`;
+  if (h > 0) {
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-const UI_HIDE_MS = 3200;
+const UI_HIDE_MS = 4200;
+const OFF_SUBS = '__off__';
 
-/** Player estilo streaming: overlay com ícones, vídeo HTML5 / embed. */
-export function PlayScreen({ titulo, link, onClose }: Props) {
+export function PlayScreen({
+  titulo,
+  link,
+  episode = null,
+  episodioLinks = [],
+  onClose,
+  onPlayEpisode,
+  onSwitchLink,
+}: Props) {
   const playback = useMemo(() => playbackSourceForUrl(link.url), [link.url]);
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hideTimer = useRef<number | null>(null);
+  const subtitleBlobUrls = useRef<string[]>([]);
 
   const driveProxySrc =
-    playback.kind === 'drive'
-      ? driveProxiedMediaUrl(playback.fileId, playback.driveResourceKey)
-      : null;
+    playback.kind === 'drive' ? driveProxiedMediaUrl(playback.fileId, playback.driveResourceKey) : null;
 
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>(() =>
     playback.kind === 'drive' ? 'loading' : 'ready',
@@ -54,10 +92,46 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
   const [t, setT] = useState(0);
   const [dur, setDur] = useState(0);
   const [uiVisible, setUiVisible] = useState(true);
-  const [subsOn, setSubsOn] = useState(false);
-  const [menu, setMenu] = useState<'subs' | 'quality' | null>(null);
-  const [quality, setQuality] = useState<QualityOption>('auto');
-  const [textTrackCount, setTextTrackCount] = useState(0);
+  const [menu, setMenu] = useState<MenuPanel>(null);
+  const [subtitleTracks, setSubtitleTracks] = useState<ResolvedSubtitleTrack[]>([]);
+  const [activeSubtitleId, setActiveSubtitleId] = useState<string>(OFF_SUBS);
+  const [subdlBusy, setSubdlBusy] = useState(false);
+  const [subdlError, setSubdlError] = useState('');
+  const [playbackWarning, setPlaybackWarning] = useState('');
+  const endedHandled = useRef(false);
+
+  const serie = titulo.tipo === 'series' ? (titulo as Serie) : null;
+  const playableEpisodes = useMemo(
+    () => (serie ? listPlayableEpisodes(serie) : []),
+    [serie],
+  );
+  const nextEpisode = useMemo(
+    () => (serie && episode ? nextPlayableEpisode(serie, episode) : null),
+    [serie, episode],
+  );
+
+  const audioLinks = useMemo(() => {
+    const fromEp = videoPlaybackLinks(episodioLinks);
+    if (fromEp.length) return fromEp;
+    return videoPlaybackLinks(titulo.links || []);
+  }, [episodioLinks, titulo.links]);
+
+  const audioMenuLabels = useMemo(
+    () => audioMenuLabelsForPlayback(audioLinks),
+    [audioLinks],
+  );
+
+  const isSeries = titulo.tipo === 'series' && episode;
+  const showName = titulo.titulo;
+  const episodeTitle =
+    isSeries && episode!.tituloEpisodio && !isGenericAudioLabel(episode!.tituloEpisodio)
+      ? episode!.tituloEpisodio
+      : '';
+  const mainLine = isSeries
+    ? `S${episode!.temporada}:E${episode!.episodio}${episodeTitle ? ` - ${episodeTitle}` : ''}`
+    : titulo.titulo;
+
+  const remaining = Math.max(0, (dur || 0) - t);
 
   const isDrive = playback.kind === 'drive';
   const videoSrc =
@@ -83,6 +157,31 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
     }, UI_HIDE_MS);
   }, [menu]);
 
+  const playTarget = useCallback(
+    (temporada: number, epNum: number) => {
+      const target = playableEpisodes.find(
+        (t) => t.temporada === temporada && t.episodio.numero === epNum,
+      );
+      if (!target || !onPlayEpisode) return;
+      if (episode && episodeMatches(episode, target.info)) {
+        setMenu(null);
+        bumpUi();
+        return;
+      }
+      endedHandled.current = false;
+      onPlayEpisode(target.link, target.info, target.episodio.links);
+      setMenu(null);
+      bumpUi();
+    },
+    [playableEpisodes, onPlayEpisode, episode, bumpUi],
+  );
+
+  useEffect(() => {
+    endedHandled.current = false;
+    setT(0);
+    setDur(0);
+  }, [link.id, episode?.temporada, episode?.episodio]);
+
   useEffect(() => {
     bumpUi();
     return () => {
@@ -91,19 +190,86 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
   }, [bumpUi]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
+    let cancelled = false;
+    void resolveSubtitleTracks(titulo, link, episodioLinks, episode).then((tracks) => {
+      if (cancelled) return;
+      for (const u of subtitleBlobUrls.current) {
+        if (u.startsWith('blob:')) URL.revokeObjectURL(u);
       }
-      if (e.key === ' ' && videoRef.current) {
-        e.preventDefault();
-        if (videoRef.current.paused) void videoRef.current.play();
-        else videoRef.current.pause();
+      subtitleBlobUrls.current = tracks.map((tr) => tr.vttUrl);
+      setSubtitleTracks(tracks);
+      setActiveSubtitleId(OFF_SUBS);
+    });
+    return () => {
+      cancelled = true;
+      for (const u of subtitleBlobUrls.current) {
+        if (u.startsWith('blob:')) URL.revokeObjectURL(u);
       }
+      subtitleBlobUrls.current = [];
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [titulo, link, episodioLinks, episode]);
+
+  useEffect(() => {
+    setPlaybackWarning('');
+    if (playback.kind !== 'drive') return;
+    let cancelled = false;
+    void probeDrivePlaybackFromUrl(link.url).then((probe) => {
+      if (cancelled || !probe.warning) return;
+      setPlaybackWarning(probe.warning);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [link.url, playback.kind]);
+
+  const refreshSubdlSubtitles = useCallback(async () => {
+    if (!titulo.tmdbId) {
+      setSubdlError('Sem TMDB neste título.');
+      return;
+    }
+    setSubdlBusy(true);
+    setSubdlError('');
+    try {
+      const { tracks: extra, error } = await loadSubdlTracksForPlayback(titulo, episode);
+      let added = 0;
+      setSubtitleTracks((prev) => {
+        const ids = new Set(prev.map((t) => t.id));
+        const merged = [...prev];
+        for (const tr of extra) {
+          if (!ids.has(tr.id)) {
+            merged.push(tr);
+            added += 1;
+          }
+        }
+        return merged;
+      });
+      if (error) setSubdlError(error);
+      else if (!extra.length) {
+        setSubdlError('Nenhuma legenda encontrada no SubDL.');
+      } else if (added === 0) {
+        setSubdlError(`${extra.length} faixa(s) do SubDL — já estão no menu.`);
+      } else {
+        setSubdlError(`${added} legenda(s) adicionada(s).`);
+      }
+    } catch {
+      setSubdlError('Falha ao buscar legendas no SubDL.');
+    } finally {
+      setSubdlBusy(false);
+    }
+  }, [titulo, episode]);
+
+  const tryNextPlaybackLink = useCallback(() => {
+    const idx = audioLinks.findIndex((l) => samePlaybackLink(l, link));
+    if (idx < 0 || idx + 1 >= audioLinks.length) return false;
+    const next = audioLinks[idx + 1];
+    endedHandled.current = false;
+    if (episode && onPlayEpisode) {
+      onPlayEpisode(next, episode, episodioLinks);
+    } else {
+      onSwitchLink?.(next);
+    }
+    return true;
+  }, [audioLinks, link, episode, episodioLinks, onPlayEpisode, onSwitchLink]);
 
   useEffect(() => {
     if (!isDrive) return;
@@ -123,57 +289,78 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
         const head = await fetch(driveProxySrc, { method: 'HEAD', mode: 'cors' });
         const type = head.headers.get('content-type') ?? '';
         if (!head.ok || type.includes('text/html') || type.includes('application/json')) {
-          let msg =
-            'Este vídeo não está disponível no Google Drive (link morto, removido ou sem partilha “qualquer pessoa com o link”).';
-          if (type.includes('application/json')) {
-            try {
-              const body = (await head.json()) as { error?: string };
-              if (body.error === 'drive_not_streamable') {
-                msg =
-                  'O Google Drive não liberou este arquivo para streaming. Verifique se o ficheiro ainda existe e está partilhado como “Qualquer pessoa com o link”.';
-              }
-            } catch {
-              /* ignore */
-            }
-          }
+          if (tryNextPlaybackLink()) return;
           setPhase('error');
-          setError(msg);
+          setError(
+            'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
+          );
           return;
         }
         setPhase('ready');
       } catch {
+        if (tryNextPlaybackLink()) return;
         setPhase('error');
-        setError('Não foi possível ligar ao servidor de vídeo. Tente outro filme ou mais tarde.');
+        setError('Não foi possível ligar ao servidor de vídeo.');
       }
     };
     void probe();
-  }, [isDrive, driveProxySrc]);
+  }, [isDrive, driveProxySrc, tryNextPlaybackLink]);
 
-  useEffect(() => {
+  const applySubtitleSelection = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
     for (let i = 0; i < v.textTracks.length; i++) {
-      v.textTracks[i].mode = subsOn ? 'showing' : 'hidden';
+      const track = subtitleTracks[i];
+      const mode =
+        track && track.id === activeSubtitleId && activeSubtitleId !== OFF_SUBS
+          ? 'showing'
+          : 'hidden';
+      v.textTracks[i].mode = mode;
     }
-  }, [subsOn, videoSrc, phase]);
+  }, [activeSubtitleId, subtitleTracks]);
+
+  useEffect(() => {
+    applySubtitleSelection();
+  }, [applySubtitleSelection, videoSrc, phase, subtitleTracks]);
+
+  const ensureAudible = useCallback((v: HTMLVideoElement) => {
+    v.volume = 1;
+    if (v.muted) v.muted = false;
+  }, []);
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) void v.play();
-    else v.pause();
-    bumpUi();
-  }, [bumpUi]);
-
-  const seek = useCallback(
-    (sec: number) => {
-      const v = videoRef.current;
-      if (!v) return;
-      v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + sec));
+    if (v.muted && !v.paused) {
+      ensureAudible(v);
       bumpUi();
-    },
-    [bumpUi],
-  );
+      return;
+    }
+    if (v.paused) {
+      ensureAudible(v);
+      void v.play();
+    } else v.pause();
+    bumpUi();
+  }, [bumpUi, ensureAudible]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (menu) {
+          setMenu(null);
+          bumpUi();
+          return;
+        }
+        onClose();
+      }
+      if (e.key === ' ' && videoRef.current && !menu) {
+        e.preventDefault();
+        togglePlay();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, menu, bumpUi, togglePlay]);
 
   const onSeekInput = (value: number) => {
     const v = videoRef.current;
@@ -184,22 +371,46 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
   };
 
   const onVideoError = useCallback(() => {
+    if (tryNextPlaybackLink()) return;
     setPhase('error');
     setError('Erro ao reproduzir. Tente outro link.');
-  }, []);
+  }, [tryNextPlaybackLink]);
 
-  const toggleFullscreen = () => {
-    const root = stageRef.current;
-    if (!root) return;
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.requestFullscreen?.();
+  const subsActive = activeSubtitleId !== OFF_SUBS;
+  const showVideo = isHtmlVideo && phase !== 'error';
+  const showChrome = isHtmlVideo && phase === 'ready';
+
+  const toggleMenu = (panel: MenuPanel) => {
+    setMenu((m) => (m === panel ? null : panel));
     bumpUi();
   };
 
-  const hasTextTracks = textTrackCount > 0;
+  const onVideoEnded = useCallback(() => {
+    if (endedHandled.current || !nextEpisode || !onPlayEpisode) return;
+    endedHandled.current = true;
+    onPlayEpisode(nextEpisode.link, nextEpisode.info, nextEpisode.episodio.links);
+  }, [nextEpisode, onPlayEpisode]);
 
-  const showVideo = isHtmlVideo && phase !== 'error';
-  const showChrome = isHtmlVideo && phase === 'ready';
+  const currentEpIndex = episode ? findEpisodeIndex(playableEpisodes, episode) : -1;
+
+  const switchAudioLink = useCallback(
+    (target: VideoLink) => {
+      if (samePlaybackLink(target, link)) {
+        setMenu(null);
+        bumpUi();
+        return;
+      }
+      endedHandled.current = false;
+      if (episode && onPlayEpisode) {
+        onPlayEpisode(target, episode, episodioLinks);
+      } else {
+        onSwitchLink?.(target);
+      }
+      setMenu(null);
+      bumpUi();
+    },
+    [link, episode, onPlayEpisode, onSwitchLink, episodioLinks, bumpUi],
+  );
 
   return (
     <div
@@ -218,12 +429,20 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
           togglePlay();
         }}
       >
+        {playbackWarning ? (
+          <p className="play-screen__hint play-screen__hint--warn" role="status">
+            {playbackWarning}
+          </p>
+        ) : null}
         {phase === 'loading' && isDrive ? (
           <p className="play-screen__hint">Carregando vídeo…</p>
         ) : null}
         {phase === 'error' ? (
           <div className="play-screen__hint play-screen__hint--err">
             <p>{error}</p>
+            <button type="button" className="play-screen__back-err" onClick={onClose}>
+              Voltar
+            </button>
           </div>
         ) : null}
 
@@ -235,15 +454,41 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
             autoPlay
             playsInline
             controls={false}
-            onPlay={() => setPlaying(true)}
+            onPlay={() => {
+              const v = videoRef.current;
+              if (v) ensureAudible(v);
+              setPlaying(true);
+            }}
             onPause={() => setPlaying(false)}
             onTimeUpdate={() => setT(videoRef.current?.currentTime ?? 0)}
             onLoadedMetadata={() => {
-              setDur(videoRef.current?.duration ?? 0);
-              setTextTrackCount(videoRef.current?.textTracks.length ?? 0);
+              const v = videoRef.current;
+              if (!v) return;
+              setDur(v.duration ?? 0);
+              applySubtitleSelection();
+              v.volume = 1;
+              void v.play()
+                .then(() => {
+                  ensureAudible(v);
+                })
+                .catch(() => {
+                  v.muted = true;
+                  return v.play();
+                });
             }}
+            onEnded={onVideoEnded}
             onError={onVideoError}
-          />
+          >
+            {subtitleTracks.map((tr) => (
+              <track
+                key={tr.id}
+                kind="subtitles"
+                src={tr.vttUrl}
+                label={tr.label}
+                srcLang={tr.lang}
+              />
+            ))}
+          </video>
         ) : null}
 
         {embed && phase !== 'error' ? (
@@ -260,10 +505,9 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
           className={`play-screen__ui${uiVisible || menu ? ' is-visible' : ''}`}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="play-screen__shade play-screen__shade--top" aria-hidden />
           <div className="play-screen__shade play-screen__shade--bottom" aria-hidden />
 
-          <header className="play-screen__top">
+          <header className="play-screen__top play-screen__top--minimal">
             <button
               type="button"
               className="play-screen__icon-btn play-screen__icon-btn--ghost"
@@ -272,114 +516,175 @@ export function PlayScreen({ titulo, link, onClose }: Props) {
             >
               <IconBack />
             </button>
-            <h1 className="play-screen__heading">{titulo.titulo}</h1>
           </header>
 
-          {showChrome ? (
-            <footer className="play-screen__bottom">
-              <div className="play-screen__progress">
-                <input
-                  type="range"
-                  className="play-screen__seek"
-                  min={0}
-                  max={dur || 1}
-                  step={0.25}
-                  value={t}
-                  onChange={(e) => onSeekInput(Number(e.target.value))}
-                  aria-label="Posição"
+          {menu === 'subs' ? (
+            <PlayTrackMenu
+              title="Legendas"
+              hint={
+                subtitleTracks.length > 1
+                  ? 'Exemplo de apresentação quando existem várias legendas no episódio.'
+                  : undefined
+              }
+            >
+              <PlayTrackRow
+                label="Desligadas"
+                selected={activeSubtitleId === OFF_SUBS}
+                onSelect={() => {
+                  setActiveSubtitleId(OFF_SUBS);
+                  bumpUi();
+                }}
+              />
+              {subtitleTracks.map((tr) => (
+                <PlayTrackRow
+                  key={tr.id}
+                  label={subtitleMenuLabel(tr.label, tr.lang)}
+                  selected={activeSubtitleId === tr.id}
+                  onSelect={() => {
+                    setActiveSubtitleId(tr.id);
+                    bumpUi();
+                  }}
                 />
-                <div className="play-screen__times">
-                  <span>{fmt(t)}</span>
-                  <span>{fmt(dur)}</span>
+              ))}
+              {!subtitleTracks.length ? (
+                <p className="play-screen__track-menu-empty">Nenhuma legenda neste episódio.</p>
+              ) : null}
+              <PlayTrackRow
+                label={subdlBusy ? 'Buscando legendas…' : 'Buscar português BR (SubDL)'}
+                selected={false}
+                onSelect={() => {
+                  void refreshSubdlSubtitles();
+                  bumpUi();
+                }}
+              />
+              {subdlError ? (
+                <p className="play-screen__track-menu-empty">{subdlError}</p>
+              ) : null}
+            </PlayTrackMenu>
+          ) : null}
+
+          {menu === 'audio' ? (
+            <PlayTrackMenu
+              title="Áudio"
+              hint={
+                audioLinks.length > 1
+                  ? 'Exemplo de apresentação quando existem duas versões do episódio.'
+                  : undefined
+              }
+            >
+              {audioLinks.map((al, i) => (
+                <PlayTrackRow
+                  key={al.id || al.url}
+                  label={audioMenuLabels[i] ?? `Opção ${i + 1}`}
+                  selected={samePlaybackLink(al, link)}
+                  onSelect={() => switchAudioLink(al)}
+                />
+              ))}
+            </PlayTrackMenu>
+          ) : null}
+
+          {menu === 'episodes' && serie ? (
+            <div
+              className="play-screen__panel play-screen__panel--episodes"
+              role="dialog"
+              aria-label="Episódios"
+            >
+              <p className="play-screen__panel-heading">Episódios</p>
+              <div className="play-screen__episode-scroll">
+                {playableEpisodes.map((target, i) => {
+                  const active = i === currentEpIndex;
+                  return (
+                    <button
+                      key={`${target.temporada}-${target.episodio.numero}`}
+                      type="button"
+                      className={`play-screen__settings-item${active ? ' is-active' : ''}`}
+                      onClick={() => playTarget(target.temporada, target.episodio.numero)}
+                    >
+                      {active ? '✓ ' : ''}
+                      {formatEpisodeListLabel(target)}
+                    </button>
+                  );
+                })}
+              </div>
+              {nextEpisode ? (
+                <button
+                  type="button"
+                  className="play-screen__next-ep"
+                  onClick={() =>
+                    playTarget(nextEpisode.temporada, nextEpisode.episodio.numero)
+                  }
+                >
+                  Próximo: {formatEpisodeListLabel(nextEpisode)}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {showChrome ? (
+            <footer className="play-screen__bottom play-screen__bottom--emby">
+              <div className="play-screen__meta-row">
+                <div className="play-screen__meta-text">
+                  {isSeries ? <p className="play-screen__show-small">{showName}</p> : null}
+                  <p className="play-screen__main-line">{mainLine}</p>
+                </div>
+                <div className="play-screen__meta-actions">
+                  {serie && playableEpisodes.length > 0 ? (
+                    <button
+                      type="button"
+                      className={`play-screen__icon-btn play-screen__icon-btn--meta${menu === 'episodes' ? ' is-active' : ''}`}
+                      onClick={() => toggleMenu('episodes')}
+                      aria-label="Episódios"
+                      aria-expanded={menu === 'episodes'}
+                    >
+                      <IconEpisodes size={26} />
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className={`play-screen__icon-btn play-screen__icon-btn--meta${subsActive ? ' is-active' : ''}`}
+                    onClick={() => toggleMenu('subs')}
+                    aria-label="Legendas"
+                    aria-expanded={menu === 'subs'}
+                  >
+                    <IconSubtitles size={26} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`play-screen__icon-btn play-screen__icon-btn--meta${menu === 'audio' ? ' is-active' : ''}`}
+                    onClick={() => toggleMenu('audio')}
+                    aria-label="Áudio"
+                    aria-expanded={menu === 'audio'}
+                  >
+                    <IconAudio size={26} />
+                  </button>
                 </div>
               </div>
 
-              <div className="play-screen__toolbar">
+              <input
+                type="range"
+                className="play-screen__seek play-screen__seek--emby"
+                min={0}
+                max={dur || 1}
+                step={0.25}
+                value={t}
+                onChange={(e) => onSeekInput(Number(e.target.value))}
+                aria-label="Posição"
+              />
+
+              <div className="play-screen__time-row">
+                <span className="play-screen__time-elapsed">{fmtClock(t)}</span>
                 <button
                   type="button"
-                  className="play-screen__icon-btn"
+                  className="play-screen__icon-btn play-screen__icon-btn--playpause"
                   onClick={togglePlay}
                   aria-label={playing ? 'Pausar' : 'Reproduzir'}
                 >
-                  {playing ? <IconPause size={28} /> : <IconPlay size={28} />}
+                  {playing ? <IconPause size={22} /> : <IconPlay size={22} />}
                 </button>
-                <button
-                  type="button"
-                  className="play-screen__icon-btn"
-                  onClick={() => seek(-10)}
-                  aria-label="Voltar 10 segundos"
-                >
-                  <IconRewind />
-                </button>
-                <button
-                  type="button"
-                  className="play-screen__icon-btn"
-                  onClick={() => seek(10)}
-                  aria-label="Avançar 10 segundos"
-                >
-                  <IconForward />
-                </button>
-
-                <div className="play-screen__toolbar-spacer" />
-
-                <div className="play-screen__menu-wrap">
-                  <button
-                    type="button"
-                    className={`play-screen__icon-btn${subsOn ? ' is-active' : ''}${!hasTextTracks ? ' is-disabled' : ''}`}
-                    onClick={() => {
-                      if (!hasTextTracks) return;
-                      setSubsOn((v) => !v);
-                      setMenu(null);
-                      bumpUi();
-                    }}
-                    aria-label="Legendas"
-                    aria-pressed={subsOn}
-                  >
-                    <IconSubtitles />
-                  </button>
-                </div>
-
-                <div className="play-screen__menu-wrap">
-                  <button
-                    type="button"
-                    className={`play-screen__icon-btn${menu === 'quality' ? ' is-active' : ''}`}
-                    onClick={() => setMenu((m) => (m === 'quality' ? null : 'quality'))}
-                    aria-label="Qualidade"
-                    aria-expanded={menu === 'quality'}
-                  >
-                    <IconQuality />
-                  </button>
-                  {menu === 'quality' ? (
-                    <div className="play-screen__menu" role="menu">
-                      <button
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={quality === 'auto'}
-                        className="play-screen__menu-item is-checked"
-                        onClick={() => {
-                          setQuality('auto');
-                          setMenu(null);
-                          bumpUi();
-                        }}
-                      >
-                        Automático
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-
-                <button
-                  type="button"
-                  className="play-screen__icon-btn"
-                  onClick={toggleFullscreen}
-                  aria-label="Tela cheia"
-                >
-                  <IconFullscreen />
-                </button>
+                <span className="play-screen__time-remaining">-{fmtClock(remaining)}</span>
               </div>
             </footer>
           ) : null}
-
         </div>
       </div>
     </div>

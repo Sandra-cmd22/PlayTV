@@ -1,9 +1,9 @@
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 const DRIVE_UA =
-  'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/108.0.5359.1 TV Safari/537.36';
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 async function resolveDriveStreamOnServer(fileId: string): Promise<string> {
   const id = fileId.trim();
@@ -49,7 +49,7 @@ async function pipeDriveMedia(
   }
 
   res.statusCode = upstream.status;
-  const pass = ['content-type', 'content-length', 'content-range', 'accept-ranges'] as const;
+  const pass = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'content-disposition'] as const;
   for (const key of pass) {
     const v = upstream.headers.get(key);
     if (v) res.setHeader(key, v);
@@ -71,6 +71,75 @@ async function pipeDriveMedia(
     return pump();
   };
   await pump();
+}
+
+function subdlDevPlugin(apiKey: string | undefined): Plugin {
+  const respondNotConfigured = (res: import('http').ServerResponse) => {
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ status: false, error: 'subdl_not_configured' }));
+  };
+
+  return {
+    name: 'playtv-subdl-proxy',
+    configureServer(server) {
+      server.middlewares.use('/api/subdl/search', async (req, res) => {
+        if (!apiKey) {
+          respondNotConfigured(res);
+          return;
+        }
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.end();
+          return;
+        }
+        const url = new URL(req.url ?? '', 'http://localhost');
+        const forward = new URL('https://api.subdl.com/api/v2/subtitles/search');
+        url.searchParams.forEach((v, k) => forward.searchParams.set(k, v));
+        try {
+          const upstream = await fetch(forward.toString(), {
+            headers: { Authorization: `Bearer ${apiKey}` },
+          });
+          res.statusCode = upstream.status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(await upstream.text());
+        } catch (e) {
+          res.statusCode = 502;
+          res.end(JSON.stringify({ error: String(e) }));
+        }
+      });
+      server.middlewares.use('/api/subdl/download', async (req, res) => {
+        if (!apiKey) {
+          respondNotConfigured(res);
+          return;
+        }
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.end();
+          return;
+        }
+        const url = new URL(req.url ?? '', 'http://localhost');
+        const path = url.searchParams.get('path')?.trim();
+        if (!path?.startsWith('/subtitle/')) {
+          res.statusCode = 400;
+          res.end(JSON.stringify({ error: 'invalid path' }));
+          return;
+        }
+        const target = `https://dl.subdl.com${path.split('?')[0]}`;
+        try {
+          const upstream = await fetch(target, {
+            headers: { Authorization: `Bearer ${apiKey}` },
+          });
+          res.statusCode = upstream.status;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.end(await upstream.text());
+        } catch (e) {
+          res.statusCode = 502;
+          res.end(JSON.stringify({ error: String(e) }));
+        }
+      });
+    },
+  };
 }
 
 function driveResolveDevPlugin(): Plugin {
@@ -108,6 +177,8 @@ function driveResolveDevPlugin(): Plugin {
             if (ctype) res.setHeader('Content-Type', ctype);
             const len = probe.headers.get('content-length');
             if (len) res.setHeader('Content-Length', len);
+            const disp = probe.headers.get('content-disposition');
+            if (disp) res.setHeader('Content-Disposition', disp);
             res.end();
             return;
           }
@@ -122,7 +193,7 @@ function driveResolveDevPlugin(): Plugin {
       server.middlewares.use('/api/drive-stream', async (req, res) => {
         if (req.method !== 'GET') {
           res.statusCode = 405;
-          res.end('Method not allowed');
+          res.end();
           return;
         }
         const url = new URL(req.url ?? '', 'http://localhost');
@@ -146,38 +217,12 @@ function driveResolveDevPlugin(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
-  const isTizen = mode === 'tizen';
+export default defineConfig(() => {
+  const env = loadEnv('development', process.cwd(), '');
+  const subdlKey = env.SUBDL_API_KEY?.trim();
 
   return {
-    plugins: [react(), !isTizen ? driveResolveDevPlugin() : undefined].filter(Boolean),
-    /** Web: `/` — Tizen WGT: `./` (assets relativos ao index.html no pacote) */
-    base: isTizen ? './' : '/',
-    define: isTizen
-      ? {
-          'import.meta.env.VITE_PLATFORM': JSON.stringify('tizen'),
-        }
-      : undefined,
-    /**
-     * Samsung Tizen 5.5 (TU7020): WebKit antigo — sem `type="module"` confiável.
-     * Bundle único IIFE + ES2015 evita tela preta por falha ao carregar o script.
-     */
-    build: isTizen
-      ? {
-          target: 'es2015',
-          modulePreload: false,
-          cssTarget: 'chrome63',
-          rollupOptions: {
-            output: {
-              format: 'iife',
-              name: 'PlayTV',
-              inlineDynamicImports: true,
-              entryFileNames: 'assets/app.js',
-              chunkFileNames: 'assets/[name].js',
-              assetFileNames: 'assets/[name][extname]',
-            },
-          },
-        }
-      : undefined,
+    plugins: [react(), driveResolveDevPlugin(), subdlDevPlugin(subdlKey)],
+    base: '/',
   };
 });

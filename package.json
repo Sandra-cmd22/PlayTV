@@ -6,14 +6,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:tizen": "tsc -b && vite build --mode tizen",
-    "package:tizen": "node scripts/package-tizen.mjs",
-    "validate:tizen": "node scripts/validate-tizen-package.mjs",
-    "install:tizen-cli": "bash scripts/install-tizen-web-cli.sh",
+    "test": "vitest run",
     "lint": "oxlint",
     "preview": "vite preview",
     "refresh-seed-posters": "node scripts/refreshSeedPosters.mjs",
     "validate-acervo-split": "node scripts/validate-acervo-split.mjs",
+    "catalog:build-lib": "tsc -p tsconfig.catalog.json",
+    "catalog:backup": "node scripts/catalog/backup.mjs",
+    "catalog:audit-drive": "node scripts/audit-catalog-drive.mjs",
+    "video:remux-drive": "node scripts/remux-drive-to-mp4.mjs",
+    "catalog:validate": "npm run catalog:build-lib && node scripts/catalog/validate.mjs",
+    "catalog:apply-safe": "npm run catalog:build-lib && node scripts/catalog/apply-safe-fixes.mjs",
+    "catalog:apply-safe:write": "npm run catalog:build-lib && node scripts/catalog/apply-safe-fixes.mjs --write",
+    "catalog:refresh-importador": "node scripts/refresh-acervo-from-importador.mjs",
+    "catalog:pull-importador": "cd ../PROJETOS/jsonfilmes/Importador-Acervo && python3 main.py --public --export && cd - && npm run catalog:refresh-importador",
     "deploy:firebase": "npm run build && npx firebase-tools deploy --only hosting",
     "cf-worker:build": "node -e \"process.exit(0)\"",
     "deploy:worker": "npx wrangler deploy --config worker/wrangler.toml"
@@ -30,6 +36,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
+    "vitest": "^4.0.18",
     "vite": "^8.4.5",
     "wrangler": "^4.54.0"
   }

@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState, type ReactNode, type Ref } from 'react';
 import { useFocusable } from '../focus/useFocusable';
 import { posterForTitulo } from '../../lib/mediaImages';
 import { isSerieParaUi } from '../../lib/mediaKind';
+import { isGenericAudioLabel } from '../../lib/audioVariant';
+import { isSubtitleLink } from '../../lib/subtitles';
 import { playLinksForTitulo } from '../../lib/playLinks';
+import type { PlayEpisodeInfo } from '../play/types';
 import { serieDeveMostrarEpisodios } from '../../lib/serieTemporadasUi';
 import type { AnyTitulo, CatalogoCompleto, Episodio, MediaTipo, VideoLink } from '../../types/catalog';
 import { useSerieTemporadasParaUi } from '../hooks/useSerieTemporadasParaUi';
@@ -62,7 +65,11 @@ interface Props {
   catalogKind: MediaTipo;
   onClose: () => void;
   onToggleFavorito: () => void;
-  onPlay: (link: VideoLink) => void;
+  onPlay: (
+    link: VideoLink,
+    episode?: PlayEpisodeInfo | null,
+    episodioLinks?: VideoLink[],
+  ) => void;
 }
 
 export function TvDetail({
@@ -76,9 +83,23 @@ export function TvDetail({
   const [epFocus, setEpFocus] = useState(1);
   const [seasonNum, setSeasonNum] = useState(1);
   const tituloRec = titulo as typeof titulo & Record<string, unknown>;
-  const poster = posterForTitulo(tituloRec);
-  const primaryLink = playLinksForTitulo(titulo)[0];
+  const moviePlayLinks = useMemo(
+    () => playLinksForTitulo(titulo).filter((l) => l?.url?.trim() && !isSubtitleLink(l)),
+    [titulo],
+  );
+  const primaryLink = moviePlayLinks[0];
   const isSeries = catalogKind === 'series' && isSerieParaUi(titulo, catalog);
+  const tmdbExtras = useTmdbDetailExtras(titulo, !isSeries);
+  const poster = posterForTitulo(tituloRec) || tmdbExtras.posterUrl;
+  const tituloParaBackdrop = useMemo(
+    () =>
+      ({
+        ...titulo,
+        capa: poster || titulo.capa,
+        imagemFundo: tmdbExtras.backdropUrl || titulo.imagemFundo,
+      }) as AnyTitulo,
+    [titulo, poster, tmdbExtras.backdropUrl],
+  );
   const { seasons, loading: seasonsLoading } = useSerieTemporadasParaUi(titulo, catalog);
   const showEpisodeUi = isSeries && serieDeveMostrarEpisodios(titulo, catalog);
   const allEps = useMemo(
@@ -86,8 +107,10 @@ export function TvDetail({
     [seasons],
   );
 
-  const { sinopse, elenco } = useTmdbDetailExtras(titulo);
+  const { sinopse, elenco, generos: tmdbGeneros, ano: tmdbAno, tituloOriginal: tmdbOriginal, loading: tmdbLoading } =
+    tmdbExtras;
   const epMeta = useTmdbEpisodeMeta(titulo, seasons);
+  const tituloOriginalLinha = titulo.tituloOriginal || tmdbOriginal;
 
   const sortedSeasons = useMemo(
     () => [...seasons].sort((a, b) => a.numero - b.numero),
@@ -132,11 +155,13 @@ export function TvDetail({
   };
 
   const episodeCount = allEps.length;
+  const generosLinha = (titulo.generos?.length ? titulo.generos : tmdbGeneros).slice(0, 3);
+  const anoLinha = titulo.ano ?? tmdbAno;
   const metaParts = [
-    ...titulo.generos.slice(0, 3),
+    ...generosLinha,
     titulo.duracaoMin ? formatRuntime(titulo.duracaoMin) : '',
     isSeries && episodeCount > 0 ? `${episodeCount} episódios` : '',
-    titulo.ano ? String(titulo.ano) : '',
+    anoLinha ? String(anoLinha) : '',
   ].filter(Boolean);
 
   useEffect(() => {
@@ -154,9 +179,21 @@ export function TvDetail({
 
   const seasonIndex = sortedSeasons.findIndex((s) => s.numero === seasonNum);
 
-  const playEpisode = (ep: Episodio) => {
-    const link = ep.links.find((l) => l?.url?.trim());
-    if (link) onPlay(link);
+  const playEpisode = (ep: Episodio, temporada: number) => {
+    const link = ep.links.find((l) => l?.url?.trim() && !isSubtitleLink(l));
+    if (!link) return;
+    const rawTitulo = episodeDisplayTitle(ep, temporada) || ep.titulo?.trim();
+    const tituloEp =
+      rawTitulo && !isGenericAudioLabel(rawTitulo) ? rawTitulo : undefined;
+    onPlay(
+      link,
+      {
+        temporada,
+        episodio: ep.numero,
+        tituloEpisodio: tituloEp,
+      },
+      ep.links,
+    );
   };
 
   const backF = useFocusable('detail:back', { scope: 'detail', region: 'detail', order: 0, onActivate: onClose }, [onClose]);
@@ -167,7 +204,7 @@ export function TvDetail({
       region: 'detail',
       order: 1,
       disabled: !primaryLink,
-      onActivate: () => primaryLink && onPlay(primaryLink),
+      onActivate: () => primaryLink && onPlay(primaryLink, null, moviePlayLinks),
     },
     [primaryLink, onPlay],
   );
@@ -213,12 +250,12 @@ export function TvDetail({
 
   return (
     <div
-      className={`tv-detail tv-detail--page${isSeries ? ' tv-detail--series' : ''}`}
+      className={`tv-detail tv-detail--page${isSeries ? ' tv-detail--series' : ' tv-detail--movie'}`}
       role="main"
       aria-label={titulo.titulo}
     >
       <div className="tv-detail__backdrop" aria-hidden>
-        <TvHeroBackdrop item={titulo} variant="detail" />
+        <TvHeroBackdrop item={tituloParaBackdrop} variant="detail" />
         <div className="tv-detail__shade" />
       </div>
       <div className="tv-detail__panel">
@@ -233,7 +270,7 @@ export function TvDetail({
           ←
         </button>
         <div className="tv-detail__grid">
-          {poster ? (
+          {!isSeries || poster ? (
             <TvSmartImage
               src={poster}
               className="tv-detail__poster"
@@ -246,13 +283,17 @@ export function TvDetail({
               {isSeries ? 'Série' : 'Filme'}
             </p>
             <h1 className="tv-detail__title">{titulo.titulo}</h1>
-            {titulo.tituloOriginal && titulo.tituloOriginal !== titulo.titulo ? (
-              <p className="tv-detail__original">{titulo.tituloOriginal}</p>
+            {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
+              <p className="tv-detail__original">{tituloOriginalLinha}</p>
             ) : null}
             {metaParts.length > 0 ? (
               <p className="tv-detail__meta-line">{metaParts.join(' | ')}</p>
             ) : null}
-            {sinopse ? <p className="tv-detail__synopsis">{sinopse}</p> : null}
+            {sinopse ? (
+              <p className="tv-detail__synopsis">{sinopse}</p>
+            ) : !isSeries && tmdbLoading ? (
+              <p className="tv-detail__synopsis tv-detail__synopsis--muted">Carregando sinopse…</p>
+            ) : null}
             {castLine ? (
               <p className="tv-detail__cast">
                 <span className="tv-detail__cast-label">Elenco</span>
@@ -264,7 +305,7 @@ export function TvDetail({
                 ref={playF.ref as Ref<HTMLButtonElement>}
                 type="button"
                 className={`tv-btn tv-btn--play tv-btn--play-main ${playF.className}`.trim()}
-                onClick={() => primaryLink && onPlay(primaryLink)}
+                onClick={() => primaryLink && onPlay(primaryLink, null, moviePlayLinks)}
                 disabled={!primaryLink}
                 title={!primaryLink ? 'Nenhum link cadastrado — adicione no painel #admin' : undefined}
                 tabIndex={playF.tabIndex}
@@ -352,7 +393,7 @@ export function TvDetail({
                             className={`tv-ep-row${!hasLink ? ' is-disabled' : ''}`}
                             onActivate={() => {
                               setEpFocus(ep.numero);
-                              playEpisode(ep);
+                              playEpisode(ep, tempNum);
                             }}
                           >
                             <span className="tv-ep-row__thumb">

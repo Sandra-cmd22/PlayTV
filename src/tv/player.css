@@ -59,6 +59,14 @@
   color: #fecaca;
 }
 
+.play-screen__hint--warn {
+  color: #fde68a;
+  max-width: min(92vw, 42rem);
+  text-align: center;
+  line-height: 1.35;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
 .play-screen__ui {
   position: absolute;
   inset: 0;
@@ -84,16 +92,10 @@
   z-index: -1;
 }
 
-.play-screen__shade--top {
-  top: 0;
-  height: 42%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
-}
-
 .play-screen__shade--bottom {
   bottom: 0;
-  height: 48%;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+  height: 55%;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
 }
 
 .play-screen__top {
@@ -103,10 +105,22 @@
   padding: 1.1rem 1.35rem;
 }
 
-.play-screen__heading {
-  margin: 0;
+.play-screen__top--minimal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.15rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+}
+
+.play-screen__title-block {
   flex: 1;
   min-width: 0;
+}
+
+.play-screen__heading {
+  margin: 0;
   font-size: clamp(1rem, 2.2vw, 1.35rem);
   font-weight: 700;
   white-space: nowrap;
@@ -115,8 +129,347 @@
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
 }
 
+.play-screen__episode-line {
+  margin: 0.2rem 0 0;
+  font-size: clamp(0.82rem, 1.6vw, 1rem);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
+.play-screen__settings {
+  position: absolute;
+  top: 4.5rem;
+  right: 1.35rem;
+  left: 1.35rem;
+  max-width: 42rem;
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  background: rgba(16, 16, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: auto;
+  z-index: 8;
+}
+
+.play-screen__settings-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.play-screen__settings-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  margin-bottom: 0.25rem;
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  background: transparent;
+  cursor: pointer;
+}
+
+.play-screen__settings-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.play-screen__settings-item.is-active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  font-weight: 700;
+}
+
+.play-screen__settings-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.4;
+}
+
+.play-screen__back-err {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
 .play-screen__bottom {
   padding: 0 1.35rem 1.35rem;
+}
+
+.play-screen__bottom--emby {
+  margin-top: auto;
+  padding: 0 clamp(1.5rem, 4vw, 3.5rem) clamp(1.5rem, 3.5vw, 2.75rem);
+}
+
+.play-screen__meta-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.play-screen__meta-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.play-screen__show-small {
+  margin: 0 0 0.15rem;
+  font-size: clamp(0.72rem, 1.25vw, 0.88rem);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+.play-screen__audio-badge {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.play-screen__audio-badge--inline {
+  font-size: 0.55em;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.play-screen__main-line {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.8vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+}
+
+.play-screen__meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+.play-screen__icon-btn--meta {
+  width: 2.35rem;
+  height: 2.35rem;
+  opacity: 0.92;
+}
+
+.play-screen__seek--emby {
+  width: 100%;
+  height: 3px;
+  margin: 0 0 0.5rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 2px;
+  cursor: pointer;
+  accent-color: #fff;
+}
+
+.play-screen__seek--emby::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 2px;
+}
+
+.play-screen__seek--emby::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.play-screen__time-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: clamp(0.78rem, 1.4vw, 0.92rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.play-screen__time-elapsed {
+  justify-self: start;
+}
+
+.play-screen__time-remaining {
+  justify-self: end;
+}
+
+.play-screen__icon-btn--playpause {
+  width: 2rem;
+  height: 2rem;
+  justify-self: center;
+}
+
+.play-screen__panel {
+  position: absolute;
+  right: clamp(1.5rem, 4vw, 3.5rem);
+  bottom: clamp(8.5rem, 22vh, 11rem);
+  min-width: 11rem;
+  max-width: 16rem;
+  padding: 0.65rem 0.5rem;
+  border-radius: 10px;
+  background: rgba(16, 16, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: auto;
+  z-index: 8;
+}
+
+/* Menu áudio / legendas — título fora, caixa com ✓ ou Disponível */
+.play-screen__track-menu {
+  position: absolute;
+  right: clamp(1.5rem, 4vw, 3.5rem);
+  left: auto;
+  bottom: clamp(8.5rem, 22vh, 11rem);
+  width: min(20rem, calc(100% - 3rem));
+  pointer-events: auto;
+  z-index: 8;
+}
+
+.play-screen__track-menu-title {
+  margin: 0 0 0.5rem 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.play-screen__track-menu-box {
+  border-radius: 10px;
+  background: rgba(42, 44, 48, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.play-screen__track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.play-screen__track-row:last-child {
+  border-bottom: 0;
+}
+
+.play-screen__track-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.play-screen__track-row-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.play-screen__track-row-status {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 5.5rem;
+}
+
+.play-screen__track-available {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.play-screen__track-check {
+  width: 1.35rem;
+  height: 1.35rem;
+  color: #4ade80;
+}
+
+.play-screen__track-menu-hint {
+  margin: 0.55rem 0.15rem 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.35;
+}
+
+.play-screen__track-menu-empty {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.play-screen__panel--episodes {
+  min-width: 14rem;
+  max-width: 22rem;
+  max-height: min(52vh, 24rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.play-screen__panel-heading {
+  margin: 0 0.35rem 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.play-screen__episode-scroll {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-right: 0.15rem;
+}
+
+.play-screen__next-ep {
+  margin-top: 0.5rem;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.play-screen__next-ep:hover {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .play-screen__bottom--embed {

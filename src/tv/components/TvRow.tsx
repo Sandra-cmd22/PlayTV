@@ -1,4 +1,5 @@
 import { memo, useRef, type Ref } from 'react';
+import { posterCoverBadges } from '../../lib/posterCoverBadges';
 import { posterCardUrlAlternates, posterForTituloCard } from '../../lib/mediaImages';
 import type { AnyTitulo } from '../../types/catalog';
 import { TV_GRID_COLUMNS } from '../focus/focusTypes';
@@ -83,6 +84,7 @@ const TvPosterCard = memo(function TvPosterCard({
 }) {
   const catalogPoster = posterForTituloCard(item as AnyTitulo & Record<string, unknown>);
   const src = useMoviePosterSrc(item, !catalogPoster);
+  const coverBadges = posterCoverBadges(item.links || []);
   const focusId = `poster:${rowKey}:${index}`;
   const f = useFocusable(
     focusId,
@@ -123,6 +125,18 @@ const TvPosterCard = memo(function TvPosterCard({
       ) : (
         <span className="tv-poster__fallback">{item.titulo}</span>
       )}
+      {coverBadges.length ? (
+        <span className="tv-poster__badges-tr" aria-hidden>
+          {coverBadges.map((b) => (
+            <span
+              key={`${b.tone}-${b.label}`}
+              className={`tv-poster__badge tv-poster__badge--${b.tone}`}
+            >
+              {b.label}
+            </span>
+          ))}
+        </span>
+      ) : null}
       {showNovo && <span className="tv-poster__badge tv-poster__badge--novo">NOVO</span>}
       {item.favorito && <span className="tv-poster__badge tv-poster__badge--fav">★</span>}
     </button>

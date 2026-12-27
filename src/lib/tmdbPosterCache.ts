@@ -12,7 +12,7 @@ function mediaTipoForPoster(item: AnyTitulo): MediaTipo {
   return 'movie';
 }
 
-function pickSearchResult(
+export function pickTmdbSearchResult(
   results: Awaited<ReturnType<typeof searchTmdb>>,
   ano?: number,
 ): (typeof results)[number] | undefined {
@@ -47,7 +47,7 @@ async function fetchPosterForTitulo(item: AnyTitulo): Promise<string> {
 
   try {
     const results = await searchTmdb(q, tipo);
-    const hit = pickSearchResult(results, item.ano);
+    const hit = pickTmdbSearchResult(results, item.ano);
     if (hit?.poster_path) return posterUrl(hit.poster_path, 'w342');
   } catch {
     return '';

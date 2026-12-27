@@ -1,3 +1,4 @@
+import { enrichVideoLinksBiblioteca, selosFromRawLink } from './bibliotecaSelos';
 import { isDriveFolderUrl } from './googleDriveResolve';
 import { createVideoLink, parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
 import type {
@@ -85,7 +86,8 @@ const PLAY_HOST_HINTS = [
 
 function looksLikePlayUrl(url: string): boolean {
   const lower = url.toLowerCase();
-  if (isDriveFolderUrl(url)) return false;
+  /** Pastas Drive contam como “tem link” no catálogo (várias séries do importador). */
+  if (isDriveFolderUrl(url)) return true;
   if (IMAGE_HOST_HINTS.some((h) => lower.includes(h))) return false;
   if (/\.(srt|vtt|ass|ssa|sub)(\?|#|$)/i.test(lower)) return false;
   if (/\.(jpg|jpeg|png|webp|gif|svg)(\?|#|$)/i.test(lower)) return false;
@@ -154,6 +156,25 @@ function pushFromBucket(bucket: unknown, out: VideoLink[], labelPrefix: string):
   }
 }
 
+function linkFromRawObject(obj: Record<string, unknown>, defaultLabel: string): VideoLink | null {
+  const url = urlFromLinkObject(obj);
+  if (!url || !looksLikePlayUrl(url)) return null;
+  const badges = selosFromRawLink(obj);
+  const link = createVideoLink(url, labelFromLinkObject(obj, defaultLabel), badges.length ? badges : undefined);
+  const subtitleUrl =
+    typeof obj.subtitleUrl === 'string'
+      ? obj.subtitleUrl.trim()
+      : typeof obj.subtitle_url === 'string'
+        ? obj.subtitle_url.trim()
+        : '';
+  const withSub = subtitleUrl ? { ...link, subtitleUrl } : link;
+  const idiomaRaw = obj.idioma;
+  if (idiomaRaw === 'pt-BR' || idiomaRaw === 'en' || idiomaRaw === 'unknown') {
+    return { ...withSub, idioma: idiomaRaw };
+  }
+  return withSub;
+}
+
 /** Converte array `links` do JSON (strings ou objetos) em VideoLink[]. */
 export function normalizeLinksArray(links: unknown): VideoLink[] {
   if (!Array.isArray(links)) return [];
@@ -162,14 +183,11 @@ export function normalizeLinksArray(links: unknown): VideoLink[] {
     if (typeof item === 'string' && isHttpUrl(item)) {
       if (looksLikePlayUrl(item)) out.push(createVideoLink(item.trim(), `Opção ${i + 1}`));
     } else if (item && typeof item === 'object') {
-      const obj = item as Record<string, unknown>;
-      const url = urlFromLinkObject(obj);
-      if (url && looksLikePlayUrl(url)) {
-        out.push(createVideoLink(url, labelFromLinkObject(obj, `Opção ${i + 1}`)));
-      }
+      const parsed = linkFromRawObject(item as Record<string, unknown>, `Opção ${i + 1}`);
+      if (parsed) out.push(parsed);
     }
   });
-  return mergeUnique(out);
+  return enrichVideoLinksBiblioteca(mergeUnique(out));
 }
 
 /** Extrai links de reprodução de campos soltos no JSON importado (incl. formato Biblioteca). */
@@ -198,7 +216,7 @@ export function parseLinksFromRaw(
     pushFromBucket(list, found, 'Assistir');
   }
 
-  return mergeUnique(found);
+  return enrichVideoLinksBiblioteca(mergeUnique(found));
 }
 
 function episodeNum(raw: Record<string, unknown>): number | undefined {

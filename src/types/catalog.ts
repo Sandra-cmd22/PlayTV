@@ -9,6 +9,15 @@ export interface DriveAssetRef {
   nomeArquivo?: string;
 }
 
+/** pt-BR | en | unknown — só preencher quando confirmado ou marcar unknown explicitamente. */
+export type VideoLinkIdioma = 'pt-BR' | 'en' | 'unknown';
+
+export interface CatalogPendencia {
+  codigo: string;
+  mensagem: string;
+  desde?: string;
+}
+
 export interface VideoLink {
   id: string;
   url: string;
@@ -18,6 +27,8 @@ export interface VideoLink {
   driveRef?: DriveAssetRef;
   /** URL de legenda (.srt / .vtt) no Drive ou outro host. */
   subtitleUrl?: string;
+  /** Idioma do áudio neste ficheiro (catálogo mantido). */
+  idioma?: VideoLinkIdioma;
 }
 
 export interface CatalogMeta {
@@ -53,6 +64,8 @@ export interface TituloBase {
   favorito: boolean;
   origemDados?: string;
   incompleto?: boolean;
+  /** Revisão humana (conflito Drive, TMDB, áudio, etc.). */
+  pendencias?: CatalogPendencia[];
   criadoEm: string;
   atualizadoEm: string;
 }

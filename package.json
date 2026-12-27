@@ -16,7 +16,7 @@
     "validate-acervo-split": "node scripts/validate-acervo-split.mjs",
     "deploy:firebase": "npm run build && npx firebase-tools deploy --only hosting,functions",
     "cf-worker:build": "node -e \"process.exit(0)\"",
-    "deploy:worker": "npx wrangler deploy"
+    "deploy:worker": "npx wrangler deploy --config worker/wrangler.toml"
   },
   "dependencies": {
     "firebase": "^13.5.1",

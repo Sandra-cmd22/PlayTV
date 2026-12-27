@@ -1,6 +1,12 @@
-import { memo, useRef, type Ref } from 'react';
+import { memo, useCallback, useMemo, useRef, type KeyboardEvent, type Ref } from 'react';
 import { posterCoverBadges } from '../../lib/posterCoverBadges';
-import { posterCardUrlAlternates, posterForTituloCard } from '../../lib/mediaImages';
+import {
+  backdropForTitulo,
+  heroBackdropUrlAlternates,
+  posterCardUrlAlternates,
+  posterForTituloCard,
+} from '../../lib/mediaImages';
+import { posterHoverMetaParts, truncateSynopsis } from '../lib/posterHoverMeta';
 import type { AnyTitulo } from '../../types/catalog';
 import { TV_GRID_COLUMNS } from '../focus/focusTypes';
 import { useFocusable } from '../focus/useFocusable';
@@ -15,6 +21,8 @@ interface Props {
   novoBadgeIds?: Set<string>;
   variant?: 'carousel' | 'grid';
   hideTitle?: boolean;
+  /** Home: card landscape ao passar o mouse (estilo streaming). */
+  hoverPreview?: boolean;
 }
 
 export const TvRow = memo(function TvRow({
@@ -24,6 +32,7 @@ export const TvRow = memo(function TvRow({
   novoBadgeIds,
   variant = 'carousel',
   hideTitle = false,
+  hoverPreview = false,
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const isGrid = variant === 'grid';
@@ -40,7 +49,7 @@ export const TvRow = memo(function TvRow({
       ) : null}
       <div className="tv-row__track-wrap">
         <div
-          className={`tv-row__track${isGrid ? ' tv-row__track--grid' : ''}`}
+          className={`tv-row__track${isGrid ? ' tv-row__track--grid' : ''}${hoverPreview ? ' tv-row__track--hover-preview' : ''}`}
           ref={trackRef}
           data-row-index={rowIndex}
         >
@@ -54,6 +63,7 @@ export const TvRow = memo(function TvRow({
               rowIndex={rowIndex}
               isGrid={isGrid}
               showNovo={novoBadgeIds?.has(item.id)}
+              hoverPreview={hoverPreview}
               getScrollTrack={() => trackRef.current}
             />
           ))}
@@ -71,6 +81,7 @@ const TvPosterCard = memo(function TvPosterCard({
   rowIndex,
   isGrid,
   showNovo,
+  hoverPreview,
   getScrollTrack,
 }: {
   item: AnyTitulo;
@@ -80,6 +91,7 @@ const TvPosterCard = memo(function TvPosterCard({
   rowIndex: number;
   isGrid: boolean;
   showNovo?: boolean;
+  hoverPreview?: boolean;
   getScrollTrack: () => HTMLDivElement | null;
 }) {
   const catalogPoster = posterForTituloCard(item as AnyTitulo & Record<string, unknown>);
@@ -102,29 +114,40 @@ const TvPosterCard = memo(function TvPosterCard({
     [onSelect, rowKey, rowIndex, index, isGrid],
   );
 
-  return (
-    <button
-      ref={f.ref as Ref<HTMLButtonElement>}
-      type="button"
-      className={`tv-poster tv-poster--card ${f.className}`.trim()}
-      onClick={onSelect}
-      data-col={index}
-      tabIndex={f.tabIndex}
-      aria-label={`${item.titulo}${item.ano ? `, ${item.ano}` : ''}`}
-    >
-      {src ? (
-        <span className="tv-poster__frame">
-          <TvSmartImage
-            src={src}
-            className="tv-poster__img"
-            fallbackLabel={item.titulo}
-            urlAlternates={posterCardUrlAlternates}
-          />
-          <span className="tv-poster__shade" aria-hidden />
-        </span>
-      ) : (
-        <span className="tv-poster__fallback">{item.titulo}</span>
-      )}
+  const ariaLabel = `${item.titulo}${item.ano ? `, ${item.ano}` : ''}`;
+  const onPosterKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onSelect();
+      }
+    },
+    [onSelect],
+  );
+
+  const backdropSrc = useMemo(
+    () => backdropForTitulo(item as AnyTitulo & Record<string, unknown>),
+    [item],
+  );
+  const metaLine = useMemo(() => posterHoverMetaParts(item).join(' • '), [item]);
+  const synopsis = useMemo(() => truncateSynopsis(item.sinopse), [item.sinopse]);
+
+  const posterArt = src ? (
+    <span className="tv-poster__frame">
+      <TvSmartImage
+        src={src}
+        className="tv-poster__img"
+        fallbackLabel={item.titulo}
+        urlAlternates={posterCardUrlAlternates}
+      />
+      <span className="tv-poster__shade" aria-hidden />
+    </span>
+  ) : (
+    <span className="tv-poster__fallback">{item.titulo}</span>
+  );
+
+  const badges = (
+    <>
       {coverBadges.length ? (
         <span className="tv-poster__badges-tr" aria-hidden>
           {coverBadges.map((b) => (
@@ -139,6 +162,81 @@ const TvPosterCard = memo(function TvPosterCard({
       ) : null}
       {showNovo && <span className="tv-poster__badge tv-poster__badge--novo">NOVO</span>}
       {item.favorito && <span className="tv-poster__badge tv-poster__badge--fav">★</span>}
+    </>
+  );
+
+  if (hoverPreview) {
+    return (
+      <div
+        ref={f.ref as Ref<HTMLDivElement>}
+        role="button"
+        className={`tv-poster tv-poster--card tv-poster--hover-preview ${f.className}`.trim()}
+        onClick={onSelect}
+        onKeyDown={onPosterKeyDown}
+        data-col={index}
+        tabIndex={f.tabIndex ?? 0}
+        aria-label={ariaLabel}
+      >
+        <span className="tv-poster__stage">
+          {posterArt}
+          <div className="tv-poster__expand">
+            {backdropSrc ? (
+              <TvSmartImage
+                src={backdropSrc}
+                className="tv-poster__expand-bg"
+                alt=""
+                loading="lazy"
+                fallbackLabel={item.titulo}
+                urlAlternates={heroBackdropUrlAlternates}
+              />
+            ) : (
+              <span className="tv-poster__expand-bg tv-poster__expand-bg--fallback">{item.titulo}</span>
+            )}
+            <div className="tv-poster__expand-shade" />
+            <div className="tv-poster__expand-body">
+              <p className="tv-poster__expand-title">{item.titulo}</p>
+              {metaLine ? <p className="tv-poster__expand-meta">{metaLine}</p> : null}
+              <div className="tv-poster__expand-tags">
+                {showNovo ? <span className="tv-poster__expand-tag tv-poster__expand-tag--novo">Novo</span> : null}
+                {coverBadges.slice(0, 2).map((b) => (
+                  <span key={`${b.tone}-${b.label}`} className="tv-poster__expand-tag">
+                    {b.label}
+                  </span>
+                ))}
+              </div>
+              {synopsis ? <p className="tv-poster__expand-desc">{synopsis}</p> : null}
+              <div className="tv-poster__expand-actions">
+                <button
+                  type="button"
+                  className="tv-poster__expand-cta"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect();
+                  }}
+                >
+                  Mais detalhes
+                </button>
+              </div>
+            </div>
+          </div>
+        </span>
+        {badges}
+      </div>
+    );
+  }
+
+  return (
+    <button
+      ref={f.ref as Ref<HTMLButtonElement>}
+      type="button"
+      className={`tv-poster tv-poster--card ${f.className}`.trim()}
+      onClick={onSelect}
+      data-col={index}
+      tabIndex={f.tabIndex}
+      aria-label={ariaLabel}
+    >
+      {posterArt}
+      {badges}
     </button>
   );
 });

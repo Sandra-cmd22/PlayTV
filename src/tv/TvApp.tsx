@@ -411,6 +411,7 @@ function TvAppBody({
                   novoBadgeIds={c.novoBadgeIds}
                   variant={section === 'home' ? 'carousel' : 'grid'}
                   hideTitle={section !== 'home'}
+                  hoverPreview={section === 'home'}
                 />
               ))}
               {section === 'search' && !c.query.trim() && (

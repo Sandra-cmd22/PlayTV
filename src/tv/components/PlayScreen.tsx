@@ -183,6 +183,11 @@ export function PlayScreen({
   }, [link.id, episode?.temporada, episode?.episodio]);
 
   useEffect(() => {
+    setError('');
+    setPhase(playback.kind === 'drive' ? 'loading' : 'ready');
+  }, [link.url, playback.kind]);
+
+  useEffect(() => {
     bumpUi();
     return () => {
       if (hideTimer.current) window.clearTimeout(hideTimer.current);

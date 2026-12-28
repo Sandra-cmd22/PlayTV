@@ -378,6 +378,12 @@ export function playbackSourceForUrl(url: string): PlaybackSource {
   const clean = url.trim();
   const driveId = parseGoogleDriveFileId(clean);
   if (driveId) {
+    if (/\/preview(?:\?|#|$)/i.test(clean)) {
+      return {
+        kind: 'embed',
+        src: `https://drive.google.com/file/d/${driveId}/preview`,
+      };
+    }
     const streamUrls = googleDriveStreamUrls(driveId);
     const driveResourceKey = parseGoogleDriveResourceKey(clean);
     return {

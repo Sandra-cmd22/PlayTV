@@ -1796,14 +1796,205 @@
     "links": [
       {
         "url": "https://drive.google.com/drive/folders/1kwOdKtWoalkYyUjrSsBMpqwYk8extASA",
-        "label": "Assistir • Opção 1",
+        "label": "Assistir • Opção 2",
         "badges": [
           "4K",
           "HD"
         ]
       }
     ],
-    "temporadas": [],
+    "temporadas": [
+      {
+        "numero": 1,
+        "titulo": "Temporada 1",
+        "episodios": [
+          {
+            "numero": 1,
+            "titulo": "S01E01",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1Nt_QrHd5GxSEjskAJSEQ6ED3iRLMLwyS/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1Nt_QrHd5GxSEjskAJSEQ6ED3iRLMLwyS",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1Nt_QrHd5GxSEjskAJSEQ6ED3iRLMLwyS/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1Nt_QrHd5GxSEjskAJSEQ6ED3iRLMLwyS",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 2,
+            "titulo": "S01E02",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1jxMN20yfBrjo3te8XB2qDgIfceMHG0Dn/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1jxMN20yfBrjo3te8XB2qDgIfceMHG0Dn",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1jxMN20yfBrjo3te8XB2qDgIfceMHG0Dn/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1jxMN20yfBrjo3te8XB2qDgIfceMHG0Dn",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 3,
+            "titulo": "S01E03",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1gq2LwgSVeh5MHbSsZsX12MDEF5OVs8gv/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1gq2LwgSVeh5MHbSsZsX12MDEF5OVs8gv",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1gq2LwgSVeh5MHbSsZsX12MDEF5OVs8gv/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1gq2LwgSVeh5MHbSsZsX12MDEF5OVs8gv",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 4,
+            "titulo": "S01E04",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1_U6jcTYNs7iJsoe66yKjgKSJ7ojGM_b9/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1_U6jcTYNs7iJsoe66yKjgKSJ7ojGM_b9",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1_U6jcTYNs7iJsoe66yKjgKSJ7ojGM_b9/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1_U6jcTYNs7iJsoe66yKjgKSJ7ojGM_b9",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 5,
+            "titulo": "S01E05",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/18up_OoIvYngbW4T2yFkKqfK8ATPCwGmf/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "18up_OoIvYngbW4T2yFkKqfK8ATPCwGmf",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/18up_OoIvYngbW4T2yFkKqfK8ATPCwGmf/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "18up_OoIvYngbW4T2yFkKqfK8ATPCwGmf",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 6,
+            "titulo": "S01E06",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1cykGusHN0zlBUjEjllPKDjay34GzV3FD/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1cykGusHN0zlBUjEjllPKDjay34GzV3FD",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1cykGusHN0zlBUjEjllPKDjay34GzV3FD/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1cykGusHN0zlBUjEjllPKDjay34GzV3FD",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 7,
+            "titulo": "S01E07",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1KJcmbdFQsXwZrL1_iIRW7FYygXHK4xuU/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1KJcmbdFQsXwZrL1_iIRW7FYygXHK4xuU",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1KJcmbdFQsXwZrL1_iIRW7FYygXHK4xuU/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1KJcmbdFQsXwZrL1_iIRW7FYygXHK4xuU",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          },
+          {
+            "numero": 8,
+            "titulo": "S01E08",
+            "links": [
+              {
+                "url": "https://drive.google.com/file/d/1029tqEUn8zgVWBWrCYL2MtdQRhoLNS4J/view",
+                "label": "Assistir • Opção 1",
+                "fonteExternaId": "1029tqEUn8zgVWBWrCYL2MtdQRhoLNS4J",
+                "badges": [
+                  "4K",
+                  "HD"
+                ]
+              },
+              {
+                "url": "https://drive.google.com/file/d/1029tqEUn8zgVWBWrCYL2MtdQRhoLNS4J/preview",
+                "label": "Assistir • Opção 2",
+                "fonteExternaId": "1029tqEUn8zgVWBWrCYL2MtdQRhoLNS4J",
+                "badges": [
+                  "HD"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
     "origemDados": "importador-acervo",
     "tituloOriginal": "The Body",
     "nota": 8,
@@ -1812,7 +2003,14 @@
       "originalTitle",
       "publicadoPor",
       "voteAverage"
-    ]
+    ],
+    "atualizadoEm": "2026-12-28T01:34:03.169Z",
+    "_driveSeriesExpand": {
+      "folderId": "1kwOdKtWoalkYyUjrSsBMpqwYk8extASA",
+      "expandidoEm": "2026-12-27T16:43:08.585131+00:00",
+      "episodiosMapeados": 8,
+      "opcoesPorEpisodio": 2
+    }
   },
   {
     "id": "WYSW5SEEa1RXoIRBcWnN",

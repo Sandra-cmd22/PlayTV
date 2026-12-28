@@ -89,7 +89,7 @@ export default function TvApp() {
   if (c.selected && playingLink) {
     return (
       <PlayScreen
-        key={`${playingLink.id}-${playEpisode?.temporada ?? 0}-${playEpisode?.episodio ?? 0}`}
+        key={`${playingLink.url}-${playEpisode?.temporada ?? 0}-${playEpisode?.episodio ?? 0}`}
         titulo={c.selected}
         link={playingLink}
         episode={playEpisode}

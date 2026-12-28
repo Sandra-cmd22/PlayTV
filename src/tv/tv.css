@@ -1488,38 +1488,6 @@ body,
   margin-top: 0.25rem;
 }
 
-.tv-detail__grid--series {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  grid-template-areas:
-    'poster head'
-    'prose prose'
-    'seasons seasons';
-  gap: 1.15rem 1.5rem;
-  max-width: min(1120px, 100%);
-  align-items: start;
-}
-
-.tv-detail__grid--series .tv-detail__poster {
-  grid-area: poster;
-  width: 168px;
-  position: sticky;
-  top: calc(var(--tv-header-h) + 0.75rem);
-}
-
-.tv-detail__head {
-  grid-area: head;
-  min-width: 0;
-}
-
-.tv-detail__grid--series .tv-detail__prose {
-  grid-area: prose;
-}
-
-.tv-detail__grid--series .tv-detail__seasons,
-.tv-detail__grid--series .tv-detail__eps-loading {
-  grid-area: seasons;
-}
 
 .tv-detail__back {
   width: 2.75rem;
@@ -1759,10 +1727,6 @@ body,
   word-break: normal;
 }
 
-.tv-detail__grid--series .tv-detail__prose {
-  max-width: 42rem;
-}
-
 /* Botões overlay — apenas tela de detalhe */
 .tv-detail--page .tv-hero__cta--play,
 .tv-detail--page .tv-detail__actions .tv-btn--play-main {
@@ -1805,7 +1769,6 @@ body,
   max-width: min(72ch, 100%);
 }
 
-.tv-detail__grid--series .tv-detail__cast,
 .tv-detail__prose--movie .tv-detail__cast {
   max-width: 100%;
 }
@@ -1861,8 +1824,23 @@ body,
   width: 100%;
 }
 
-.tv-detail--series .tv-detail__seasons {
-  max-width: min(52rem, 100%);
+.tv-detail--series .tv-detail__prose--movie,
+.tv-detail--series .tv-detail__seasons,
+.tv-detail--series .tv-detail__eps-loading {
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (min-width: 900px) {
+  .tv-detail--series .tv-detail__prose--movie,
+  .tv-detail--series .tv-detail__seasons,
+  .tv-detail--series .tv-detail__eps-loading {
+    max-width: min(50vw, 56rem);
+  }
+}
+
+.tv-detail--series .tv-detail__synopsis {
+  max-width: 100%;
 }
 
 .tv-detail__eps-loading {
@@ -2039,10 +2017,7 @@ body,
   font-weight: 600;
   line-height: 1.4;
   color: #f4f6fa;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: break-word;
 }
 
 .tv-ep-row__meta {

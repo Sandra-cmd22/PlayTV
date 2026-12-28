@@ -5,7 +5,6 @@ import {
   fetchTmdbCollection,
   fetchTmdbDetails,
   fetchTmdbRecommendations,
-  posterUrl,
   searchTmdb,
   tmdbConfigured,
   type TmdbCollectionPart,
@@ -25,16 +24,14 @@ function catalogByTmdbId(catalog: CatalogoCompleto | null): Map<number, AnyTitul
   return map;
 }
 
+/** Só títulos que existem no catálogo (filmes + séries), por gênero em comum. */
 function suggestByGenreFromCatalog(
   titulo: AnyTitulo,
   catalog: CatalogoCompleto | null,
-  kind: MediaTipo,
   limit: number,
 ): AnyTitulo[] {
   if (!catalog) return [];
-  const pool = (kind === 'series' ? catalog.series : catalog.filmes).filter(
-    (t) => t.id !== titulo.id,
-  );
+  const pool = [...catalog.filmes, ...catalog.series].filter((t) => t.id !== titulo.id);
   const genres = new Set((titulo.generos ?? []).map((g) => g.toLowerCase()));
   if (!genres.size) return pool.slice(0, limit);
   return pool
@@ -48,54 +45,11 @@ function suggestByGenreFromCatalog(
     .slice(0, limit);
 }
 
-function partLabel(part: TmdbCollectionPart, tipo: MediaTipo): string {
-  if (tipo === 'movie') return part.title?.trim() || 'Sem título';
-  return part.name?.trim() || part.title?.trim() || 'Sem título';
-}
-
 function partYear(part: TmdbCollectionPart, tipo: MediaTipo): number | undefined {
   const raw = tipo === 'movie' ? part.release_date : part.first_air_date ?? part.release_date;
   if (!raw || raw.length < 4) return undefined;
   const y = Number(raw.slice(0, 4));
   return Number.isFinite(y) ? y : undefined;
-}
-
-function recLabel(rec: TmdbRecommendationItem, tipo: MediaTipo): string {
-  if (tipo === 'movie') return rec.title?.trim() || 'Sem título';
-  return rec.name?.trim() || rec.title?.trim() || 'Sem título';
-}
-
-function recYear(rec: TmdbRecommendationItem, tipo: MediaTipo): number | undefined {
-  const raw = tipo === 'movie' ? rec.release_date : rec.first_air_date ?? rec.release_date;
-  if (!raw || raw.length < 4) return undefined;
-  const y = Number(raw.slice(0, 4));
-  return Number.isFinite(y) ? y : undefined;
-}
-
-function stubTitulo(
-  tmdbId: number,
-  tipo: MediaTipo,
-  titulo: string,
-  capa: string,
-  ano?: number,
-): AnyTitulo {
-  const now = new Date().toISOString();
-  const base = {
-    id: `tmdb-suggest:${tmdbId}`,
-    titulo,
-    capa: capa || undefined,
-    ano,
-    generos: [] as string[],
-    links: [] as AnyTitulo['links'],
-    favorito: false,
-    criadoEm: now,
-    atualizadoEm: now,
-    tmdbId,
-  };
-  if (tipo === 'series') {
-    return { ...base, tipo: 'series', temporadas: [] };
-  }
-  return { ...base, tipo: 'movie' };
 }
 
 export function useTmdbDetailSuggestions(
@@ -110,7 +64,7 @@ export function useTmdbDetailSuggestions(
 
   useEffect(() => {
     const localFallback = (): TvRow | null => {
-      const items = suggestByGenreFromCatalog(titulo, catalog, kind, 14);
+      const items = suggestByGenreFromCatalog(titulo, catalog, 14);
       return items.length
         ? { id: `suggest:${titulo.id}`, title: 'Títulos semelhantes', items }
         : null;
@@ -124,23 +78,16 @@ export function useTmdbDetailSuggestions(
 
     const resolveToRow = (
       title: string,
-      entries: { tmdbId: number; label: string; poster: string; ano?: number }[],
+      tmdbIds: number[],
     ): TvRow | null => {
       const items: AnyTitulo[] = [];
       const seen = new Set<string>([titulo.id]);
-      for (const e of entries) {
-        if (e.tmdbId === titulo.tmdbId) continue;
-        const fromCat = tmdbMap.get(e.tmdbId);
-        if (fromCat) {
-          if (seen.has(fromCat.id)) continue;
-          items.push(fromCat);
-          seen.add(fromCat.id);
-        } else {
-          const stub = stubTitulo(e.tmdbId, kind, e.label, e.poster, e.ano);
-          if (seen.has(stub.id)) continue;
-          items.push(stub);
-          seen.add(stub.id);
-        }
+      for (const tmdbId of tmdbIds) {
+        if (tmdbId === titulo.tmdbId) continue;
+        const fromCat = tmdbMap.get(tmdbId);
+        if (!fromCat || seen.has(fromCat.id)) continue;
+        items.push(fromCat);
+        seen.add(fromCat.id);
       }
       return items.length ? { id: `suggest:${titulo.id}`, title, items } : null;
     };
@@ -166,7 +113,7 @@ export function useTmdbDetailSuggestions(
 
         const details = await fetchTmdbDetails(tmdbId, tipo);
         let rowTitle = 'Títulos semelhantes';
-        let entries: { tmdbId: number; label: string; poster: string; ano?: number }[] = [];
+        let orderedIds: number[] = [];
 
         if (kind === 'movie' && details.belongs_to_collection?.id) {
           const col = await fetchTmdbCollection(details.belongs_to_collection.id);
@@ -179,28 +126,16 @@ export function useTmdbDetailSuggestions(
             });
           if (parts.length > 0) {
             rowTitle = col.name?.trim() || details.belongs_to_collection.name?.trim() || rowTitle;
-            entries = parts.map((p) => ({
-              tmdbId: p.id,
-              label: partLabel(p, 'movie'),
-              poster: posterUrl(p.poster_path, 'w342'),
-              ano: partYear(p, 'movie'),
-            }));
+            orderedIds = parts.map((p) => p.id);
           }
         }
 
-        if (!entries.length) {
-          const recs = await fetchTmdbRecommendations(tmdbId, tipo);
-          entries = recs
-            .filter((r) => r.id !== tmdbId)
-            .map((r) => ({
-              tmdbId: r.id,
-              label: recLabel(r, tipo),
-              poster: posterUrl(r.poster_path, 'w342'),
-              ano: recYear(r, tipo),
-            }));
+        if (!orderedIds.length) {
+          const recs: TmdbRecommendationItem[] = await fetchTmdbRecommendations(tmdbId, tipo);
+          orderedIds = recs.filter((r) => r.id !== tmdbId).map((r) => r.id);
         }
 
-        let built = entries.length ? resolveToRow(rowTitle, entries) : null;
+        let built = orderedIds.length ? resolveToRow(rowTitle, orderedIds) : null;
         if (!built) built = localFallback();
         if (!cancelled) setRow(built);
       } catch {

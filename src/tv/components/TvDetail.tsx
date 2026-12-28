@@ -95,7 +95,7 @@ export function TvDetail({
   );
   const primaryLink = moviePlayLinks[0];
   const isSeries = catalogKind === 'series' && isSerieParaUi(titulo, catalog);
-  const { logoUrl: movieLogoUrl, backdropUrls } = useHeroAssets(titulo);
+  const { logoUrl: detailLogoUrl, backdropUrls } = useHeroAssets(titulo);
   const tmdbExtras = useTmdbDetailExtras(titulo, !isSeries);
   const poster = posterForTitulo(tituloRec) || tmdbExtras.posterUrl;
   const { seasons, loading: seasonsLoading } = useSerieTemporadasParaUi(titulo, catalog);
@@ -179,15 +179,6 @@ export function TvDetail({
   ].filter(Boolean);
 
   const openSuggestion = (id: string) => {
-    if (id.startsWith('tmdb-suggest:')) {
-      const tmdbId = Number(id.slice('tmdb-suggest:'.length));
-      if (!Number.isFinite(tmdbId)) return;
-      const hit =
-        catalog?.filmes.find((f) => f.tmdbId === tmdbId) ??
-        catalog?.series.find((s) => s.tmdbId === tmdbId);
-      if (hit) onOpenTitle(hit.id);
-      return;
-    }
     onOpenTitle(id);
   };
 
@@ -355,96 +346,56 @@ export function TvDetail({
         >
           ←
         </button>
-        {!isSeries ? (
-          <header className="tv-detail__masthead">
-            {movieLogoUrl ? (
-              <>
-                <h1 className="visually-hidden">{titulo.titulo}</h1>
-                <img
-                  src={movieLogoUrl}
-                  alt=""
-                  aria-hidden
-                  className="tv-detail__logo"
-                  referrerPolicy="no-referrer"
-                  decoding="async"
-                />
-              </>
-            ) : (
-              <h1 className="tv-detail__title">{titulo.titulo}</h1>
-            )}
-            {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
-              <p className="tv-detail__original">{tituloOriginalLinha}</p>
-            ) : null}
-            {metaBlock}
-            <div className="tv-hero__cta-row tv-detail__masthead-cta">
-              <button
-                ref={playF.ref as Ref<HTMLButtonElement>}
-                type="button"
-                className={`tv-hero__cta tv-hero__cta--play ${playF.className}`.trim()}
-                onClick={() => primaryLink && onPlay(primaryLink, null, moviePlayLinks)}
-                disabled={!primaryLink}
-                title={!primaryLink ? 'Nenhum link cadastrado — adicione no painel #admin' : undefined}
-                tabIndex={playF.tabIndex}
-              >
-                <IconPlay size={20} />
-                Assistir
-              </button>
-              <button
-                ref={favF.ref as Ref<HTMLButtonElement>}
-                type="button"
-                className={`tv-hero__cta tv-hero__cta--secondary ${favF.className}`.trim()}
-                onClick={onToggleFavorito}
-                tabIndex={favF.tabIndex}
-              >
-                {titulo.favorito ? 'Na lista' : 'Minha lista'}
-              </button>
-            </div>
-          </header>
-        ) : null}
-        {isSeries ? (
-          <div className="tv-detail__grid tv-detail__grid--series">
-            {poster ? (
-              <TvSmartImage
-                src={poster}
-                className="tv-detail__poster"
-                loading="eager"
-                fallbackLabel={titulo.titulo}
+        <header className="tv-detail__masthead">
+          <p className="tv-detail__type visually-hidden">{isSeries ? 'Série' : 'Filme'}</p>
+          {detailLogoUrl ? (
+            <>
+              <h1 className="visually-hidden">{titulo.titulo}</h1>
+              <img
+                src={detailLogoUrl}
+                alt=""
+                aria-hidden
+                className="tv-detail__logo"
+                referrerPolicy="no-referrer"
+                decoding="async"
               />
-            ) : null}
-            <div className="tv-detail__head">
-              <p className="tv-detail__type visually-hidden">Série</p>
-              <h1 className="tv-detail__title">{titulo.titulo}</h1>
-              {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
-                <p className="tv-detail__original">{tituloOriginalLinha}</p>
-              ) : null}
-              {metaBlock}
-              <div className="tv-detail__actions">
-                <button
-                  ref={playF.ref as Ref<HTMLButtonElement>}
-                  type="button"
-                  className={`tv-btn tv-btn--play tv-btn--play-main ${playF.className}`.trim()}
-                  onClick={() => primaryLink && onPlay(primaryLink, null, moviePlayLinks)}
-                  disabled={!primaryLink}
-                  title={!primaryLink ? 'Nenhum link cadastrado — adicione no painel #admin' : undefined}
-                  tabIndex={playF.tabIndex}
-                >
-                  <IconPlay size={22} />
-                  Assistir
-                </button>
-                <button
-                  ref={favF.ref as Ref<HTMLButtonElement>}
-                  type="button"
-                  className={`tv-btn tv-btn--primary ${favF.className}`.trim()}
-                  onClick={onToggleFavorito}
-                  tabIndex={favF.tabIndex}
-                >
-                  {titulo.favorito ? 'Na lista' : 'Minha lista'}
-                </button>
-              </div>
-            </div>
-            {sinopse || tmdbLoading ? (
-              <div className="tv-detail__prose">{proseBlock}</div>
-            ) : null}
+            </>
+          ) : (
+            <h1 className="tv-detail__title">{titulo.titulo}</h1>
+          )}
+          {tituloOriginalLinha && tituloOriginalLinha !== titulo.titulo ? (
+            <p className="tv-detail__original">{tituloOriginalLinha}</p>
+          ) : null}
+          {metaBlock}
+          <div className="tv-hero__cta-row tv-detail__masthead-cta">
+            <button
+              ref={playF.ref as Ref<HTMLButtonElement>}
+              type="button"
+              className={`tv-hero__cta tv-hero__cta--play ${playF.className}`.trim()}
+              onClick={() => primaryLink && onPlay(primaryLink, null, moviePlayLinks)}
+              disabled={!primaryLink}
+              title={!primaryLink ? 'Nenhum link cadastrado — adicione no painel #admin' : undefined}
+              tabIndex={playF.tabIndex}
+            >
+              <IconPlay size={20} />
+              Assistir
+            </button>
+            <button
+              ref={favF.ref as Ref<HTMLButtonElement>}
+              type="button"
+              className={`tv-hero__cta tv-hero__cta--secondary ${favF.className}`.trim()}
+              onClick={onToggleFavorito}
+              tabIndex={favF.tabIndex}
+            >
+              {titulo.favorito ? 'Na lista' : 'Minha lista'}
+            </button>
+          </div>
+        </header>
+        {isSeries ? (
+          <>
+            {(sinopse || tmdbLoading) && (
+              <div className="tv-detail__prose tv-detail__prose--movie">{proseBlock}</div>
+            )}
             {showEpisodeUi && seasonsLoading && !seasons.length ? (
               <p className="tv-detail__eps-loading muted">Carregando episódios…</p>
             ) : null}
@@ -546,7 +497,7 @@ export function TvDetail({
                 </ul>
               </section>
             ) : null}
-          </div>
+          </>
         ) : (
           (sinopse || tmdbLoading) && (
             <div className="tv-detail__prose tv-detail__prose--movie">{proseBlock}</div>

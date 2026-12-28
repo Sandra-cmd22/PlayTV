@@ -1,6 +1,10 @@
 import react from '@vitejs/plugin-react'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig, loadEnv } from 'vite'
+
+const SW_TEMPLATE = join(process.cwd(), 'src/sw/sw.template.js')
 
 const DRIVE_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -142,6 +146,25 @@ function subdlDevPlugin(apiKey: string | undefined): Plugin {
   };
 }
 
+/** Gera `dist/sw.js` com ID único por build para invalidar caches antigos. */
+function playtvServiceWorkerPlugin(buildId: string): Plugin {
+  return {
+    name: 'playtv-service-worker',
+    apply: 'build',
+    closeBundle() {
+      const template = readFileSync(SW_TEMPLATE, 'utf8')
+      const sw = template.replaceAll('__CACHE_VERSION__', buildId)
+      const outDir = join(process.cwd(), 'dist')
+      writeFileSync(join(outDir, 'sw.js'), sw, 'utf8')
+      writeFileSync(
+        join(outDir, 'build-version.json'),
+        `${JSON.stringify({ buildId, generatedAt: new Date().toISOString() }, null, 2)}\n`,
+        'utf8',
+      )
+    },
+  }
+}
+
 function driveResolveDevPlugin(): Plugin {
   return {
     name: 'playtv-drive-resolve',
@@ -220,9 +243,18 @@ function driveResolveDevPlugin(): Plugin {
 export default defineConfig(() => {
   const env = loadEnv('development', process.cwd(), '');
   const subdlKey = env.SUBDL_API_KEY?.trim();
+  const buildId = `${process.env.npm_package_version ?? 'dev'}-${Date.now().toString(36)}`;
 
   return {
-    plugins: [react(), driveResolveDevPlugin(), subdlDevPlugin(subdlKey)],
+    plugins: [
+      react(),
+      driveResolveDevPlugin(),
+      subdlDevPlugin(subdlKey),
+      playtvServiceWorkerPlugin(buildId),
+    ],
     base: '/',
+    define: {
+      __PLAYTV_BUILD_ID__: JSON.stringify(buildId),
+    },
   };
 });

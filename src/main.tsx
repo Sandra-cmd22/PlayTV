@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import AdminApp from './admin/AdminApp';
 import { AppErrorBoundary } from './AppErrorBoundary';
+import { PwaUpdateBanner } from './components/PwaUpdateBanner';
 import { initFirebase, initFirebaseAnalytics } from './lib/firebase';
 import TvApp from './tv/TvApp';
 
@@ -17,6 +18,9 @@ const tree = isAdmin ? <AdminApp /> : <TvApp />;
 
 createRoot(document.getElementById('root')!).render(
   <AppErrorBoundary>
-    <StrictMode>{tree}</StrictMode>
+    <StrictMode>
+      <PwaUpdateBanner />
+      {tree}
+    </StrictMode>
   </AppErrorBoundary>,
 );

@@ -424,10 +424,14 @@ function TvAppBody({
                       : `${searchResults.length} títulos encontrados`}
                   </p>
                 )}
-                {(tvNav === 'movies' || tvNav === 'series') && (
-                  <TvGenreFilter generos={generosSecao} value={generoSlug} onChange={setGeneroSlug} />
-                )}
               </header>
+            )}
+
+            {(tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0 && (
+              <section className="tv-genre-bar" aria-label="Filtrar por gênero">
+                <p className="tv-genre-bar__label">Gêneros</p>
+                <TvGenreFilter generos={generosSecao} value={generoSlug} onChange={setGeneroSlug} />
+              </section>
             )}
 
             {section === 'home' && (
@@ -462,7 +466,7 @@ function TvAppBody({
               {!displayRows.length && section !== 'home' && section !== 'search' && (
                 <p className="tv-empty">
                   {generoFiltroAtivo
-                    ? `Nenhum ${tvNav === 'series' ? 'série' : 'filme'} em ${genreLabel(c.catalog!.generos, generoFiltroAtivo).toLowerCase()}.`
+                    ? `Nenhum ${tvNav === 'series' ? 'série' : 'filme'} em ${genreLabel(generosSecao, generoFiltroAtivo).toLowerCase()}.`
                     : 'Nada aqui ainda.'}
                 </p>
               )}

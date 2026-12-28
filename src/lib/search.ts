@@ -17,11 +17,16 @@ export function matchesQuery(t: AnyTitulo, query: string): boolean {
   return q.split(/\s+/).every((token) => hay.includes(token));
 }
 
+/** Slug estável para filtro de gênero (alinha chips da TV com `matchesGenero`). */
+export function generoSlugFromNome(nome: string): string {
+  return normalizeForSearch(nome)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function matchesGenero(t: AnyTitulo, generoSlug: string | null): boolean {
   if (!generoSlug || generoSlug === 'todos') return true;
-  const nome = t.generos.find((g) => normalizeForSearch(g).replace(/\s+/g, '-') === generoSlug);
-  if (nome) return true;
-  return t.generos.some((g) => normalizeForSearch(g).replace(/[^a-z0-9]+/g, '-') === generoSlug);
+  return (t.generos ?? []).some((g) => generoSlugFromNome(g) === generoSlug);
 }
 
 export function sortTitulos(list: AnyTitulo[]): AnyTitulo[] {

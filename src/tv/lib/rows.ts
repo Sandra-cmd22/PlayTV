@@ -1,7 +1,7 @@
 import { backdropForTitulo, posterForTitulo } from '../../lib/mediaImages';
 import { isFilmeParaUi, isSerieParaUi } from '../../lib/mediaKind';
 import { tituloTemReproducao } from '../../lib/playLinks';
-import { countByGenero, matchesGenero, sortTitulos } from '../../lib/search';
+import { generoSlugFromNome, matchesGenero, sortTitulos } from '../../lib/search';
 import type { AnyTitulo, CatalogoCompleto, Genero } from '../../types/catalog';
 
 export interface TvRow {
@@ -180,10 +180,12 @@ export function formatRuntime(min?: number): string {
 
 export function genreLabel(generos: Genero[], slug: string | null): string {
   if (!slug) return 'Todos';
-  return generos.find((g) => g.slug === slug)?.nome || slug;
+  const hit = generos.find((g) => g.slug === slug);
+  if (hit) return hit.nome;
+  return slug.replace(/-/g, ' ');
 }
 
-/** Gêneros que têm pelo menos um título com vídeo na seção. */
+/** Gêneros presentes nos títulos da seção (não só a lista fixa do catálogo). */
 export function generosParaSecao(
   catalog: CatalogoCompleto,
   todos: AnyTitulo[],
@@ -194,5 +196,28 @@ export function generosParaSecao(
     section === 'movies'
       ? disponiveis.filter((t) => isFilmeParaUi(t, catalog))
       : disponiveis.filter((t) => isSerieParaUi(t, catalog));
-  return countByGenero(list, catalog.generos).map(({ genero }) => genero);
+
+  const counts = new Map<string, { nome: string; total: number }>();
+  for (const titulo of list) {
+    for (const raw of titulo.generos ?? []) {
+      const nome = raw.trim();
+      if (!nome) continue;
+      const slug = generoSlugFromNome(nome);
+      if (!slug) continue;
+      const prev = counts.get(slug);
+      if (prev) prev.total += 1;
+      else counts.set(slug, { nome, total: 1 });
+    }
+  }
+
+  const catalogBySlug = new Map(catalog.generos.map((g) => [g.slug, g]));
+
+  return Array.from(counts.entries())
+    .filter(([, info]) => info.total > 0)
+    .sort((a, b) => b[1].total - a[1].total || a[1].nome.localeCompare(b[1].nome, 'pt-BR'))
+    .map(([slug, info]) => {
+      const fromCatalog = catalogBySlug.get(slug);
+      if (fromCatalog) return fromCatalog;
+      return { id: `genre-sec-${slug}`, nome: info.nome, slug };
+    });
 }

@@ -11,7 +11,6 @@ import { TvHero } from './components/TvHero';
 import { TvRow } from './components/TvRow';
 import { TvHeader, type TvNav } from './components/TvHeader';
 import { TvGenreFilter } from './components/TvGenreFilter';
-import { TvHomeFilter } from './components/TvHomeFilter';
 import {
   FocusProvider,
   sidebarIdForNav,
@@ -24,6 +23,10 @@ import {
   readBrowseLayoutCache,
   writeBrowseLayoutCache,
 } from './cache/browseCache';
+import {
+  subscribeTopicTags,
+  warmHomeTopicTags,
+} from '../lib/tmdbHomeTopics';
 import {
   buildTvRows,
   generosParaSecao,
@@ -159,7 +162,10 @@ function TvAppBody({
   const focus = useFocusManager();
   const [heroIndex, setHeroIndex] = useState(0);
   const [generoSlug, setGeneroSlug] = useState<string | null>(null);
-  const [homeFilter, setHomeFilter] = useState<HomeFeedFilter>('all');
+  const homeFilter: HomeFeedFilter = 'all';
+  const [homeTopicsRev, setHomeTopicsRev] = useState(0);
+
+  useEffect(() => subscribeTopicTags(() => setHomeTopicsRev((n) => n + 1)), []);
 
   const inDetail = Boolean(c.selected);
   const section = mapNav(tvNav);
@@ -178,6 +184,11 @@ function TvAppBody({
     [c.recentementeAdicionados],
   );
 
+  useEffect(() => {
+    if (tvNav !== 'home') return;
+    warmHomeTopicTags(titulosTv);
+  }, [tvNav, titulosTv]);
+
   const titulosById = useMemo(
     () => new Map(titulosTv.map((t) => [t.id, t])),
     [titulosTv],
@@ -192,8 +203,17 @@ function TvAppBody({
         generoSlug: generoFiltroAtivo,
         homeFilter,
         recentIds: recentesTv.map((t) => t.id),
+        homeTopicsRev,
       }),
-    [c.catalog, titulosTv.length, section, generoFiltroAtivo, homeFilter, recentesTv],
+    [
+      c.catalog,
+      titulosTv.length,
+      section,
+      generoFiltroAtivo,
+      homeFilter,
+      recentesTv,
+      homeTopicsRev,
+    ],
   );
 
   const heroItems = useMemo(() => {
@@ -273,7 +293,7 @@ function TvAppBody({
   useEffect(() => {
     focus.setBrowseLayout({
       hasHero: section === 'home' && heroItems.length > 0,
-      hasHomeFilter: section === 'home',
+      hasHomeFilter: false,
       hasGenreFilter:
         (tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0,
       rows: displayRows.map((row, i) => ({
@@ -302,7 +322,6 @@ function TvAppBody({
     c.setSelectedId(null);
     onClearPlay();
     setGeneroSlug(null);
-    if (nav !== 'home') setHomeFilter('all');
     if (nav !== 'search') c.setQuery('');
     setTvNav(nav);
     if (focus.enabled) focus.setLastSidebarId(sidebarIdForNav(nav));
@@ -432,12 +451,6 @@ function TvAppBody({
                 <p className="tv-genre-bar__label">Gêneros</p>
                 <TvGenreFilter generos={generosSecao} value={generoSlug} onChange={setGeneroSlug} />
               </section>
-            )}
-
-            {section === 'home' && (
-              <div className="tv-home-toolbar">
-                <TvHomeFilter value={homeFilter} onChange={setHomeFilter} />
-              </div>
             )}
 
             <div

@@ -3,6 +3,7 @@ import { isFilmeParaUi, isSerieParaUi } from '../../lib/mediaKind';
 import { tituloTemReproducao } from '../../lib/playLinks';
 import { generoSlugFromNome, matchesGenero, sortTitulos } from '../../lib/search';
 import type { AnyTitulo, CatalogoCompleto, Genero } from '../../types/catalog';
+import { buildHomeCuratedRows, buildHomeGenreRows } from './homeCuratedRows';
 
 export interface TvRow {
   id: string;
@@ -11,12 +12,6 @@ export interface TvRow {
 }
 
 export type HomeFeedFilter = 'all' | 'movies' | 'series';
-
-function generoAnimeNaHome(genero: Genero): boolean {
-  const slug = genero.slug.toLowerCase();
-  const nome = genero.nome.toLowerCase();
-  return slug.includes('anime') || nome.includes('anime');
-}
 
 export function matchesHomeFeedFilter(
   t: AnyTitulo,
@@ -114,6 +109,10 @@ export function buildTvRows(
     });
   }
 
+  rows.push(
+    ...buildHomeCuratedRows(catalog, disponiveis, homeFilter, reservar, semRepetir),
+  );
+
   const showMoviesRow = homeFilter === 'all' || homeFilter === 'movies';
   const showSeriesRow = homeFilter === 'all' || homeFilter === 'series';
 
@@ -139,23 +138,16 @@ export function buildTvRows(
     }
   }
 
-  const genresWithContent = catalog.generos
-    .map((g) => ({
-      genero: g,
-      items: semRepetir(homePick(disponiveis))
-        .filter((t) => matchesGenero(t, g.slug))
-        .slice(0, 18),
-    }))
-    .filter((x) => x.items.length >= 4 && !generoAnimeNaHome(x.genero))
-    .slice(0, homeFilter === 'all' ? 3 : 4);
-
-  genresWithContent.forEach(({ genero, items }) => {
-    rows.push({
-      id: `genre-${genero.slug}`,
-      title: genero.nome,
-      items,
-    });
-  });
+  rows.push(
+    ...buildHomeGenreRows(
+      catalog,
+      disponiveis,
+      homeFilter,
+      semRepetir,
+      reservar,
+      homeFilter === 'all' ? 10 : 8,
+    ),
+  );
 
   return rows;
 }

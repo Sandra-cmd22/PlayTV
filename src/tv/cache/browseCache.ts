@@ -70,10 +70,13 @@ export function browseCacheFingerprint(input: {
   generoSlug: string | null;
   homeFilter: HomeFeedFilter;
   recentIds: string[];
+  /** Incrementa quando tags TMDB da home são atualizadas. */
+  homeTopicsRev?: number;
 }): string {
   const sync = loadSyncState();
   const meta = input.catalog?.meta;
   const parts = [
+    'home-curated-v1',
     meta?.atualizadoEm ?? 'no-meta',
     sync.ultimaAtualizacaoRemota ?? 'no-sync',
     String(input.tituloCount),
@@ -81,6 +84,7 @@ export function browseCacheFingerprint(input: {
     input.generoSlug ?? '',
     input.homeFilter,
     input.recentIds.slice(0, 32).join(','),
+    String(input.homeTopicsRev ?? 0),
   ];
   return parts.join('|');
 }

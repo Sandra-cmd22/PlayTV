@@ -16,7 +16,7 @@ function language(): string {
   return (import.meta.env.VITE_TMDB_LANGUAGE as string | undefined)?.trim() || 'pt-BR';
 }
 
-async function tmdbFetch<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+export async function tmdbFetch<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   const key = apiKey();
   if (!key) {
     throw new Error('Chave TMDB não configurada. Defina VITE_TMDB_API_KEY no arquivo .env');

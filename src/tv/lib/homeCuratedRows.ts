@@ -6,6 +6,7 @@ import {
 } from '../../lib/tmdbHomeTopics';
 import type { AnyTitulo, CatalogoCompleto } from '../../types/catalog';
 import { generoSlugFromNome, matchesGenero } from '../../lib/search';
+import { homeTopicLogo } from './homeTopicLogos';
 import type { HomeFeedFilter, TvRow } from './rows';
 import { matchesHomeFeedFilter } from './rows';
 import type { Genero } from '../../types/catalog';
@@ -109,10 +110,12 @@ export function buildHomeCuratedRows(
     if (matched.length < min) continue;
     const items = reservar(sortTopicItems(matched, topic.sort, topic.origTag).slice(0, limit));
     if (items.length < min) continue;
+    const titleLogo = homeTopicLogo(topic.id);
     rows.push({
       id: `topic-${topic.id}`,
       title: topic.title,
       items,
+      ...(titleLogo ? { titleLogo } : {}),
     });
   }
 

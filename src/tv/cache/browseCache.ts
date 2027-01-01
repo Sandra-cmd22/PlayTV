@@ -1,6 +1,7 @@
 import { loadSyncState } from '../../services/catalogSync';
 import type { CatalogoCompleto } from '../../types/catalog';
 import type { AnyTitulo } from '../../types/catalog';
+import { enrichRowTitleLogo } from '../lib/homeTopicLogos';
 import type { HomeFeedFilter, TvRow } from '../lib/rows';
 
 const STORAGE_KEY = 'playtv_browse_layout_v1';
@@ -76,7 +77,7 @@ export function browseCacheFingerprint(input: {
   const sync = loadSyncState();
   const meta = input.catalog?.meta;
   const parts = [
-    'home-curated-v1',
+    'home-curated-v2-logos',
     meta?.atualizadoEm ?? 'no-meta',
     sync.ultimaAtualizacaoRemota ?? 'no-sync',
     String(input.tituloCount),
@@ -137,7 +138,7 @@ export function hydrateBrowseRows(
       if (!t) return null;
       items.push(t);
     }
-    if (items.length) rows.push({ id: row.id, title: row.title, items });
+    if (items.length) rows.push(enrichRowTitleLogo({ id: row.id, title: row.title, items }));
   }
   return rows.length ? rows : null;
 }

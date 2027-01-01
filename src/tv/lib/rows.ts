@@ -9,6 +9,8 @@ export interface TvRow {
   id: string;
   title: string;
   items: AnyTitulo[];
+  /** Logo da sessão curada (home), ex. Marvel / Netflix. */
+  titleLogo?: string;
 }
 
 export type HomeFeedFilter = 'all' | 'movies' | 'series';

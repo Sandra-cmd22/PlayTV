@@ -12,6 +12,7 @@ import { TV_GRID_COLUMNS } from '../focus/focusTypes';
 import { useFocusable } from '../focus/useFocusable';
 import { useMoviePosterSrc } from '../hooks/useMoviePosterSrc';
 import type { TvRow as TvRowModel } from '../lib/rows';
+import { TvRowTitle } from './TvRowTitle';
 import { TvSmartImage } from './TvSmartImage';
 
 interface Props {
@@ -45,16 +46,15 @@ export const TvRow = memo(function TvRow({
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
   }, []);
 
+  const isTopicRow = row.id.startsWith('topic-');
+
   return (
     <section
       className={`tv-row${isGrid ? ' tv-row--grid' : ''}`}
+      {...(isTopicRow ? { 'data-topic-row': true } : {})}
       aria-label={row.title}
     >
-      {!hideTitle ? (
-        <div className="tv-row__head">
-          <h2 className="tv-row__title">{row.title}</h2>
-        </div>
-      ) : null}
+      {!hideTitle ? <TvRowTitle title={row.title} titleLogo={row.titleLogo} /> : null}
       <div
         className={`tv-row__track-wrap${showCarouselNav ? ' tv-row__track-wrap--carousel' : ''}`}
       >

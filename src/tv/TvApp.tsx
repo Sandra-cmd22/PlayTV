@@ -27,6 +27,7 @@ import {
   subscribeTopicTags,
   warmHomeTopicTags,
 } from '../lib/tmdbHomeTopics';
+import { refreshHomeStreamingLogos } from './lib/homeTopicLogos';
 import {
   buildTvRows,
   generosParaSecao,
@@ -187,7 +188,14 @@ function TvAppBody({
   useEffect(() => {
     if (tvNav !== 'home') return;
     warmHomeTopicTags(titulosTv);
+    refreshHomeStreamingLogos();
   }, [tvNav, titulosTv]);
+
+  useEffect(() => {
+    const bump = () => setHomeTopicsRev((n) => n + 1);
+    window.addEventListener('playtv-home-logos-updated', bump);
+    return () => window.removeEventListener('playtv-home-logos-updated', bump);
+  }, []);
 
   const titulosById = useMemo(
     () => new Map(titulosTv.map((t) => [t.id, t])),

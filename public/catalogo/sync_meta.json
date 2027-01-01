@@ -1,9 +1,9 @@
 {
-  "ultimaAtualizacao": "2026-12-27T22:35:00.000Z",
+  "ultimaAtualizacao": "2027-01-01T23:42:44.739361+00:00",
   "ultimaAtualizacaoOk": true,
-  "totalTitulos": 1000,
-  "filmes": 965,
-  "series": 35,
+  "totalTitulos": 1996,
+  "filmes": 1957,
+  "series": 39,
   "episodios": 144,
   "modoLeitura": "public",
   "ultimaPublicacao": "2026-12-27T15:55:03.253506+00:00",
@@ -31,5 +31,20 @@
     "titulosNovos": 0,
     "titulosAtualizados": 0,
     "legendasAnexadas": 0
+  },
+  "bibliotecaSync": {
+    "ultimaSincronizacaoConcluida": "2027-01-01T23:42:44.739361+00:00",
+    "ultimoTimestampFirestore": 1798837682307,
+    "margemSegundos": 300,
+    "documentosFirestoreTotal": 1078,
+    "documentosSelecionados": 2,
+    "documentosIgnorados": 1076,
+    "novosFilmes": 0,
+    "novasSeries": 0,
+    "conteudosAtualizados": 0,
+    "duplicadosIgnorados": 2,
+    "semAlteracao": 2,
+    "resultado": "ok",
+    "modoLeitura": "public"
   }
 }

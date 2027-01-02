@@ -214,6 +214,7 @@ export interface DrivePlayerChromeProps {
   settingsOpen: boolean;
   settingsPane: DriveSettingsPane | null;
   menus: PlayTvMenusConfig;
+  subdlMessage?: string;
   onClosePlayer: () => void;
   onSeek: (seconds: number) => void;
   onSeekRelative: (delta: number) => void;
@@ -263,6 +264,7 @@ export function DrivePlayerChrome({
   settingsOpen,
   settingsPane,
   menus,
+  subdlMessage = '',
   onClosePlayer,
   onSeek,
   onSeekRelative,
@@ -434,14 +436,21 @@ export function DrivePlayerChrome({
                   </SettingRow>
                 ))}
                 {menus.subdlAvailable ? (
-                  <button
-                    type="button"
-                    className="drive-player-settings-subdl"
-                    disabled={menus.subdlBusy}
-                    onClick={() => menus.onFetchSubdl?.()}
-                  >
-                    {menus.subdlBusy ? 'Buscando legendas…' : 'Buscar legendas online (SubDL)'}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="drive-player-settings-subdl"
+                      disabled={menus.subdlBusy}
+                      onClick={() => menus.onFetchSubdl?.()}
+                    >
+                      {menus.subdlBusy ? 'Buscando legendas…' : 'Buscar legendas online (SubDL)'}
+                    </button>
+                    {subdlMessage ? (
+                      <p className="drive-player-settings-subdl-msg" role="status">
+                        {subdlMessage}
+                      </p>
+                    ) : null}
+                  </>
                 ) : null}
               </div>
             ) : null}

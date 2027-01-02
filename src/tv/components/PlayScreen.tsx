@@ -1137,6 +1137,7 @@ export function PlayScreen({
             settingsOpen={vjsSettingsOpen}
             settingsPane={vjsSettingsPane}
             menus={playTvMenus}
+            subdlMessage={subdlError}
             onClosePlayer={onClose}
             onSeek={onSeekInput}
             onSeekRelative={onSeekRelative}

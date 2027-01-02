@@ -6,7 +6,14 @@ import { tmpdir } from 'node:os';
 import { createConnection } from 'node:net';
 import type { BrowserWindow } from 'electron';
 import { MpvIpcClient, MpvIpcDisconnectedError } from './MpvIpcClient.js';
+import { mpvSpawnHwdecArg, resolveMpvHwdecPolicy, type MpvHwdecPolicy } from './mpvHwdecPolicy.js';
+import {
+  assessPresentationHealth,
+  snapshotPresentationHealth,
+} from './presentationHealth.js';
 import { isDevPlaybackUrlAllowed, validateMpvMediaUrl, validateMpvSubtitleUrl } from './urlPolicy.js';
+
+const PRESENTATION_PROBE_MS = 2_800;
 
 export interface MpvLoadOptions {
   url: string;
@@ -34,7 +41,12 @@ export type MpvBridgeEvent =
   | { type: 'volume'; volume: number; muted: boolean }
   | { type: 'ended' }
   | { type: 'error'; message: string }
-  | { type: 'load-error'; message: string };
+  | { type: 'load-error'; message: string }
+  | {
+      type: 'presentation-recovery';
+      strategy: 'hwdec-no-reload' | 'audio-unmute';
+      reasons: string[];
+    };
 
 function nativeWindowId(win: BrowserWindow): number {
   const buf = win.getNativeWindowHandle();
@@ -84,6 +96,9 @@ export class MpvController {
   private procExited = false;
   private tempSubtitlePath: string | null = null;
   private endingIdle = false;
+  private lastWin: BrowserWindow | null = null;
+  private hwdecPolicy: MpvHwdecPolicy = resolveMpvHwdecPolicy();
+  private hwdecFallbackUsedForUrl: string | null = null;
   private readonly state: MpvPlayerState = {
     currentTime: 0,
     duration: 0,
@@ -118,6 +133,7 @@ export class MpvController {
   }
 
   async ensureStarted(win: BrowserWindow): Promise<void> {
+    this.lastWin = win;
     if (this.procExited || (this.proc && !this.ipc.isConnected())) {
       await this.shutdownInternal(false);
     }
@@ -146,6 +162,7 @@ export class MpvController {
     this.socketPath = join(sockDir, `ipc-${randomBytes(6).toString('hex')}.sock`);
 
     const mpvBin = resolveMpvBinary();
+    this.hwdecPolicy = resolveMpvHwdecPolicy();
     this.proc = spawn(
       mpvBin,
       [
@@ -153,7 +170,8 @@ export class MpvController {
         '--no-terminal',
         '--force-window=no',
         '--keep-open=no',
-        '--hwdec=auto',
+        '--ao=auto',
+        mpvSpawnHwdecArg(this.hwdecPolicy),
         `--input-ipc-server=${this.socketPath}`,
       ],
       { stdio: ['ignore', 'pipe', 'pipe'] },
@@ -238,6 +256,55 @@ export class MpvController {
     }
   }
 
+  private async runLoadPipeline(
+    validatedHref: string,
+    startSeconds?: number,
+    forceHwdecNo = false,
+  ): Promise<void> {
+    if (this.lastWin) await this.bindWindow(this.lastWin);
+    if (forceHwdecNo) {
+      await this.ipc.command(['set_property', 'hwdec', 'no']);
+    }
+    await this.ipc.command(['loadfile', validatedHref, 'replace']);
+    await this.ipc.onceEvent('file-loaded', 120_000);
+    if (this.lastWin) await this.bindWindow(this.lastWin);
+    if (startSeconds != null && startSeconds > 0.5) {
+      await this.ipc.command(['seek', startSeconds, 'absolute+exact']);
+    }
+    await this.ipc.command(['set_property', 'mute', false]);
+    await this.ipc.command(['set_property', 'pause', false]);
+    this.state.paused = false;
+    this.state.idle = false;
+  }
+
+  private async maybeRecoverPresentation(validatedHref: string, startSeconds?: number): Promise<void> {
+    if (this.hwdecPolicy !== 'auto-fallback') return;
+    if (this.hwdecFallbackUsedForUrl === validatedHref) return;
+
+    await new Promise((r) => setTimeout(r, PRESENTATION_PROBE_MS));
+    const snap = await snapshotPresentationHealth(this.ipc);
+    const verdict = assessPresentationHealth(snap);
+    if (!verdict.suspicious) {
+      if (verdict.videoOk && !verdict.audioOk && snap.mute) {
+        await this.ipc.command(['set_property', 'mute', false]);
+        this.emit({
+          type: 'presentation-recovery',
+          strategy: 'audio-unmute',
+          reasons: verdict.reasons,
+        });
+      }
+      return;
+    }
+
+    this.hwdecFallbackUsedForUrl = validatedHref;
+    this.emit({
+      type: 'presentation-recovery',
+      strategy: 'hwdec-no-reload',
+      reasons: verdict.reasons,
+    });
+    await this.runLoadPipeline(validatedHref, startSeconds, true);
+  }
+
   async load(options: MpvLoadOptions): Promise<void> {
     const validated = validateMpvMediaUrl(options.url, {
       allowLocalHttp: this.allowLocalHttp(),
@@ -245,14 +312,8 @@ export class MpvController {
     this.assertProcHealthy();
     this.endingIdle = false;
     try {
-      await this.ipc.command(['loadfile', validated.href, 'replace']);
-      await this.ipc.onceEvent('file-loaded', 120_000);
-      if (options.startSeconds != null && options.startSeconds > 0.5) {
-        await this.ipc.command(['seek', options.startSeconds, 'absolute+exact']);
-      }
-      await this.ipc.command(['set_property', 'pause', false]);
-      this.state.paused = false;
-      this.state.idle = false;
+      await this.runLoadPipeline(validated.href, options.startSeconds);
+      await this.maybeRecoverPresentation(validated.href, options.startSeconds);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       this.emit({ type: 'load-error', message });

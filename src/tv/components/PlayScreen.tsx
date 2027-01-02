@@ -1076,6 +1076,13 @@ export function PlayScreen({
           setVjsMuted(ev.muted);
         } else if (ev.type === 'ended') {
           onVideoEndedRef.current();
+        } else if (ev.type === 'presentation-recovery') {
+          setDriveChromeNotice(
+            ev.strategy === 'hwdec-no-reload'
+              ? 'Player nativo: ativando decodificação por software (vídeo não aparecia com HW).'
+              : 'Player nativo: áudio reativado.',
+          );
+          bumpUi();
         } else if (ev.type === 'error' || ev.type === 'load-error') {
           onVideoErrorRef.current();
         }

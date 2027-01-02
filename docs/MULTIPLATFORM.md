@@ -20,6 +20,7 @@ Variáveis úteis:
 | `PLAYTV_ELECTRON_DEV=1` | Carrega a UI do dev server (definida pelo script). |
 | `PLAYTV_ELECTRON_DEV_URL` | URL do Vite (padrão `http://localhost:5173`). |
 | `PLAYTV_MPV_PATH` | Binário mpv (padrão `mpv` no `PATH`). |
+| `PLAYTV_MPV_HWDEC` | `auto-fallback` (padrão): tenta HW e, se o tempo avançar sem quadros (`video-params` zerado), recarrega **só esse título** com `hwdec=no`. `auto` = sempre HW. `no` = sempre software (diagnóstico). |
 
 ### Comportamento
 

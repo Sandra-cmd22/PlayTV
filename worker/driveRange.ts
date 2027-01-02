@@ -1,7 +1,27 @@
-/** Google Drive quebra ou responde HTML em GET sem Range ou `bytes=0-` em arquivos grandes. */
+/**
+ * Google Drive: em arquivos grandes com aviso “virus scan”, ranges >64 KiB no início
+ * devolvem HTML em vez de vídeo. Manter cada pedido upstream ≤8 KiB no início do arquivo.
+ */
 
-const INITIAL_BYTES = 1024 * 1024; // 1 MiB — primeiro pedido sem Range
-const OPEN_RANGE_CHUNK = 8 * 1024 * 1024; // 8 MiB — substitui `bytes=N-`
+const DRIVE_MAX_RANGE_BYTES = 8 * 1024; // 8192 — limite empírico (0-8191 OK, 0-16383 → HTML)
+const INITIAL_BYTES = DRIVE_MAX_RANGE_BYTES;
+const OPEN_RANGE_CHUNK = DRIVE_MAX_RANGE_BYTES;
+
+function clampClosedRange(start: number, end: number): string {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start) {
+    return `bytes=${start}-${end}`;
+  }
+  const maxEnd = start + DRIVE_MAX_RANGE_BYTES - 1;
+  const capped = Math.min(end, maxEnd);
+  return `bytes=${start}-${capped}`;
+}
+
+/** Limita qualquer `bytes=start-end` explícito para o Drive. */
+function clampRangeHeader(range: string): string {
+  const closed = /^bytes=(\d+)-(\d+)$/i.exec(range.trim());
+  if (!closed) return range.trim();
+  return clampClosedRange(Number(closed[1]), Number(closed[2]));
+}
 
 /**
  * Range a enviar ao upstream do Drive para repassar 206 estável ao `<video>`.
@@ -28,8 +48,8 @@ export function upstreamRangeForDrive(
   if (openFrom) {
     const start = Number(openFrom[1]);
     if (!Number.isFinite(start) || start < 0) return range;
-    return `bytes=${start}-${start + OPEN_RANGE_CHUNK - 1}`;
+    return clampClosedRange(start, start + OPEN_RANGE_CHUNK - 1);
   }
 
-  return range;
+  return clampRangeHeader(range);
 }

@@ -5,7 +5,12 @@ export type MpvBridgeEvent =
   | { type: 'volume'; volume: number; muted: boolean }
   | { type: 'ended' }
   | { type: 'error'; message: string }
-  | { type: 'load-error'; message: string };
+  | { type: 'load-error'; message: string }
+  | {
+      type: 'presentation-recovery';
+      strategy: 'hwdec-no-reload' | 'audio-unmute';
+      reasons: string[];
+    };
 
 export type MpvSubtitleApplyPayload =
   | { mode: 'off' }

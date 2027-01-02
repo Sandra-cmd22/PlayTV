@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
-  --tv-bg: #16120f;
+  --tv-bg: #0d0c0b;
   --tv-ambient: radial-gradient(
     ellipse farthest-corner at 74% 52%,
-    #6e5239 0%,
-    #2b2118 46%,
-    var(--tv-bg) 82%
+    #2c2119 0%,
+    #171310 40%,
+    var(--tv-bg) 76%
   );
   --tv-text: #f4f4f5;
   --tv-muted: #e0e4ed;

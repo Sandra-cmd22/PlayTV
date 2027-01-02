@@ -1,11 +1,12 @@
 import { posterUrl, tmdbConfigured, tmdbFetch } from '../../services/tmdb';
 
-const CACHE_KEY = 'playtv_home_topic_logos_v4';
+const CACHE_KEY = 'playtv_home_topic_logos_v5';
 
 /** Paths oficiais TMDB (empresas + JustWatch). */
 const STATIC_LOGOS: Record<string, string> = {
   marvel: posterUrl('/hUzeosd33nzE5MCNsZxCGEKTXaQ.png', 'w300'),
-  dc: posterUrl('/2Tc1P3Ac8M479naPp1kYT3izLS5.png', 'w300'),
+  /** TMDB PNG escuro — DC azul clássico em `/public/logos`. */
+  dc: '/logos/dc.png',
   netflix: posterUrl('/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg', 'w300'),
   'max-hbo': posterUrl('/fksCUZ9QDWZMUwL2LgMtLckROUN.jpg', 'w300'),
   'apple-tv': posterUrl('/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg', 'w300'),

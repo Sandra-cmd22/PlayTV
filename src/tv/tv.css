@@ -872,6 +872,11 @@ body,
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
 }
 
+.tv-row[data-topic-id='dc'] .tv-row__title-logo {
+  height: clamp(2rem, 4.5vw, 2.75rem);
+  filter: drop-shadow(0 2px 8px rgba(0, 80, 200, 0.35));
+}
+
 .tv-detail__suggestions .tv-row__title {
   font-size: 0.68rem;
   font-weight: 600;

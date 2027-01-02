@@ -1,9 +1,9 @@
 :root {
   color-scheme: dark;
-  --tv-bg: #09090b;
+  --tv-bg: #505c6d;
   --tv-text: #f4f4f5;
-  --tv-muted: #a1a1aa;
-  --tv-accent: #f97316;
+  --tv-muted: #e0e4ed;
+  --tv-accent: #ff9d64;
   --tv-focus: #ffffff;
   --tv-gutter-x: 1.5rem;
   --tv-hero-pad-bottom: 2.75rem;
@@ -541,7 +541,7 @@ body,
   left: 0;
   right: 0;
   bottom: 0;
-  height: 72px;
+  height: clamp(5rem, 16%, 9rem);
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(0deg, var(--tv-bg) 0%, transparent 100%);
@@ -796,7 +796,7 @@ body,
   border: none;
   border-radius: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.52);
+  color: var(--tv-muted);
   font: inherit;
   font-size: 0.95rem;
   font-weight: 600;

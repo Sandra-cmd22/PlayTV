@@ -5,8 +5,8 @@
   "description": "Catálogo e reprodução Play-TV",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#09090B",
+  "background_color": "#505C6D",
+  "theme_color": "#505C6D",
   "orientation": "any",
   "lang": "pt-BR",
   "icons": [

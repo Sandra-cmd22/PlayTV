@@ -396,7 +396,7 @@ export function playbackSourceForUrl(url: string): PlaybackSource {
     if (/\/preview(?:\?|#|$)/i.test(clean)) {
       return {
         kind: 'embed',
-        src: `https://drive.google.com/file/d/${driveId}/preview`,
+        src: `https://drive.google.com/file/d/${driveId}/preview?autoplay=1`,
       };
     }
     const streamUrls = googleDriveStreamUrls(driveId);
@@ -405,7 +405,7 @@ export function playbackSourceForUrl(url: string): PlaybackSource {
       kind: 'drive',
       fileId: driveId,
       driveResourceKey,
-      previewSrc: `https://drive.google.com/file/d/${driveId}/preview`,
+      previewSrc: `https://drive.google.com/file/d/${driveId}/preview?autoplay=1`,
       directSrc: streamUrls[0] ?? `https://drive.google.com/uc?export=download&id=${driveId}`,
       streamUrls,
     };

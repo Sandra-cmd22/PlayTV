@@ -160,13 +160,18 @@ export function PlayScreen({
         ? playback.src
         : '';
 
+  const isDriveEmbed = Boolean(
+    embed && (playback.kind === 'embed' || useDrivePlayerEmbed),
+  );
+
   const bumpUi = useCallback(() => {
+    if (isDriveEmbed) return;
     setUiVisible(true);
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
       if (!menu) setUiVisible(false);
     }, UI_HIDE_MS);
-  }, [menu]);
+  }, [menu, isDriveEmbed]);
 
   const playTarget = useCallback(
     (temporada: number, epNum: number) => {
@@ -197,15 +202,21 @@ export function PlayScreen({
     setError('');
     setDriveEmbedFallback(false);
     setPlaybackWarning('');
-    setPhase(playback.kind === 'drive' ? 'loading' : 'ready');
-  }, [link.url, playback.kind]);
+    setPhase(playback.kind === 'drive' && !isDriveEmbed ? 'loading' : 'ready');
+  }, [link.url, playback.kind, isDriveEmbed]);
 
   useEffect(() => {
+    if (isDriveEmbed) {
+      setUiVisible(false);
+      setMenu(null);
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+      return undefined;
+    }
     bumpUi();
     return () => {
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
     };
-  }, [bumpUi]);
+  }, [bumpUi, isDriveEmbed, link.url]);
 
   useEffect(() => {
     let cancelled = false;
@@ -474,16 +485,20 @@ export function PlayScreen({
     >
       <div
         ref={stageRef}
-        className="play-screen__stage"
+        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}`}
         onMouseMove={bumpUi}
         onTouchStart={bumpUi}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('.play-screen__ui')) return;
+          if (isDriveEmbed) return;
           togglePlay();
         }}
       >
         {playbackWarning ? (
-          <p className="play-screen__hint play-screen__hint--warn" role="status">
+          <p
+            className={`play-screen__hint play-screen__hint--warn${isDriveEmbed ? ' play-screen__hint--warn-embed' : ''}`}
+            role="status"
+          >
             {playbackWarning}
           </p>
         ) : null}
@@ -522,11 +537,13 @@ export function PlayScreen({
               if (!v) return;
               setDur(v.duration ?? 0);
               applySubtitleSelection();
+            }}
+            onCanPlay={() => {
+              const v = videoRef.current;
+              if (!v || playing) return;
               v.volume = 1;
               void v.play()
-                .then(() => {
-                  ensureAudible(v);
-                })
+                .then(() => ensureAudible(v))
                 .catch(() => {
                   v.muted = true;
                   return v.play();
@@ -558,7 +575,7 @@ export function PlayScreen({
         ) : null}
 
         <div
-          className={`play-screen__ui${uiVisible || menu ? ' is-visible' : ''}`}
+          className={`play-screen__ui${isDriveEmbed ? ' play-screen__ui--embed' : ''}${!isDriveEmbed && (uiVisible || menu) ? ' is-visible' : ''}${isDriveEmbed && menu ? ' is-visible is-menu-open' : ''}`}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="play-screen__shade play-screen__shade--bottom" aria-hidden />

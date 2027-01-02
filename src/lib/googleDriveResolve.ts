@@ -63,7 +63,7 @@ export function isDriveFolderUrl(url: string): boolean {
 }
 
 export function drivePreviewUrl(fileId: string): string {
-  return `https://drive.google.com/file/d/${fileId.trim()}/preview`;
+  return `https://drive.google.com/file/d/${fileId.trim()}/preview?autoplay=1`;
 }
 
 /** URL de `<video src>` para arquivos Google Drive via proxy (`/api/drive-media`). */

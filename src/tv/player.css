@@ -33,6 +33,166 @@
   background: #000;
 }
 
+.play-screen__vjs-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.play-screen__vjs-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.play-screen__vjs-chrome.is-visible {
+  opacity: 1;
+}
+
+.play-screen__vjs-chrome .play-screen__top {
+  pointer-events: auto;
+}
+
+.play-screen__vjs-wrap .video-js {
+  width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  font-size: 14px;
+  --vjs-theme-primary: #e50914;
+}
+
+.play-screen__vjs-wrap .vjs-control-bar {
+  height: 3.75rem;
+  padding: 0 0.5rem 0.35rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.82) 48%, rgba(0, 0, 0, 0.94) 100%);
+}
+
+.play-screen__vjs-wrap .vjs-button > .vjs-icon-placeholder::before,
+.play-screen__vjs-wrap .vjs-button .vjs-svg-icon {
+  color: #fff;
+}
+
+.play-screen__vjs-wrap .vjs-play-progress,
+.play-screen__vjs-wrap .vjs-volume-level {
+  background-color: #e50914;
+}
+
+.play-screen__vjs-wrap .vjs-slider {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.play-screen__vjs-wrap .vjs-time-control {
+  font-size: 0.84rem;
+  min-width: 0;
+  padding: 0 0.35rem;
+}
+
+.play-screen__vjs-wrap .vjs-menu-button-popup .vjs-menu .vjs-menu-content {
+  background: rgba(18, 18, 22, 0.97);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  max-height: min(20rem, 55vh);
+}
+
+.play-screen__vjs-wrap .vjs-menu li.vjs-selected {
+  background: rgba(229, 9, 20, 0.22);
+  color: #fff;
+}
+
+.play-screen__vjs-wrap .vjs-skip-backward-10 .vjs-icon-placeholder::before,
+.play-screen__vjs-wrap .vjs-skip-forward-10 .vjs-icon-placeholder::before {
+  font-size: 1.35em;
+}
+
+.play-screen__vjs-wrap .vjs-tech {
+  object-fit: contain;
+}
+
+.play-screen__vjs-wrap .vjs-poster {
+  background-color: #000;
+}
+
+.play-screen__stage--vjs {
+  cursor: default;
+}
+
+.play-screen__top--minimal .play-screen__heading {
+  margin: 0;
+  font-size: clamp(0.95rem, 2vw, 1.2rem);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+}
+
+.play-screen__vjs-wrap .vjs-big-play-button {
+  border-color: #e50914;
+  background-color: rgba(229, 9, 20, 0.88);
+}
+
+.play-screen__vjs-wrap .vjs-menu .vjs-menu-content {
+  max-height: min(18rem, 50vh);
+}
+
+.play-screen__vjs-wrap .vjs-menu li.vjs-playtv-menu-heading .vjs-menu-item-text {
+  font-weight: 700;
+  opacity: 0.88;
+}
+
+.play-screen__vjs-wrap .playtv-settings-submenu .vjs-menu {
+  left: auto;
+  right: 0;
+}
+
+.play-screen__stream-tech {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 5rem;
+  z-index: 3;
+  max-width: min(16rem, 42vw);
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(8, 8, 10, 0.62);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  text-align: right;
+}
+
+.play-screen__stage--embed .play-screen__stream-tech {
+  bottom: 1rem;
+}
+
+.play-screen__stream-tech-title {
+  display: block;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.play-screen__stream-tech-detail {
+  display: block;
+  margin-top: 0.12rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.play-screen__back-err--secondary {
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .play-screen__embed {
   position: absolute;
   inset: 0;

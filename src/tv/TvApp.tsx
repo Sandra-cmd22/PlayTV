@@ -1,10 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from 'react';
 import { useCatalog } from '../hooks/useCatalog';
 import { catalogKindForId } from '../lib/mediaKind';
 import { filtrarTitulosComReproducao, playLinksForPlayback } from '../lib/playLinks';
 import { matchesQuery, sortTitulos } from '../lib/search';
 import type { VideoLink } from '../types/catalog';
-import { PlayScreen } from './components/PlayScreen';
+
+const PlayScreen = lazy(() =>
+  import('./components/PlayScreen').then((m) => ({ default: m.PlayScreen })),
+);
 import { TvDetail } from './components/TvDetail';
 import { TvHero } from './components/TvHero';
 import { TvRow } from './components/TvRow';
@@ -92,20 +104,29 @@ export default function TvApp() {
   /** Assistir → substitui o app pela tela de player (mesmo estado de catálogo). */
   if (c.selected && playingLink) {
     return (
-      <PlayScreen
-        key={`${playingLink.url}-${playEpisode?.temporada ?? 0}-${playEpisode?.episodio ?? 0}`}
-        titulo={c.selected}
-        link={playingLink}
-        episode={playEpisode}
-        episodioLinks={playEpisodeLinks}
-        onClose={closePlayer}
-        onPlayEpisode={(link, episode, episodioLinks) => {
-          setPlayingLink(link);
-          setPlayEpisode(episode);
-          setPlayEpisodeLinks(episodioLinks);
-        }}
-        onSwitchLink={(link) => setPlayingLink(link)}
-      />
+      <Suspense
+        fallback={
+          <div className="tv-boot">
+            <div className="tv-boot__spinner" aria-hidden />
+            <p>Preparando player…</p>
+          </div>
+        }
+      >
+        <PlayScreen
+          key={`${playingLink.url}-${playEpisode?.temporada ?? 0}-${playEpisode?.episodio ?? 0}`}
+          titulo={c.selected}
+          link={playingLink}
+          episode={playEpisode}
+          episodioLinks={playEpisodeLinks}
+          onClose={closePlayer}
+          onPlayEpisode={(link, episode, episodioLinks) => {
+            setPlayingLink(link);
+            setPlayEpisode(episode);
+            setPlayEpisodeLinks(episodioLinks);
+          }}
+          onSwitchLink={(link) => setPlayingLink(link)}
+        />
+      </Suspense>
     );
   }
 

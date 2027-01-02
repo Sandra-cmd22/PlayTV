@@ -1,5 +1,9 @@
 import { buildDriveProxyUrl } from './mediaProxy';
 import { parseGoogleDriveFileId } from './hosting';
+import {
+  formatLabelFromContentType,
+  totalBytesFromResponseHeaders,
+} from './streamTechIndicator';
 
 export interface DrivePlaybackProbe {
   fileName?: string;
@@ -8,7 +12,9 @@ export interface DrivePlaybackProbe {
   warning?: string;
 }
 
-function parseFileName(contentDisposition: string | null): string | undefined {
+export function parseContentDispositionFileName(
+  contentDisposition: string | null,
+): string | undefined {
   if (!contentDisposition) return undefined;
   const star = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   if (star) return decodeURIComponent(star.trim());
@@ -61,30 +67,67 @@ export async function probeDriveMediaProxyReady(proxyUrl: string): Promise<{
   }
 }
 
+export interface DriveStreamTechProbe {
+  fileName?: string;
+  contentType?: string;
+  container?: string;
+  totalBytes: number | null;
+}
+
+/** HEAD leve no proxy (`Range: bytes=0-0`) — metadados sem baixar o vídeo inteiro. */
+export async function probeDriveStreamTechFromProxyUrl(
+  proxyUrl: string,
+): Promise<DriveStreamTechProbe> {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), DRIVE_PROBE_TIMEOUT_MS);
+  try {
+    const res = await fetch(proxyUrl, {
+      method: 'HEAD',
+      mode: 'cors',
+      cache: 'no-store',
+      headers: { Range: 'bytes=0-0' },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return { totalBytes: null };
+    const fileName = parseContentDispositionFileName(res.headers.get('content-disposition'));
+    const contentType = res.headers.get('content-type') ?? undefined;
+    const totalBytes = totalBytesFromResponseHeaders(
+      res.headers.get('content-range'),
+      res.headers.get('content-length'),
+    );
+    const ext = fileName?.split('.').pop()?.toLowerCase();
+    return {
+      fileName,
+      contentType,
+      container: ext,
+      totalBytes,
+    };
+  } catch {
+    return { totalBytes: null };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 /** HEAD no proxy Drive para ler nome do arquivo (MKV, etc.). */
 export async function probeDrivePlaybackFromUrl(videoUrl: string): Promise<DrivePlaybackProbe> {
   const fileId = parseGoogleDriveFileId(videoUrl);
   if (!fileId) return { isMkv: false };
   const headUrl = buildDriveProxyUrl('/api/drive-media', fileId);
   if (!headUrl) return { isMkv: false };
-  try {
-    const res = await fetch(headUrl, {
-      method: 'HEAD',
-      cache: 'no-store',
-      headers: { Range: 'bytes=0-0' },
-    });
-    if (!res.ok) return { isMkv: false };
-    const fileName = parseFileName(res.headers.get('content-disposition'));
-    const ext = fileName?.split('.').pop()?.toLowerCase();
-    const isMkv = ext === 'mkv';
-    const warning = playbackWarningForFileName(fileName);
-    return {
-      fileName,
-      container: ext,
-      isMkv,
-      warning,
-    };
-  } catch {
-    return { isMkv: false };
-  }
+  const tech = await probeDriveStreamTechFromProxyUrl(headUrl);
+  const fileName = tech.fileName;
+  const ext = tech.container;
+  const isMkv = ext === 'mkv';
+  const warning = playbackWarningForFileName(fileName);
+  return {
+    fileName,
+    container: ext,
+    isMkv,
+    warning,
+  };
+}
+
+export function driveStreamFormatLabel(probe: DriveStreamTechProbe): string | null {
+  return formatLabelFromContentType(probe.contentType, probe.fileName);
 }

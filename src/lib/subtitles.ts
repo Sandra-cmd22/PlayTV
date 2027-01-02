@@ -58,6 +58,59 @@ export function srtToVtt(srt: string): string {
   return `WEBVTT\n\n${cues.join('\n\n')}\n`;
 }
 
+export interface VttCue {
+  start: number;
+  end: number;
+  text: string;
+}
+
+function parseVttTimestamp(raw: string): number | null {
+  const t = raw.trim().replace(',', '.');
+  const m = t.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$|^(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$/);
+  if (!m) return null;
+  if (m[1] != null) {
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    const sec = Number(m[3]);
+    const ms = Number((m[4] ?? '0').padEnd(3, '0'));
+    return h * 3600 + min * 60 + sec + ms / 1000;
+  }
+  const min = Number(m[5]);
+  const sec = Number(m[6]);
+  const ms = Number((m[7] ?? '0').padEnd(3, '0'));
+  return min * 60 + sec + ms / 1000;
+}
+
+/** Extrai cues de um WebVTT (ou SRT já convertido). */
+export function parseVttCues(raw: string): VttCue[] {
+  const vtt = raw.trimStart().startsWith('WEBVTT') ? raw : srtToVtt(raw);
+  const normalized = vtt.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const blocks = normalized.split(/\n\n+/);
+  const out: VttCue[] = [];
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((l) => l.trim());
+    if (!lines.length || lines[0].trim() === 'WEBVTT') continue;
+    let i = 0;
+    if (!lines[0].includes('-->')) i = 1;
+    const timeLine = lines[i];
+    if (!timeLine?.includes('-->')) continue;
+    const [a, b] = timeLine.split('-->').map((s) => s.trim());
+    const start = parseVttTimestamp(a ?? '');
+    const end = parseVttTimestamp(b ?? '');
+    if (start == null || end == null) continue;
+    const text = lines.slice(i + 1).join('\n').trim();
+    if (!text) continue;
+    out.push({ start, end, text });
+  }
+  return out;
+}
+
+export async function loadVttCuesFromTrackUrl(vttUrl: string): Promise<VttCue[]> {
+  const res = await fetch(vttUrl);
+  if (!res.ok) return [];
+  return parseVttCues(await res.text());
+}
+
 function subtitleLangFromLabel(label: string): string {
   if (/english|\(en\)|\ben\b/i.test(label)) return 'en';
   if (/portugu|pt-br|\bpt\b/i.test(label)) return 'pt';

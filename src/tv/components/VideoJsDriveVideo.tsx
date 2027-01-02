@@ -2,11 +2,7 @@ import { useEffect, useRef } from 'react';
 import type Player from 'video.js/dist/types/player';
 import type { ResolvedSubtitleTrack } from '../../lib/subtitles';
 import { applyPlayTvSubtitlesToVideo } from '../player/applyPlayTvSubtitles';
-import {
-  registerPlayTvVideoJsMenus,
-  setPlayTvMenus,
-  type PlayTvMenusConfig,
-} from '../player/playTvVideoJsMenus';
+import { registerPlayTvVideoJsMenus } from '../player/playTvVideoJsMenus';
 import { buildVideoJsDriveOptions } from '../player/videoJsDriveOptions';
 
 interface Props {
@@ -19,7 +15,6 @@ interface Props {
   onStreamInfo?: (info: { width: number; height: number; duration: number }) => void;
   onPlayerReady?: (player: Player | null) => void;
   onTextTrackModeChange?: () => void;
-  playTvMenus?: PlayTvMenusConfig;
   wrapClassName?: string;
   sourceType?: string;
   videoRef?: React.RefObject<HTMLVideoElement | null>;
@@ -43,7 +38,6 @@ export function VideoJsDriveVideo({
   onStreamInfo,
   onPlayerReady,
   onTextTrackModeChange,
-  playTvMenus,
   wrapClassName = '',
   sourceType = 'video/mp4',
   videoRef: externalVideoRef,
@@ -57,7 +51,6 @@ export function VideoJsDriveVideo({
   const onStreamInfoRef = useRef(onStreamInfo);
   const onPlayerReadyRef = useRef(onPlayerReady);
   const onTextTrackModeChangeRef = useRef(onTextTrackModeChange);
-  const playTvMenusRef = useRef(playTvMenus);
   const activeSubtitleIdRef = useRef(activeSubtitleId);
   const subtitleTracksRef = useRef(subtitleTracks);
 
@@ -66,7 +59,6 @@ export function VideoJsDriveVideo({
   onStreamInfoRef.current = onStreamInfo;
   onPlayerReadyRef.current = onPlayerReady;
   onTextTrackModeChangeRef.current = onTextTrackModeChange;
-  playTvMenusRef.current = playTvMenus;
   activeSubtitleIdRef.current = activeSubtitleId;
   subtitleTracksRef.current = subtitleTracks;
 
@@ -79,7 +71,6 @@ export function VideoJsDriveVideo({
     let player: Player | null = null;
     let cancelled = false;
     let textTrackChangeHandler: (() => void) | null = null;
-
     const boot = async () => {
       await import('video.js/dist/video-js.css');
       const mod = await import('video.js');
@@ -125,7 +116,6 @@ export function VideoJsDriveVideo({
 
       player.ready(() => {
         if (!player || player.isDisposed()) return;
-        if (playTvMenusRef.current) setPlayTvMenus(player, playTvMenusRef.current);
         syncSubs();
       });
 
@@ -175,7 +165,9 @@ export function VideoJsDriveVideo({
       if (textTrackChangeHandler && videoElRef.current) {
         videoElRef.current.textTracks.removeEventListener('change', textTrackChangeHandler);
       }
-      if (player && !player.isDisposed()) player.dispose();
+      if (player && !player.isDisposed()) {
+        player.dispose();
+      }
       onPlayerReadyRef.current?.(null);
       playerInstanceRef.current = null;
       videoElRef.current = null;
@@ -193,19 +185,7 @@ export function VideoJsDriveVideo({
       activeSubtitleId,
       subtitleOffId,
     );
-    const player = playerInstanceRef.current;
-    if (player && !player.isDisposed() && playTvMenus) {
-      playTvMenusRef.current = playTvMenus;
-      setPlayTvMenus(player, playTvMenus);
-    }
-  }, [activeSubtitleId, subtitleTracks, subtitleOffId, playTvMenus]);
-
-  useEffect(() => {
-    if (!playTvMenus) return;
-    playTvMenusRef.current = playTvMenus;
-    const player = playerInstanceRef.current;
-    if (player && !player.isDisposed()) setPlayTvMenus(player, playTvMenus);
-  }, [playTvMenus]);
+  }, [activeSubtitleId, subtitleTracks, subtitleOffId]);
 
   return (
     <div

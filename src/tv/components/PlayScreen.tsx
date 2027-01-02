@@ -75,6 +75,10 @@ import {
   IconSubtitles,
 } from './PlayerIcons';
 import { PlaybackFailurePanel } from './PlaybackFailurePanel';
+import {
+  DrivePlayerChrome,
+  type DriveSettingsPane,
+} from './player/DrivePlayerChrome';
 import { VideoJsDriveVideo } from './VideoJsDriveVideo';
 import '../player.css';
 
@@ -148,6 +152,13 @@ export function PlayScreen({
   const [driveSourceMime, setDriveSourceMime] = useState('video/mp4');
   const [subtitleSize, setSubtitleSize] = useState<PlayTvSubtitleSize>(() => readSubtitleSize());
   const [subtitleColor, setSubtitleColor] = useState<PlayTvSubtitleColor>(() => readSubtitleColor());
+  const [vjsSettingsOpen, setVjsSettingsOpen] = useState(false);
+  const [vjsSettingsPane, setVjsSettingsPane] = useState<DriveSettingsPane | null>(null);
+  const [vjsVolume, setVjsVolume] = useState(100);
+  const [vjsMuted, setVjsMuted] = useState(false);
+  const [driveFullscreen, setDriveFullscreen] = useState(false);
+  const [driveChromeNotice, setDriveChromeNotice] = useState('');
+  const lastSubtitleBeforeOff = useRef<string | null>(null);
   const [driveEmbedFallback, setDriveEmbedFallback] = useState(false);
   const [playbackFailure, setPlaybackFailure] = useState<ClassifiedPlaybackFailure | null>(null);
   const [mediaHints, setMediaHints] = useState<PlaybackMediaHints>({});
@@ -236,9 +247,9 @@ export function PlayScreen({
     setUiVisible(true);
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => {
-      if (!menu) setUiVisible(false);
+      if (!menu && !vjsSettingsOpen) setUiVisible(false);
     }, UI_HIDE_MS);
-  }, [menu, isDriveEmbed]);
+  }, [menu, isDriveEmbed, vjsSettingsOpen]);
 
   const onStageActivity = useCallback(() => {
     if (isDriveEmbed) return;
@@ -275,6 +286,8 @@ export function PlayScreen({
     setError('');
     setPlaybackFailure(null);
     setDriveEmbedFallback(false);
+    setVjsSettingsOpen(false);
+    setVjsSettingsPane(null);
     setPlaybackWarning('');
     setResumeHintSeconds(null);
     autoErrorLinkSwitchDoneRef.current = false;
@@ -552,6 +565,18 @@ export function PlayScreen({
   }, []);
 
   const togglePlay = useCallback(() => {
+    const player = vjsPlayerRef.current;
+    if (player && !player.isDisposed()) {
+      if (player.paused()) {
+        player.muted(false);
+        player.volume((player.volume() ?? 1) > 0 ? player.volume()! : 1);
+        void player.play();
+      } else {
+        player.pause();
+      }
+      bumpUi();
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     if (v.muted && !v.paused) {
@@ -569,6 +594,15 @@ export function PlayScreen({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (vjsSettingsOpen) {
+          if (vjsSettingsPane) {
+            setVjsSettingsPane(null);
+          } else {
+            setVjsSettingsOpen(false);
+          }
+          bumpUi();
+          return;
+        }
         if (menu) {
           setMenu(null);
           bumpUi();
@@ -583,15 +617,121 @@ export function PlayScreen({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, menu, bumpUi, togglePlay]);
+  }, [onClose, menu, bumpUi, togglePlay, vjsSettingsOpen, vjsSettingsPane]);
 
   const onSeekInput = (value: number) => {
+    const player = vjsPlayerRef.current;
+    if (player && !player.isDisposed()) {
+      player.currentTime(value);
+      setT(value);
+      bumpUi();
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     v.currentTime = value;
     setT(value);
     bumpUi();
   };
+
+  const onSeekRelative = useCallback(
+    (delta: number) => {
+      const player = vjsPlayerRef.current;
+      const cur =
+        player && !player.isDisposed()
+          ? (player.currentTime() ?? t)
+          : (videoRef.current?.currentTime ?? t);
+      const maxDur =
+        player && !player.isDisposed()
+          ? (player.duration() ?? dur)
+          : (videoRef.current?.duration ?? dur);
+      onSeekInput(Math.min(maxDur || 0, Math.max(0, cur + delta)));
+    },
+    [t, dur],
+  );
+
+  useEffect(() => {
+    if (activeSubtitleId !== OFF_SUBS) {
+      lastSubtitleBeforeOff.current = activeSubtitleId;
+    }
+  }, [activeSubtitleId]);
+
+  const setDriveVolume = useCallback((pct: number) => {
+    const player = vjsPlayerRef.current;
+    const v = videoRef.current;
+    const level = Math.min(100, Math.max(0, pct)) / 100;
+    if (player && !player.isDisposed()) {
+      player.volume(level);
+      player.muted(level === 0);
+    } else if (v) {
+      v.volume = level;
+      v.muted = level === 0;
+    }
+    setVjsVolume(Math.round(level * 100));
+    setVjsMuted(level === 0);
+    bumpUi();
+  }, [bumpUi]);
+
+  const toggleDriveMute = useCallback(() => {
+    const player = vjsPlayerRef.current;
+    if (player && !player.isDisposed()) {
+      if (player.muted() || (player.volume() ?? 0) === 0) {
+        if ((player.volume() ?? 0) === 0) player.volume(0.72);
+        player.muted(false);
+      } else {
+        player.muted(true);
+      }
+      setVjsVolume(Math.round((player.volume() ?? 1) * 100));
+      setVjsMuted(Boolean(player.muted()));
+      bumpUi();
+      return;
+    }
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.muted || v.volume === 0) {
+      if (v.volume === 0) v.volume = 0.72;
+      v.muted = false;
+    } else {
+      v.muted = true;
+    }
+    setVjsVolume(Math.round(v.volume * 100));
+    setVjsMuted(v.muted);
+    bumpUi();
+  }, [bumpUi]);
+
+  const toggleDriveCaptions = useCallback(() => {
+    if (activeSubtitleId === OFF_SUBS) {
+      const restore =
+        lastSubtitleBeforeOff.current ??
+        subtitleTracks.find((tr) => tr.id !== OFF_SUBS)?.id;
+      if (restore) {
+        setActiveSubtitleId(restore);
+        applyPlayTvSubtitlesToVideo(videoRef.current, subtitleTracks, restore, OFF_SUBS);
+      }
+    } else {
+      setActiveSubtitleId(OFF_SUBS);
+      applyPlayTvSubtitlesToVideo(videoRef.current, subtitleTracks, OFF_SUBS, OFF_SUBS);
+    }
+    bumpUi();
+  }, [activeSubtitleId, subtitleTracks, bumpUi]);
+
+  const toggleDriveFullscreen = useCallback(async () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    try {
+      if (document.fullscreenElement === stage) {
+        await document.exitFullscreen();
+      } else if (stage.requestFullscreen) {
+        await stage.requestFullscreen();
+      } else {
+        throw new Error('unavailable');
+      }
+      setDriveChromeNotice('');
+    } catch {
+      setDriveChromeNotice('Tela cheia indisponível neste navegador.');
+    }
+    bumpUi();
+  }, [bumpUi]);
 
   const captureResumeTime = useCallback(() => {
     const player = vjsPlayerRef.current;
@@ -686,9 +826,59 @@ export function PlayScreen({
     }
   }, [phase, useVideoJsDrive, videoSrc]);
 
+  const [vjsPlayerGen, setVjsPlayerGen] = useState(0);
+
   const handleVjsPlayerReady = useCallback((player: Player | null) => {
     vjsPlayerRef.current = player;
+    if (player) setVjsPlayerGen((g) => g + 1);
   }, []);
+
+  useEffect(() => {
+    if (!useVideoJsDrive) return;
+    const stage = stageRef.current;
+    const syncFs = () => setDriveFullscreen(document.fullscreenElement === stage);
+    document.addEventListener('fullscreenchange', syncFs);
+    return () => document.removeEventListener('fullscreenchange', syncFs);
+  }, [useVideoJsDrive]);
+
+  useEffect(() => {
+    const player = vjsPlayerRef.current;
+    if (!player || player.isDisposed() || !useVideoJsDrive) return;
+
+    const syncTime = () => {
+      const ct = player.currentTime();
+      if (typeof ct === 'number' && Number.isFinite(ct)) setT(ct);
+    };
+    const syncDur = () => {
+      const d = player.duration();
+      if (typeof d === 'number' && Number.isFinite(d)) setDur(d);
+    };
+    const onPlayEv = () => setPlaying(true);
+    const onPauseEv = () => setPlaying(false);
+    const syncVol = () => {
+      setVjsVolume(Math.round((player.volume() ?? 1) * 100));
+      setVjsMuted(Boolean(player.muted()));
+    };
+
+    player.on('timeupdate', syncTime);
+    player.on('durationchange', syncDur);
+    player.on('loadedmetadata', syncDur);
+    player.on('play', onPlayEv);
+    player.on('pause', onPauseEv);
+    player.on('volumechange', syncVol);
+    syncVol();
+    syncDur();
+
+    return () => {
+      if (player.isDisposed()) return;
+      player.off('timeupdate', syncTime);
+      player.off('durationchange', syncDur);
+      player.off('loadedmetadata', syncDur);
+      player.off('play', onPlayEv);
+      player.off('pause', onPauseEv);
+      player.off('volumechange', syncVol);
+    };
+  }, [useVideoJsDrive, videoSrc, phase, vjsPlayerGen]);
 
   const toggleMenu = (panel: MenuPanel) => {
     setMenu((m) => (m === panel ? null : panel));
@@ -732,18 +922,20 @@ export function PlayScreen({
     [streamTech.height, streamTech.width],
   );
 
-  const qualityMenuOptions = useMemo(() => {
-    const base = buildPlaybackQualityMenuOptions(audioLinks, link, detectedQuality);
-    if (base.length === 1 && !base[0]?.selectable && audioLinks.length >= 2) {
-      return audioLinks.map((al, i) => ({
+  const resolutionMenuOptions = useMemo(
+    () => buildPlaybackQualityMenuOptions(audioLinks, link, detectedQuality),
+    [audioLinks, link, detectedQuality],
+  );
+
+  const audioTrackMenuOptions = useMemo(
+    () =>
+      audioLinks.map((al, i) => ({
         id: al.id || al.url,
         label: audioMenuLabels[i] ?? `Opção ${i + 1}`,
         selected: samePlaybackLink(al, link),
-        selectable: true,
-      }));
-    }
-    return base;
-  }, [audioLinks, link, detectedQuality, audioMenuLabels]);
+      })),
+    [audioLinks, link, audioMenuLabels],
+  );
 
   const subtitleWrapClass = useMemo(
     () => playTvSubtitleWrapClassName(subtitleSize, subtitleColor),
@@ -756,7 +948,9 @@ export function PlayScreen({
     const hasSubs = subtitleTracks.length > 0;
     const showSubs = hasSubs || subdlOnline;
     return {
-      qualities: qualityMenuOptions,
+      qualities: resolutionMenuOptions,
+      audios: audioTrackMenuOptions,
+      showAudioSection: audioLinks.length > 0,
       showSubtitlesSection: showSubs,
       showSubtitleAppearance: hasSubs,
       subdlAvailable: subdlOnline,
@@ -786,7 +980,10 @@ export function PlayScreen({
       onQuality: (id) => {
         const target = audioLinks.find((al) => (al.id || al.url) === id);
         if (target) switchAudioLink(target);
-        showVjsControlBar();
+      },
+      onAudio: (id) => {
+        const target = audioLinks.find((al) => (al.id || al.url) === id);
+        if (target) switchAudioLink(target);
       },
       onSubtitle: (id) => {
         setActiveSubtitleId(id);
@@ -796,26 +993,24 @@ export function PlayScreen({
           id,
           OFF_SUBS,
         );
-        showVjsControlBar();
         bumpUi();
       },
       onSubtitleSize: (size) => {
         setSubtitleSize(size);
         saveSubtitleSize(size);
-        showVjsControlBar();
       },
       onSubtitleColor: (color) => {
         setSubtitleColor(color);
         saveSubtitleColor(color);
-        showVjsControlBar();
       },
       onFetchSubdl: () => {
         void refreshSubdlSubtitles();
-        showVjsControlBar();
       },
     };
   }, [
-    qualityMenuOptions,
+    resolutionMenuOptions,
+    audioTrackMenuOptions,
+    audioLinks.length,
     subtitleTracks,
     activeSubtitleId,
     subtitleSize,
@@ -823,7 +1018,6 @@ export function PlayScreen({
     audioLinks,
     switchAudioLink,
     bumpUi,
-    showVjsControlBar,
     subdlOnline,
     subdlBusy,
     refreshSubdlSubtitles,
@@ -918,12 +1112,50 @@ export function PlayScreen({
             activeSubtitleId={activeSubtitleId}
             subtitleOffId={OFF_SUBS}
             videoRef={videoRef}
-            playTvMenus={playTvMenus}
             wrapClassName={subtitleWrapClass}
             onPlayerReady={handleVjsPlayerReady}
             onError={onVideoError}
             onEnded={onVideoEnded}
             onStreamInfo={onDriveStreamInfo}
+          />
+        ) : null}
+
+        {useVideoJsDrive ? (
+          <DrivePlayerChrome
+            visible={uiVisible || vjsSettingsOpen}
+            title={isSeries ? showName : titulo.titulo}
+            seriesLabel={isSeries ? mainLine : undefined}
+            metaYear={titulo.ano}
+            metaGenre={titulo.generos?.[0]}
+            time={t}
+            duration={dur || 0}
+            playing={playing}
+            volume={vjsVolume}
+            muted={vjsMuted}
+            fullscreen={driveFullscreen}
+            notice={driveChromeNotice}
+            settingsOpen={vjsSettingsOpen}
+            settingsPane={vjsSettingsPane}
+            menus={playTvMenus}
+            onClosePlayer={onClose}
+            onSeek={onSeekInput}
+            onSeekRelative={onSeekRelative}
+            onTogglePlay={togglePlay}
+            onVolumeChange={setDriveVolume}
+            onToggleMute={toggleDriveMute}
+            onToggleCaptions={toggleDriveCaptions}
+            onOpenSettings={(open) => {
+              setVjsSettingsOpen(open);
+              if (!open) setVjsSettingsPane(null);
+              bumpUi();
+            }}
+            onSettingsPane={setVjsSettingsPane}
+            onToggleFullscreen={() => {
+              void toggleDriveFullscreen();
+            }}
+            onPickSubtitle={(id) => playTvMenus.onSubtitle(id)}
+            onPickAudio={(id) => playTvMenus.onAudio(id)}
+            onPickQuality={(id) => playTvMenus.onQuality(id)}
           />
         ) : null}
 
@@ -1017,28 +1249,6 @@ export function PlayScreen({
               </div>
             ) : null}
           </>
-        ) : null}
-
-        {useVideoJsDrive ? (
-          <div
-            className={`play-screen__vjs-chrome${uiVisible ? ' is-visible' : ''}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <header className="play-screen__top play-screen__top--minimal">
-              <button
-                type="button"
-                className="play-screen__icon-btn play-screen__icon-btn--ghost"
-                onClick={onClose}
-                aria-label="Voltar"
-              >
-                <IconBack />
-              </button>
-              <div className="play-screen__title-block">
-                {isSeries ? <p className="play-screen__show-small">{showName}</p> : null}
-                <p className="play-screen__heading">{mainLine}</p>
-              </div>
-            </header>
-          </div>
         ) : null}
 
         {!useVideoJsDrive ? (

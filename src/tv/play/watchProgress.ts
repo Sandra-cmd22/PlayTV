@@ -1,4 +1,5 @@
 import { playbackSourceForUrl, playLinksForPlayback } from '../../lib/playLinks';
+import { isSubtitleLink } from '../../lib/subtitles';
 import type { AnyTitulo, VideoLink } from '../../types/catalog';
 import { listPlayableEpisodes, episodeMatches } from './episodeNav';
 import type { PlayEpisodeInfo } from './types';
@@ -15,7 +16,7 @@ export interface WatchProgress {
 }
 
 export function isResumableProgress(seconds: number, duration: number): boolean {
-  return Number.isFinite(seconds) && Number.isFinite(duration) && seconds >= 10 && duration - seconds >= 5;
+  return Number.isFinite(seconds) && Number.isFinite(duration) && seconds >= 1 && duration - seconds >= 5;
 }
 
 function loadProgress(): WatchProgress[] {
@@ -25,7 +26,7 @@ function loadProgress(): WatchProgress[] {
     return entries.filter((entry): entry is WatchProgress =>
       entry && typeof entry.titleId === 'string' && typeof entry.linkId === 'string' &&
       (entry.episode === null || (Number.isInteger(entry.episode?.temporada) && Number.isInteger(entry.episode?.episodio))) &&
-      isResumableProgress(entry.seconds, entry.duration),
+      (isResumableProgress(entry.seconds, entry.duration) || (entry.seconds === 0 && entry.duration === 0)),
     );
   } catch {
     return [];
@@ -52,9 +53,24 @@ function publish(next: WatchProgress[]) {
   listeners.forEach((listener) => listener());
 }
 
+function saveRecent(entry: WatchProgress) {
+  publish([entry, ...getWatchProgress().filter((saved) => saved.titleId !== entry.titleId)].slice(0, 40));
+}
+
+/** Registra a abertura mesmo antes de existir uma posição de playback mensurável. */
+export function recordWatchOpening(titleId: string, linkId: string, episode: PlayEpisodeInfo | null) {
+  const previous = getWatchProgress().find((saved) => saved.titleId === titleId);
+  const previousEpisode = previous?.episode ?? null;
+  const sameEpisode = previousEpisode && episode
+    ? episodeMatches(previousEpisode, episode)
+    : previousEpisode === episode;
+  const position = sameEpisode && previous ? previous : { seconds: 0, duration: 0 };
+  saveRecent({ titleId, linkId, episode, seconds: position.seconds, duration: position.duration });
+}
+
 export function saveWatchProgress(entry: WatchProgress) {
   if (!isResumableProgress(entry.seconds, entry.duration)) return;
-  publish([entry, ...getWatchProgress().filter((saved) => saved.titleId !== entry.titleId)].slice(0, 40));
+  saveRecent(entry);
 }
 
 export function finishWatchProgress(titleId: string, episode: PlayEpisodeInfo | null) {
@@ -63,6 +79,11 @@ export function finishWatchProgress(titleId: string, episode: PlayEpisodeInfo | 
     (saved.episode && episode ? !episodeMatches(saved.episode, episode) : saved.episode !== episode),
   );
   if (next.length !== previous.length) publish(next);
+}
+
+function supportsResume(link: VideoLink): boolean {
+  const kind = playbackSourceForUrl(link.url).kind;
+  return kind === 'native' || kind === 'drive';
 }
 
 export function availableWatchProgress(entries: WatchProgress[], catalog: Map<string, AnyTitulo>) {
@@ -74,12 +95,15 @@ export function availableWatchProgress(entries: WatchProgress[], catalog: Map<st
       : undefined;
     if (entry.episode && !episode) return [];
     const links = episode ? episode.episodio.links : playLinksForPlayback(item);
-    const playable = links.filter(({ url }) => {
-      const kind = playbackSourceForUrl(url).kind;
-      return kind === 'native' || kind === 'drive';
-    });
-    const link: VideoLink | undefined = playable.find(({ id }) => id === entry.linkId) ?? playable[0];
-    return link ? [{ ...entry, item, link, links: playable, episode: episode?.info ?? null }] : [];
+    const playable = links.filter((link) => link?.url?.trim() && !isSubtitleLink(link));
+    const exactLink = playable.find(({ id }) => id === entry.linkId);
+    const measured = isResumableProgress(entry.seconds, entry.duration);
+    const link = measured
+      ? (exactLink && supportsResume(exactLink) ? exactLink : playable.find(supportsResume)) ?? exactLink ?? playable[0]
+      : exactLink ?? playable[0];
+    if (!link) return [];
+    const position = measured && supportsResume(link) ? entry : { seconds: 0, duration: 0 };
+    return [{ ...entry, seconds: position.seconds, duration: position.duration, item, link, links: playable, episode: episode?.info ?? null }];
   });
 }
 

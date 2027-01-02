@@ -66,7 +66,7 @@ import {
   nextPlayableEpisode,
 } from '../play/episodeNav';
 import type { PlayEpisodeInfo } from '../play/types';
-import { finishWatchProgress, isResumableProgress, resumePosition, saveWatchProgress, type WatchProgress } from '../play/watchProgress';
+import { finishWatchProgress, isResumableProgress, recordWatchOpening, resumePosition, saveWatchProgress, type WatchProgress } from '../play/watchProgress';
 import {
   IconAudio,
   IconBack,
@@ -197,6 +197,10 @@ export function PlayScreen({
     progressSample.current = { titleId: titulo.id, linkId: link.id, episode, seconds, duration };
     if (Date.now() - lastSavedAt.current >= 5000) flushProgress();
   }, [titulo.id, link.id, episode, flushProgress]);
+
+  useEffect(() => {
+    recordWatchOpening(titulo.id, link.id, episode);
+  }, [titulo.id, link.id, episode]);
 
   useEffect(() => {
     window.addEventListener('pagehide', flushProgress);

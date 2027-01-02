@@ -1,6 +1,12 @@
 :root {
   color-scheme: dark;
-  --tv-bg: #06070a;
+  --tv-bg: #16120f;
+  --tv-ambient: radial-gradient(
+    ellipse farthest-corner at 74% 52%,
+    #6e5239 0%,
+    #2b2118 46%,
+    var(--tv-bg) 82%
+  );
   --tv-text: #f4f4f5;
   --tv-muted: #e0e4ed;
   --tv-accent: #ff9d64;
@@ -86,7 +92,7 @@ body,
   height: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--tv-bg);
+  background: var(--tv-ambient);
 }
 
 @media (min-width: 900px) {
@@ -386,7 +392,7 @@ body,
   overflow-y: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--tv-bg);
+  background: transparent;
 }
 
 .tv-stage--detail {
@@ -498,7 +504,6 @@ body,
   max-height: 760px;
   overflow: hidden;
   isolation: isolate;
-  background: #0b0b0b;
 }
 
 .tv-hero--empty .tv-hero__content {
@@ -522,7 +527,6 @@ body,
   }
 }
 
-.tv-hero__bg--empty,
 .tv-detail__bg--empty {
   background: radial-gradient(120% 80% at 70% 20%, #1c2129 0%, #070708 70%);
 }
@@ -535,16 +539,13 @@ body,
   background: var(--tv-cinema-scrim);
 }
 
-.tv-hero::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: clamp(5rem, 16%, 9rem);
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(0deg, var(--tv-bg) 0%, transparent 100%);
+.tv-hero__bg,
+.tv-hero__scrim {
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+}
+
+.tv-hero:has(.tv-hero__bg--empty) .tv-hero__scrim {
+  background: none;
 }
 
 .tv-hero__shade,

@@ -421,7 +421,7 @@ function TvAppBody({
     const entry = progressById.get(id);
     if (!entry) return;
     c.setSelectedId(id);
-    onStartPlay(entry.link, entry.episode, entry.links, entry.seconds);
+    onStartPlay(entry.link, entry.episode, entry.links, entry.seconds || undefined);
   };
 
   const startPlay = (id: string, link: VideoLink) => {

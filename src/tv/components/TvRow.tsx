@@ -185,7 +185,9 @@ const TvPosterCard = memo(function TvPosterCard({
   );
 
   const ariaLabel = `${item.titulo}${item.ano ? `, ${item.ano}` : ''}`;
-  const progressPercent = progress ? Math.round(progress.seconds / progress.duration * 100) : 0;
+  const progressPercent = progress && progress.duration > 0
+    ? Math.round(progress.seconds / progress.duration * 100)
+    : null;
   const episodeLabel = progress?.episode ? `T${progress.episode.temporada} · E${progress.episode.episodio}` : '';
   const onPosterKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
@@ -308,14 +310,14 @@ const TvPosterCard = memo(function TvPosterCard({
       onClick={onSelect}
       data-col={index}
       tabIndex={f.tabIndex}
-      aria-label={progress ? `Continuar ${ariaLabel}${episodeLabel ? `, ${episodeLabel}` : ''}, ${progressPercent}% assistido` : ariaLabel}
+      aria-label={progress ? `Continuar ${ariaLabel}${episodeLabel ? `, ${episodeLabel}` : ''}${progressPercent !== null ? `, ${progressPercent}% assistido` : ''}` : ariaLabel}
     >
       <span className="tv-poster__stage">
         {progress ? <ResumeArt item={item} poster={src || ''} /> : <>{posterArt}{badges}</>}
-        {progress && (
+        {progress && (episodeLabel || progressPercent !== null) && (
           <span className="tv-poster__progress" aria-hidden="true">
             {episodeLabel && <span>{episodeLabel}</span>}
-            <progress value={progress.seconds} max={progress.duration} />
+            {progressPercent !== null && <progress value={progress.seconds} max={progress.duration} />}
           </span>
         )}
       </span>

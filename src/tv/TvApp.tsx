@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useCatalog } from '../hooks/useCatalog';
 import { catalogKindForId } from '../lib/mediaKind';
-import { filtrarTitulosComReproducao, playLinksForTitulo } from '../lib/playLinks';
-import { isSubtitleLink } from '../lib/subtitles';
+import { filtrarTitulosComReproducao, playLinksForPlayback } from '../lib/playLinks';
 import { matchesQuery, sortTitulos } from '../lib/search';
 import type { VideoLink } from '../types/catalog';
 import { PlayScreen } from './components/PlayScreen';
@@ -346,9 +345,7 @@ function TvAppBody({
     const titulo = c.catalog
       ? [...c.catalog.filmes, ...c.catalog.series].find((t) => t.id === id)
       : undefined;
-    const alternates = titulo
-      ? playLinksForTitulo(titulo).filter((l) => l?.url?.trim() && !isSubtitleLink(l))
-      : [link];
+    const alternates = titulo ? playLinksForPlayback(titulo) : [link];
     onStartPlay(link, null, alternates);
   };
 
@@ -428,7 +425,7 @@ function TvAppBody({
                 onIndexChange={setHeroIndex}
                 onOpen={openTitle}
                 onPlay={(item) => {
-                  const link = playLinksForTitulo(item)[0];
+                  const link = playLinksForPlayback(item)[0];
                   if (link) startPlay(item.id, link);
                   else openTitle(item.id);
                 }}

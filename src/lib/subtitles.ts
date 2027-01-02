@@ -29,8 +29,8 @@ export function isSubtitleFileUrl(url: string): boolean {
   }
 }
 
+/** Link cuja URL principal é só legenda (não confundir com vídeo que tem `subtitleUrl`). */
 export function isSubtitleLink(link: VideoLink): boolean {
-  if (link.subtitleUrl?.trim()) return true;
   const url = link.url?.trim() || '';
   if (isSubtitleFileUrl(url)) return true;
   const label = link.label?.trim() || '';

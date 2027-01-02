@@ -1,5 +1,6 @@
 import { enrichVideoLinksBiblioteca, selosFromRawLink } from './bibliotecaSelos';
 import { isDriveFolderUrl } from './googleDriveResolve';
+import { isSubtitleLink } from './subtitles';
 import { createVideoLink, parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
 import type {
   AnyTitulo,
@@ -327,9 +328,22 @@ export function playLinksForTitulo(t: AnyTitulo): VideoLink[] {
   return mergeUnique(out).filter((l) => looksLikePlayUrl(l.url));
 }
 
+/** Links para o botão Assistir: sem entradas só-legenda; arquivo Drive antes de pasta. */
+export function playLinksForPlayback(t: AnyTitulo): VideoLink[] {
+  const links = playLinksForTitulo(t).filter((l) => l?.url?.trim() && !isSubtitleLink(l));
+  return [...links].sort((a, b) => {
+    const rank = (url: string) => {
+      if (isDriveFolderUrl(url)) return 2;
+      if (parseGoogleDriveFileId(url)) return 0;
+      return 1;
+    };
+    return rank(a.url) - rank(b.url);
+  });
+}
+
 /** Título aparece na TV só quando há pelo menos um link de reprodução (Drive, vídeo, etc.). */
 export function tituloTemReproducao(t: AnyTitulo): boolean {
-  return playLinksForTitulo(t).length > 0;
+  return playLinksForPlayback(t).length > 0;
 }
 
 export function filtrarTitulosComReproducao(list: AnyTitulo[]): AnyTitulo[] {

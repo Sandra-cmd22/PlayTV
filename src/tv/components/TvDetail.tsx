@@ -4,7 +4,7 @@ import { posterForTitulo } from '../../lib/mediaImages';
 import { isSerieParaUi } from '../../lib/mediaKind';
 import { isGenericAudioLabel } from '../../lib/audioVariant';
 import { isSubtitleLink } from '../../lib/subtitles';
-import { playLinksForTitulo } from '../../lib/playLinks';
+import { playLinksForPlayback } from '../../lib/playLinks';
 import type { PlayEpisodeInfo } from '../play/types';
 import { serieDeveMostrarEpisodios } from '../../lib/serieTemporadasUi';
 import type { AnyTitulo, CatalogoCompleto, Episodio, MediaTipo, VideoLink } from '../../types/catalog';
@@ -90,7 +90,7 @@ export function TvDetail({
   const [seasonNum, setSeasonNum] = useState(1);
   const tituloRec = titulo as typeof titulo & Record<string, unknown>;
   const moviePlayLinks = useMemo(
-    () => playLinksForTitulo(titulo).filter((l) => l?.url?.trim() && !isSubtitleLink(l)),
+    () => playLinksForPlayback(titulo),
     [titulo],
   );
   const primaryLink = moviePlayLinks[0];

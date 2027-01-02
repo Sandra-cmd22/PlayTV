@@ -10,6 +10,15 @@
   color: #fff;
 }
 
+/* Electron + mpv: vídeo desenhado atrás do webview (wid). */
+.play-screen--mpv-drive {
+  background: transparent;
+}
+
+.play-screen--mpv-drive .play-screen__stage--mpv {
+  background: transparent;
+}
+
 .play-screen__stage {
   position: relative;
   width: 100%;

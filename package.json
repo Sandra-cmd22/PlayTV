@@ -3,10 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "desktop/dist/electron-main.js",
   "scripts": {
     "dev": "vite",
     "dev:figma": "vite --host 0.0.0.0 --port 3000 --strictPort",
     "build": "tsc -b && vite build",
+    "build:desktop:ui": "PLAYTV_ELECTRON_BUILD=1 npm run build",
     "test": "vitest run",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -23,7 +25,10 @@
     "catalog:pull-importador": "cd ../PROJETOS/jsonfilmes/Importador-Acervo && python3 main.py --public --export && cd - && npm run catalog:refresh-importador",
     "deploy:firebase": "npm run build && npx firebase-tools deploy --only hosting",
     "cf-worker:build": "node -e \"process.exit(0)\"",
-    "deploy:worker": "npx wrangler deploy --config worker/wrangler.toml"
+    "deploy:worker": "npx wrangler deploy --config worker/wrangler.toml",
+    "desktop:build:main": "tsc -p desktop/tsconfig.json",
+    "desktop:dev": "npm run desktop:build:main && PLAYTV_ELECTRON_DEV=1 PLAYTV_ELECTRON_DEV_URL=http://localhost:5173 electron .",
+    "desktop:start": "npm run build:desktop:ui && npm run desktop:build:main && electron ."
   },
   "dependencies": {
     "firebase": "^13.5.1",
@@ -36,6 +41,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^35.1.5",
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",

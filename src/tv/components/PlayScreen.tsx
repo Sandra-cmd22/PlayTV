@@ -80,6 +80,11 @@ import {
   DrivePlayerChrome,
   type DriveSettingsPane,
 } from './player/DrivePlayerChrome';
+import { detectPlayTvPlatform } from '../../platform/detect';
+import { getPlayTvDesktopMpvApi, type MpvBridgeEvent } from '../../platform/playTvDesktopApi';
+import { attachPlayTvPlayerFromVideoJs, resolvePlayerBackend } from '../../player/PlayerFactory';
+import { resolveMpvSubtitlePayload } from '../../player/desktop/mpvSubtitlePayload';
+import type { PlayTvPlayer } from '../../player/contract';
 import { VideoJsDriveVideo } from './VideoJsDriveVideo';
 import '../player.css';
 
@@ -129,6 +134,7 @@ export function PlayScreen({
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const vjsPlayerRef = useRef<Player | null>(null);
+  const playTvPlayerRef = useRef<PlayTvPlayer | null>(null);
   const hideTimer = useRef<number | null>(null);
   const subtitleBlobUrls = useRef<string[]>([]);
 
@@ -601,6 +607,12 @@ export function PlayScreen({
   }, []);
 
   const togglePlay = useCallback(() => {
+    const adapter = playTvPlayerRef.current;
+    if (adapter?.isActive()) {
+      void adapter.togglePlay();
+      bumpUi();
+      return;
+    }
     const player = vjsPlayerRef.current;
     if (player && !player.isDisposed()) {
       if (player.paused()) {
@@ -656,6 +668,13 @@ export function PlayScreen({
   }, [onClose, menu, bumpUi, togglePlay, vjsSettingsOpen, vjsSettingsPane]);
 
   const onSeekInput = (value: number) => {
+    const adapter = playTvPlayerRef.current;
+    if (adapter?.isActive()) {
+      adapter.seek(value);
+      setT(value);
+      bumpUi();
+      return;
+    }
     const player = vjsPlayerRef.current;
     if (player && !player.isDisposed()) {
       player.currentTime(value);
@@ -672,6 +691,13 @@ export function PlayScreen({
 
   const onSeekRelative = useCallback(
     (delta: number) => {
+      const adapter = playTvPlayerRef.current;
+      if (adapter?.isActive()) {
+        const cur = adapter.getCurrentTime();
+        const maxDur = adapter.getDuration() || dur;
+        onSeekInput(Math.min(maxDur || 0, Math.max(0, cur + delta)));
+        return;
+      }
       const player = vjsPlayerRef.current;
       const cur =
         player && !player.isDisposed()
@@ -693,9 +719,17 @@ export function PlayScreen({
   }, [activeSubtitleId]);
 
   const setDriveVolume = useCallback((pct: number) => {
+    const adapter = playTvPlayerRef.current;
+    const level = Math.min(100, Math.max(0, pct)) / 100;
+    if (adapter?.isActive()) {
+      adapter.setVolume(level);
+      setVjsVolume(Math.round(level * 100));
+      setVjsMuted(level === 0);
+      bumpUi();
+      return;
+    }
     const player = vjsPlayerRef.current;
     const v = videoRef.current;
-    const level = Math.min(100, Math.max(0, pct)) / 100;
     if (player && !player.isDisposed()) {
       player.volume(level);
       player.muted(level === 0);
@@ -709,6 +743,19 @@ export function PlayScreen({
   }, [bumpUi]);
 
   const toggleDriveMute = useCallback(() => {
+    const adapter = playTvPlayerRef.current;
+    if (adapter?.isActive()) {
+      if (adapter.isMuted() || adapter.getVolume() === 0) {
+        if (adapter.getVolume() === 0) adapter.setVolume(0.72);
+        adapter.setMuted(false);
+      } else {
+        adapter.setMuted(true);
+      }
+      setVjsVolume(Math.round(adapter.getVolume() * 100));
+      setVjsMuted(adapter.isMuted());
+      bumpUi();
+      return;
+    }
     const player = vjsPlayerRef.current;
     if (player && !player.isDisposed()) {
       if (player.muted() || (player.volume() ?? 0) === 0) {
@@ -736,6 +783,29 @@ export function PlayScreen({
   }, [bumpUi]);
 
   const toggleDriveCaptions = useCallback(() => {
+    const mpvApi = getPlayTvDesktopMpvApi();
+    const mpvDriveCaptions = Boolean(
+      mpvApi && playback.kind === 'drive' && phase === 'ready' && isHtmlVideo,
+    );
+    if (mpvDriveCaptions && mpvApi) {
+      void (async () => {
+        if (activeSubtitleId === OFF_SUBS) {
+          const restore =
+            lastSubtitleBeforeOff.current ??
+            subtitleTracks.find((tr) => tr.id !== OFF_SUBS)?.id;
+          if (restore) {
+            setActiveSubtitleId(restore);
+            const payload = await resolveMpvSubtitlePayload(restore, OFF_SUBS, subtitleTracks);
+            await mpvApi.applySubtitle(payload);
+          }
+        } else {
+          setActiveSubtitleId(OFF_SUBS);
+          await mpvApi.applySubtitle({ mode: 'off' });
+        }
+      })();
+      bumpUi();
+      return;
+    }
     if (activeSubtitleId === OFF_SUBS) {
       const restore =
         lastSubtitleBeforeOff.current ??
@@ -749,7 +819,7 @@ export function PlayScreen({
       applyPlayTvSubtitlesToVideo(videoRef.current, subtitleTracks, OFF_SUBS, OFF_SUBS);
     }
     bumpUi();
-  }, [activeSubtitleId, subtitleTracks, bumpUi]);
+  }, [activeSubtitleId, subtitleTracks, bumpUi, playback.kind, phase, isHtmlVideo]);
 
   const toggleDriveFullscreen = useCallback(async () => {
     const stage = stageRef.current;
@@ -770,6 +840,15 @@ export function PlayScreen({
   }, [bumpUi]);
 
   const captureResumeTime = useCallback(() => {
+    const adapter = playTvPlayerRef.current;
+    if (adapter?.isActive()) {
+      const pos = adapter.getCurrentTime();
+      if (Number.isFinite(pos) && pos > 0.5) {
+        pendingResumeSecondsRef.current = pos;
+        setResumeHintSeconds(pos);
+        return;
+      }
+    }
     const player = vjsPlayerRef.current;
     if (player && !player.isDisposed()) {
       const t = player.currentTime();
@@ -843,8 +922,22 @@ export function PlayScreen({
 
   const subsActive = activeSubtitleId !== OFF_SUBS;
   const showVideo = isHtmlVideo && phase === 'ready';
-  const useVideoJsDrive = showVideo && playback.kind === 'drive';
+  const desktopMpvApi = useMemo(() => getPlayTvDesktopMpvApi(), []);
+  const useMpvDrive = Boolean(
+    desktopMpvApi && showVideo && playback.kind === 'drive',
+  );
+  const useVideoJsDrive = showVideo && playback.kind === 'drive' && !useMpvDrive;
+  const useDriveChrome = useVideoJsDrive || useMpvDrive;
   const showChrome = showVideo && playback.kind !== 'drive';
+
+  const drivePlayerBackend = useMemo(() => {
+    if (useMpvDrive) return 'desktop-mpv' as const;
+    return resolvePlayerBackend({
+      platform: detectPlayTvPlatform().platform,
+      useVideoJsDrive,
+      useNativeHtmlVideo: showVideo && !useVideoJsDrive && isHtmlVideo,
+    });
+  }, [useMpvDrive, useVideoJsDrive, showVideo, isHtmlVideo]);
 
   const [vjsPlayerGen, setVjsPlayerGen] = useState(0);
 
@@ -874,16 +967,21 @@ export function PlayScreen({
 
   const handleVjsPlayerReady = useCallback((player: Player | null) => {
     vjsPlayerRef.current = player;
+    const attached = attachPlayTvPlayerFromVideoJs(player, playTvPlayerRef.current);
+    playTvPlayerRef.current = attached?.player ?? null;
     if (player) setVjsPlayerGen((g) => g + 1);
   }, []);
 
+  const onVideoErrorRef = useRef(onVideoError);
+  onVideoErrorRef.current = onVideoError;
+
   useEffect(() => {
-    if (!useVideoJsDrive) return;
+    if (!useDriveChrome) return;
     const stage = stageRef.current;
     const syncFs = () => setDriveFullscreen(document.fullscreenElement === stage);
     document.addEventListener('fullscreenchange', syncFs);
     return () => document.removeEventListener('fullscreenchange', syncFs);
-  }, [useVideoJsDrive]);
+  }, [useDriveChrome]);
 
   useEffect(() => {
     const player = vjsPlayerRef.current;
@@ -940,6 +1038,93 @@ export function PlayScreen({
     finishWatchProgress(titulo.id, episode);
     if (nextEpisode && onPlayEpisode) onPlayEpisode(nextEpisode.link, nextEpisode.info, nextEpisode.episodio.links);
   }, [titulo.id, episode, nextEpisode, onPlayEpisode]);
+
+  const onVideoEndedRef = useRef(onVideoEnded);
+  onVideoEndedRef.current = onVideoEnded;
+
+  useEffect(() => {
+    if (!useMpvDrive || !desktopMpvApi || !videoSrc || phase !== 'ready') return;
+
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
+    let deskAdapter: PlayTvPlayer | null = null;
+
+    const start =
+      pendingResumeSecondsRef.current ??
+      (initialSeek.current != null && initialSeek.current > 0.5 ? initialSeek.current : undefined);
+
+    void (async () => {
+      const { createDesktopMpvPlayer } = await import('../../player/desktop/createMpvAdapter');
+      if (cancelled) return;
+      deskAdapter = createDesktopMpvPlayer(desktopMpvApi);
+      playTvPlayerRef.current = deskAdapter;
+
+      unsub = desktopMpvApi.onEvent((ev) => {
+        if (deskAdapter && 'ingestEvent' in deskAdapter) {
+          (deskAdapter as PlayTvPlayer & { ingestEvent: (e: MpvBridgeEvent) => void }).ingestEvent(ev);
+        }
+        if (ev.type === 'time') {
+          setT(ev.seconds);
+          noteProgress(ev.seconds, deskAdapter?.getDuration() ?? 0);
+        } else if (ev.type === 'duration') {
+          setDur(ev.seconds);
+        } else if (ev.type === 'pause') {
+          setPlaying(!ev.paused);
+          if (ev.paused) flushProgress();
+        } else if (ev.type === 'volume') {
+          setVjsVolume(Math.round(ev.volume * 100));
+          setVjsMuted(ev.muted);
+        } else if (ev.type === 'ended') {
+          onVideoEndedRef.current();
+        } else if (ev.type === 'error' || ev.type === 'load-error') {
+          onVideoErrorRef.current();
+        }
+      });
+
+      try {
+        await desktopMpvApi.loadMedia({ url: videoSrc, startSeconds: start });
+        if (cancelled) return;
+        pendingResumeSecondsRef.current = null;
+        initialSeek.current = undefined;
+        setPlaying(true);
+      } catch {
+        if (!cancelled) onVideoErrorRef.current();
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      unsub?.();
+      deskAdapter?.detach();
+      if (deskAdapter && playTvPlayerRef.current === deskAdapter) {
+        playTvPlayerRef.current = null;
+      }
+    };
+  }, [
+    useMpvDrive,
+    desktopMpvApi,
+    videoSrc,
+    phase,
+    driveSourceMime,
+    noteProgress,
+    flushProgress,
+  ]);
+
+  useEffect(() => {
+    if (!useMpvDrive || !desktopMpvApi) return;
+    void (async () => {
+      try {
+        const payload = await resolveMpvSubtitlePayload(
+          activeSubtitleId,
+          OFF_SUBS,
+          subtitleTracks,
+        );
+        await desktopMpvApi.applySubtitle(payload);
+      } catch {
+        /* legendas opcionais; PWA inalterada */
+      }
+    })();
+  }, [useMpvDrive, desktopMpvApi, activeSubtitleId, subtitleTracks]);
 
   const currentEpIndex = episode ? findEpisodeIndex(playableEpisodes, episode) : -1;
 
@@ -1075,20 +1260,23 @@ export function PlayScreen({
 
   return (
     <div
-      className="play-screen"
+      className={`play-screen${useMpvDrive ? ' play-screen--mpv-drive' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={`Assistir ${titulo.titulo}`}
     >
       <div
         ref={stageRef}
-        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}${useVideoJsDrive ? ' play-screen__stage--vjs' : ''}${isDriveEmbed && bottomSubOn ? ' play-screen__stage--embed-captions' : ''}`}
+        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}${useVideoJsDrive ? ' play-screen__stage--vjs' : ''}${useMpvDrive ? ' play-screen__stage--mpv' : ''}${isDriveEmbed && bottomSubOn ? ' play-screen__stage--embed-captions' : ''}`}
+        {...(drivePlayerBackend && (useVideoJsDrive || useMpvDrive)
+          ? { 'data-playtv-player-backend': drivePlayerBackend }
+          : {})}
         onMouseMove={onStageActivity}
         onTouchStart={onStageActivity}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('.play-screen__ui')) return;
           if (isDriveEmbed) return;
-          if (useVideoJsDrive) {
+          if (useDriveChrome) {
             onStageActivity();
             return;
           }
@@ -1170,7 +1358,7 @@ export function PlayScreen({
           />
         ) : null}
 
-        {useVideoJsDrive ? (
+        {useDriveChrome ? (
           <DrivePlayerChrome
             visible={uiVisible || vjsSettingsOpen}
             title={isSeries ? showName : titulo.titulo}
@@ -1210,7 +1398,7 @@ export function PlayScreen({
           />
         ) : null}
 
-        {showVideo && !useVideoJsDrive ? (
+        {showVideo && !useVideoJsDrive && !useMpvDrive ? (
           <video
             ref={videoRef}
             className="play-screen__video"

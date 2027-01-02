@@ -258,6 +258,8 @@ export default defineConfig(() => {
   const subdlKey = env.SUBDL_API_KEY?.trim();
   const buildId = `${process.env.npm_package_version ?? 'dev'}-${Date.now().toString(36)}`;
 
+  const electronBuild = process.env.PLAYTV_ELECTRON_BUILD === '1';
+
   return {
     plugins: [
       react(),
@@ -265,7 +267,7 @@ export default defineConfig(() => {
       subdlDevPlugin(subdlKey),
       playtvServiceWorkerPlugin(buildId),
     ],
-    base: '/',
+    base: electronBuild ? './' : '/',
     define: {
       __PLAYTV_BUILD_ID__: JSON.stringify(buildId),
     },

@@ -92,20 +92,25 @@ function sortTopicItems(items: AnyTitulo[], sort: HomeTopicSort, origTag?: strin
   return [...items].sort(cmp);
 }
 
-export function buildHomeBrandRow(
+export type HomeBrandCollection = { id: HomeBrandId; row: TvRow };
+
+export function buildHomeBrandCollections(
   catalog: CatalogoCompleto,
   pool: AnyTitulo[],
-  id: HomeBrandId,
-): TvRow | undefined {
-  const topic: HomeCuratedTopic | undefined = HOME_BRAND_TOPICS.find((brand) => brand.id === id);
-  if (!topic) return undefined;
-  const matches = pool.filter((t) => titleHasTag(t, catalog, topic.tag, topic.origTag));
-  const unique = [...new Map(matches.map((t) => [t.id, t])).values()];
-  return {
-    id: `brand-${id}`,
-    title: topic.title,
-    items: sortTopicItems(unique, topic.sort, topic.origTag),
-  };
+): HomeBrandCollection[] {
+  const titlesWithTags = [...new Map(pool.map((t) => [t.id, t])).values()].map((title) => ({
+    title,
+    tags: topicTagsForTitle(title, mediaTipoUi(title, catalog)),
+  }));
+  return HOME_BRAND_TOPICS.flatMap((brand) => {
+    const origTag = 'origTag' in brand ? brand.origTag : undefined;
+    const items = titlesWithTags
+      .filter(({ tags }) => tags.includes(brand.tag) || (origTag && tags.includes(origTag)))
+      .map(({ title }) => title);
+    return items.length
+      ? [{ id: brand.id, row: { id: `brand-${brand.id}`, title: brand.title, items: sortTopicItems(items, brand.sort, origTag) } }]
+      : [];
+  });
 }
 
 export function buildHomeCuratedRows(

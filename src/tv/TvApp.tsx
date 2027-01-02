@@ -41,7 +41,7 @@ import {
   warmHomeTopicTags,
 } from '../lib/tmdbHomeTopics';
 import { refreshHomeStreamingLogos } from './lib/homeTopicLogos';
-import { buildHomeBrandRow, type HomeBrandId } from './lib/homeCuratedRows';
+import { buildHomeBrandCollections, type HomeBrandId } from './lib/homeCuratedRows';
 import {
   buildTvRows,
   generosParaSecao,
@@ -328,21 +328,21 @@ function TvAppBody({
     ];
   }, [section, c.query, searchResults]);
 
-  const brandRow = useMemo(
-    () => section === 'home' && homeBrand && c.catalog
-      ? buildHomeBrandRow(c.catalog, titulosTv, homeBrand)
-      : undefined,
-    [section, homeBrand, c.catalog, titulosTv, homeTopicsRev],
+  const brandCollections = useMemo(
+    () => section === 'home' && c.catalog ? buildHomeBrandCollections(c.catalog, titulosTv) : [],
+    [section, c.catalog, titulosTv, homeTopicsRev],
   );
+  const activeBrand = brandCollections.find(({ id }) => id === homeBrand);
+  const hasBrandCollections = brandCollections.length > 0;
   const displayRows = useMemo(
-    () => section === 'search' ? searchRows : brandRow ? (brandRow.items.length ? [brandRow] : []) : rows,
-    [section, searchRows, brandRow, rows],
+    () => section === 'search' ? searchRows : activeBrand ? [activeBrand.row] : rows,
+    [section, searchRows, activeBrand, rows],
   );
 
   useEffect(() => {
     focus.setBrowseLayout({
       hasHero: section === 'home' && heroItems.length > 0,
-      hasHomeFilter: section === 'home',
+      hasHomeFilter: hasBrandCollections,
       hasGenreFilter:
         (tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0,
       rows: displayRows.map((row, i) => ({
@@ -352,7 +352,7 @@ function TvAppBody({
         itemCount: row.items.length,
       })),
     });
-  }, [focus, section, heroItems.length, tvNav, generosSecao.length, displayRows]);
+  }, [focus, section, heroItems.length, tvNav, generosSecao.length, displayRows, hasBrandCollections]);
 
   useEffect(() => {
     if (!focus.enabled) return;
@@ -475,7 +475,9 @@ function TvAppBody({
               />
             )}
 
-            {section === 'home' && <TvBrandCarousel selected={homeBrand} onChange={setHomeBrand} />}
+            {hasBrandCollections && (
+              <TvBrandCarousel brands={brandCollections} selected={activeBrand?.id ?? null} onChange={setHomeBrand} />
+            )}
 
             {isGridSection && (
               <header className="tv-page-head">
@@ -507,9 +509,6 @@ function TvAppBody({
               id={section === 'home' ? 'tv-home-collection' : undefined}
               className={`tv-rows-scroll ${section === 'home' ? 'tv-rows-scroll--home' : 'tv-rows-scroll--grid'}`}
             >
-              {brandRow && !brandRow.items.length && (
-                <p className="tv-empty" role="status">Nenhum título de {brandRow.title} disponível no catálogo.</p>
-              )}
               {displayRows.map((row, i) => (
                 <TvRow
                   key={row.id}

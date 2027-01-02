@@ -1,16 +1,14 @@
-import { useRef, useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { useFocusable } from '../focus/useFocusable';
-import { HOME_BRAND_TOPICS, type HomeBrandId } from '../lib/homeCuratedRows';
+import type { HomeBrandCollection, HomeBrandId } from '../lib/homeCuratedRows';
+import { homeBrandLogoSources } from '../lib/homeTopicLogos';
 
-function BrandMark({ id, title }: { id: HomeBrandId; title: string }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  if (id === 'a24' && !imageFailed) {
-    return <img className="tv-brand-mark__image" src="/logos/a24.png" alt="" onError={() => setImageFailed(true)} />;
-  }
-  if (id === 'max-hbo') return <><strong>HBO</strong><span>max</span></>;
-  if (id === 'star-wars') return <>STAR<br />WARS</>;
-  if (id === 'nat-geo') return <><i />National<br />Geographic</>;
-  return title;
+function BrandMark({ sources, title }: { sources: string[]; title: string }) {
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const source = sources[sourceIndex];
+  return source
+    ? <img className="tv-brand-mark__image" src={source} alt="" onError={() => setSourceIndex((index) => index + 1)} />
+    : <span className="tv-brand-mark__fallback">{title}</span>;
 }
 
 function BrandCard({ id, title, index, active, onSelect }: {
@@ -20,6 +18,7 @@ function BrandCard({ id, title, index, active, onSelect }: {
   active: boolean;
   onSelect: () => void;
 }) {
+  const sources = homeBrandLogoSources(id);
   const focus = useFocusable(
     `homeFilter:${id}`,
     { scope: 'browse', region: 'homeFilter', order: index, onActivate: onSelect },
@@ -37,17 +36,28 @@ function BrandCard({ id, title, index, active, onSelect }: {
       onClick={onSelect}
     >
       <span aria-hidden="true" className={`tv-brand-mark tv-brand-mark--${id}`}>
-        <BrandMark id={id} title={title} />
+        <BrandMark key={sources.join('|')} sources={sources} title={title} />
       </span>
     </button>
   );
 }
 
-export function TvBrandCarousel({ selected, onChange }: {
+export function TvBrandCarousel({ brands, selected, onChange }: {
+  brands: HomeBrandCollection[];
   selected: HomeBrandId | null;
   onChange: (id: HomeBrandId | null) => void;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const [canScroll, setCanScroll] = useState(false);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () => setCanScroll(el.scrollWidth > el.clientWidth + 1);
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    update();
+    return () => observer.disconnect();
+  }, [brands.length]);
   const move = (direction: number) => {
     const el = track.current;
     if (!el) return;
@@ -58,20 +68,20 @@ export function TvBrandCarousel({ selected, onChange }: {
   return (
     <section aria-label="Coleções por marca" className="tv-brand-carousel">
       <div className="tv-row__track-wrap tv-row__track-wrap--carousel">
-        <button type="button" className="tv-row__arrow tv-row__arrow--prev" onClick={() => move(-1)} aria-label="Marcas anteriores">‹</button>
+        {canScroll && <button type="button" className="tv-row__arrow tv-row__arrow--prev" onClick={() => move(-1)} aria-label="Marcas anteriores">‹</button>}
         <div className="tv-brand-carousel__track" ref={track}>
-          {HOME_BRAND_TOPICS.map((brand, index) => (
+          {brands.map((brand, index) => (
             <BrandCard
               key={brand.id}
               id={brand.id}
-              title={brand.title}
+              title={brand.row.title}
               index={index}
               active={selected === brand.id}
               onSelect={() => onChange(selected === brand.id ? null : brand.id)}
             />
           ))}
         </div>
-        <button type="button" className="tv-row__arrow tv-row__arrow--next" onClick={() => move(1)} aria-label="Mais marcas">›</button>
+        {canScroll && <button type="button" className="tv-row__arrow tv-row__arrow--next" onClick={() => move(1)} aria-label="Mais marcas">›</button>}
       </div>
     </section>
   );

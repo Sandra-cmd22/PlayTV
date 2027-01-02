@@ -840,41 +840,35 @@ body,
 }
 
 .tv-brand-mark {
-  position: relative;
-  display: inline-block;
-  font-size: clamp(1.3rem, 2.5vw, 2.65rem);
-  font-weight: 900;
-  line-height: 1;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 76%;
+  height: clamp(2.7rem, 4.2vw, 3.65rem);
 }
 
-.tv-brand-mark--netflix {
-  color: #ff3a43;
-  text-transform: uppercase;
-  font-stretch: condensed;
-  letter-spacing: -0.065em;
+.tv-brand-mark__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
 }
 
-.tv-brand-mark--max-hbo { letter-spacing: -0.09em; }
-.tv-brand-mark--max-hbo span { color: #ad91ff; margin-left: 0.12em; font-weight: 700; }
-.tv-brand-mark--pixar { font-family: Georgia, serif; letter-spacing: 0.045em; text-transform: uppercase; }
-.tv-brand-mark--marvel { background: #d9163d; padding: 0.11em 0.15em; text-transform: uppercase; letter-spacing: -0.065em; }
-.tv-brand-mark--star-wars { line-height: 0.75; letter-spacing: -0.075em; }
-.tv-brand-mark--nat-geo {
-  padding-left: 1.8em;
-  font-size: clamp(0.72rem, 1vw, 0.95rem);
+.tv-brand-mark--pixar img,
+.tv-brand-mark--disney img {
+  filter: invert(1);
+}
+
+.tv-brand-mark--a24 img {
+  width: 66%;
+}
+
+.tv-brand-mark__fallback {
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
   font-weight: 700;
-  text-transform: uppercase;
-  text-align: left;
+  line-height: 1.15;
+  text-align: center;
 }
-.tv-brand-mark--nat-geo i {
-  position: absolute;
-  inset: -0.15em auto -0.15em 0;
-  width: 1.4em;
-  border: 0.2em solid #ffd327;
-}
-.tv-brand-mark--disney { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-style: italic; }
-.tv-brand-mark__image { display: block; width: clamp(3.75rem, 6vw, 5.5rem); height: auto; }
 
 /* —— Rows —— */
 .tv-rows-scroll {

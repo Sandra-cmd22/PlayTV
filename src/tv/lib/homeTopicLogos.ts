@@ -9,6 +9,10 @@ const STATIC_LOGOS: Record<string, string> = {
   dc: '/logos/dc.png',
   netflix: posterUrl('/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg', 'w300'),
   'max-hbo': posterUrl('/fksCUZ9QDWZMUwL2LgMtLckROUN.jpg', 'w300'),
+  pixar: posterUrl('/1TjvGVDMYsj6JBxOAkUHpPEwLf7.png', 'w300'),
+  disney: posterUrl('/wdrCwmRnLFJhEoH8GSfymY85KHT.png', 'w300'),
+  // Marca da franquia; no TMDB, logos de Star Wars são por filme/série.
+  'star-wars': 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Star_Wars_Logo.svg',
   'apple-tv': posterUrl('/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg', 'w300'),
   paramount: posterUrl('/h5DcR0J2EESLitnhR8xLG1QymTE.jpg', 'w300'),
   /** TMDB PNG escuro — versão branca servida em `/public/logos`. */
@@ -46,6 +50,12 @@ export function homeTopicLogo(topicId: string): string | undefined {
   return runtimeLogos[topicId] ?? STATIC_LOGOS[topicId];
 }
 
+export function homeBrandLogoSources(topicId: string): string[] {
+  return [...new Set([homeTopicLogo(topicId), STATIC_LOGOS[topicId]])].filter(
+    (url): url is string => Boolean(url),
+  );
+}
+
 export function homeTopicLogoForRow(rowId: string): string | undefined {
   if (!rowId.startsWith('topic-')) return undefined;
   return homeTopicLogo(rowId.slice('topic-'.length));
@@ -58,24 +68,34 @@ export function enrichRowTitleLogo<T extends { id: string; titleLogo?: string }>
   return { ...row, titleLogo: logo };
 }
 
-/** Atualiza logos de provedores via TMDB (BR). Empresas Marvel/DC/A24 usam paths estáveis. */
+/** Atualiza logos do TMDB sem depender da rede para as marcas com paths estáveis. */
 export function refreshHomeStreamingLogos(): void {
   if (!tmdbConfigured() || refreshStarted) return;
   refreshStarted = true;
 
   void (async () => {
     try {
-      const data = await tmdbFetch<{ results?: { provider_id?: number; logo_path?: string | null }[] }>(
-        '/watch/providers/movie',
-        { watch_region: 'BR' },
-      );
+      const [providers, natGeo] = await Promise.allSettled([
+        tmdbFetch<{ results?: { provider_id?: number; logo_path?: string | null }[] }>(
+          '/watch/providers/movie',
+          { watch_region: 'BR' },
+        ),
+        tmdbFetch<{ logo_path?: string | null }>('/network/43'),
+      ]);
       const byId = new Map<number, string>();
-      for (const p of data.results ?? []) {
+      for (const p of (providers.status === 'fulfilled' ? providers.value.results : []) ?? []) {
         if (p.provider_id != null && p.logo_path) {
           byId.set(p.provider_id, posterUrl(p.logo_path, 'w300'));
         }
       }
       let changed = false;
+      if (natGeo.status === 'fulfilled' && natGeo.value.logo_path) {
+        const logo = posterUrl(natGeo.value.logo_path, 'w300');
+        if (runtimeLogos['nat-geo'] !== logo) {
+          runtimeLogos['nat-geo'] = logo;
+          changed = true;
+        }
+      }
       for (const [topicId, providerId] of Object.entries(STREAMING_PROVIDER_IDS)) {
         const url = byId.get(providerId);
         if (url && runtimeLogos[topicId] !== url) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogoCompleto, Filme } from '../../types/catalog';
-import { buildHomeBrandRow, buildHomeCuratedRows, HOME_BRAND_TOPICS } from './homeCuratedRows';
+import { buildHomeBrandCollections, buildHomeCuratedRows, HOME_BRAND_TOPICS } from './homeCuratedRows';
 
 function movie(id: string, titulo: string, ano = 2024): Filme {
   return {
@@ -14,15 +14,15 @@ const catalog: CatalogoCompleto = {
 };
 
 describe('coleções da home', () => {
-  it('deduplica títulos, mantém o filtro da marca e não exige um mínimo de itens', () => {
+  it('exibe somente marcas com títulos, mesmo quando há um único título, sem duplicá-los', () => {
     const marvel = movie('m', 'Vingadores');
     const pixar = movie('p', 'Toy Story 4');
     const a24 = movie('a', 'A24: Coleção');
     const pool = [marvel, pixar, a24, marvel];
-    expect(buildHomeBrandRow(catalog, pool, 'marvel')?.items).toEqual([marvel]);
-    expect(buildHomeBrandRow(catalog, pool, 'pixar')?.items).toEqual([pixar]);
-    expect(buildHomeBrandRow(catalog, pool, 'a24')?.items).toEqual([a24]);
-    expect(buildHomeBrandRow(catalog, pool, 'disney')?.items).toEqual([]);
+    const brands = buildHomeBrandCollections(catalog, pool);
+    expect(brands.map(({ id }) => id)).toEqual(['pixar', 'marvel', 'a24']);
+    expect(brands.map(({ row }) => row.items)).toEqual([[pixar], [marvel], [a24]]);
+    expect(buildHomeBrandCollections(catalog, [])).toEqual([]);
   });
 
   it('mantém DC na home e não repete as marcas do carrossel em fileiras próprias', () => {

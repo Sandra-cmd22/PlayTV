@@ -12,6 +12,7 @@ import { TV_GRID_COLUMNS } from '../focus/focusTypes';
 import { useFocusable } from '../focus/useFocusable';
 import { useMoviePosterSrc } from '../hooks/useMoviePosterSrc';
 import type { TvRow as TvRowModel } from '../lib/rows';
+import type { WatchProgress } from '../play/watchProgress';
 import { TvRowTitle } from './TvRowTitle';
 import { TvSmartImage } from './TvSmartImage';
 
@@ -24,6 +25,7 @@ interface Props {
   hideTitle?: boolean;
   /** Home: card landscape ao passar o mouse (estilo streaming). */
   hoverPreview?: boolean;
+  progressById?: ReadonlyMap<string, WatchProgress>;
 }
 
 export const TvRow = memo(function TvRow({
@@ -34,6 +36,7 @@ export const TvRow = memo(function TvRow({
   variant = 'carousel',
   hideTitle = false,
   hoverPreview = false,
+  progressById,
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const isGrid = variant === 'grid';
@@ -85,6 +88,7 @@ export const TvRow = memo(function TvRow({
               isGrid={isGrid}
               showNovo={novoBadgeIds?.has(item.id)}
               hoverPreview={hoverPreview}
+              progress={progressById?.get(item.id)}
               getScrollTrack={() => trackRef.current}
             />
           ))}
@@ -113,6 +117,7 @@ const TvPosterCard = memo(function TvPosterCard({
   isGrid,
   showNovo,
   hoverPreview,
+  progress,
   getScrollTrack,
 }: {
   item: AnyTitulo;
@@ -123,6 +128,7 @@ const TvPosterCard = memo(function TvPosterCard({
   isGrid: boolean;
   showNovo?: boolean;
   hoverPreview?: boolean;
+  progress?: WatchProgress;
   getScrollTrack: () => HTMLDivElement | null;
 }) {
   const catalogPoster = posterForTituloCard(item as AnyTitulo & Record<string, unknown>);
@@ -146,6 +152,8 @@ const TvPosterCard = memo(function TvPosterCard({
   );
 
   const ariaLabel = `${item.titulo}${item.ano ? `, ${item.ano}` : ''}`;
+  const progressPercent = progress ? Math.round(progress.seconds / progress.duration * 100) : 0;
+  const episodeLabel = progress?.episode ? `T${progress.episode.temporada} · E${progress.episode.episodio}` : '';
   const onPosterKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -265,10 +273,16 @@ const TvPosterCard = memo(function TvPosterCard({
       onClick={onSelect}
       data-col={index}
       tabIndex={f.tabIndex}
-      aria-label={ariaLabel}
+      aria-label={progress ? `Continuar ${ariaLabel}${episodeLabel ? `, ${episodeLabel}` : ''}, ${progressPercent}% assistido` : ariaLabel}
     >
       {posterArt}
       {badges}
+      {progress && (
+        <span className="tv-poster__progress" aria-hidden="true">
+          {episodeLabel && <span>{episodeLabel}</span>}
+          <progress value={progress.seconds} max={progress.duration} />
+        </span>
+      )}
     </button>
   );
 });

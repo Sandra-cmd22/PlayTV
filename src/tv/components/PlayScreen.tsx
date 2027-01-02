@@ -66,6 +66,7 @@ import {
   nextPlayableEpisode,
 } from '../play/episodeNav';
 import type { PlayEpisodeInfo } from '../play/types';
+import { finishWatchProgress, isResumableProgress, resumePosition, saveWatchProgress, type WatchProgress } from '../play/watchProgress';
 import {
   IconAudio,
   IconBack,
@@ -87,6 +88,7 @@ interface Props {
   link: VideoLink;
   episode?: PlayEpisodeInfo | null;
   episodioLinks?: VideoLink[];
+  startSeconds?: number;
   onClose: () => void;
   onPlayEpisode?: (
     link: VideoLink,
@@ -118,6 +120,7 @@ export function PlayScreen({
   link,
   episode = null,
   episodioLinks = [],
+  startSeconds,
   onClose,
   onPlayEpisode,
   onSwitchLink,
@@ -173,6 +176,35 @@ export function PlayScreen({
   const playbackAssessmentRef = useRef<PlaybackCompatibilityAssessment | null>(null);
   const autoErrorLinkSwitchDoneRef = useRef(false);
   const pendingResumeSecondsRef = useRef<number | null>(null);
+  const initialSeek = useRef(startSeconds);
+  const progressSample = useRef<WatchProgress | null>(null);
+  const lastSavedAt = useRef(0);
+  const completed = useRef(false);
+
+  const flushProgress = useCallback(() => {
+    if (completed.current || !progressSample.current) return;
+    saveWatchProgress(progressSample.current);
+    progressSample.current = null;
+    lastSavedAt.current = Date.now();
+  }, []);
+
+  const noteProgress = useCallback((seconds: number, duration: number) => {
+    if (completed.current && seconds < 1) {
+      completed.current = false;
+      endedHandled.current = false;
+    }
+    if (completed.current || !isResumableProgress(seconds, duration)) return;
+    progressSample.current = { titleId: titulo.id, linkId: link.id, episode, seconds, duration };
+    if (Date.now() - lastSavedAt.current >= 5000) flushProgress();
+  }, [titulo.id, link.id, episode, flushProgress]);
+
+  useEffect(() => {
+    window.addEventListener('pagehide', flushProgress);
+    return () => {
+      window.removeEventListener('pagehide', flushProgress);
+      flushProgress();
+    };
+  }, [flushProgress]);
 
   const embedLegendaUrl = useMemo(() => legendaUrlFromTitulo(titulo), [titulo]);
 
@@ -810,23 +842,31 @@ export function PlayScreen({
   const useVideoJsDrive = showVideo && playback.kind === 'drive';
   const showChrome = showVideo && playback.kind !== 'drive';
 
+  const [vjsPlayerGen, setVjsPlayerGen] = useState(0);
+
   useEffect(() => {
     if (phase !== 'ready' || !useVideoJsDrive) return;
-    const t = pendingResumeSecondsRef.current;
+    const t = pendingResumeSecondsRef.current ?? initialSeek.current;
     if (t == null || t < 0.5) return;
     const player = vjsPlayerRef.current;
     const apply = () => {
       if (!player || player.isDisposed()) return;
-      player.currentTime(t);
+      const duration = player.duration() ?? 0;
+      const position = pendingResumeSecondsRef.current != null && t < duration
+        ? t
+        : resumePosition(t, duration);
+      if (position !== null) player.currentTime(position);
       pendingResumeSecondsRef.current = null;
+      initialSeek.current = undefined;
     };
     if (player && !player.isDisposed()) {
       if (player.readyState() >= 1) apply();
       else player.one('loadedmetadata', apply);
+      return () => {
+        if (!player.isDisposed()) player.off('loadedmetadata', apply);
+      };
     }
-  }, [phase, useVideoJsDrive, videoSrc]);
-
-  const [vjsPlayerGen, setVjsPlayerGen] = useState(0);
+  }, [phase, useVideoJsDrive, videoSrc, vjsPlayerGen]);
 
   const handleVjsPlayerReady = useCallback((player: Player | null) => {
     vjsPlayerRef.current = player;
@@ -847,14 +887,17 @@ export function PlayScreen({
 
     const syncTime = () => {
       const ct = player.currentTime();
-      if (typeof ct === 'number' && Number.isFinite(ct)) setT(ct);
+      if (typeof ct === 'number' && Number.isFinite(ct)) {
+        setT(ct);
+        noteProgress(ct, player.duration() ?? 0);
+      }
     };
     const syncDur = () => {
       const d = player.duration();
       if (typeof d === 'number' && Number.isFinite(d)) setDur(d);
     };
     const onPlayEv = () => setPlaying(true);
-    const onPauseEv = () => setPlaying(false);
+    const onPauseEv = () => { setPlaying(false); flushProgress(); };
     const syncVol = () => {
       setVjsVolume(Math.round((player.volume() ?? 1) * 100));
       setVjsMuted(Boolean(player.muted()));
@@ -878,7 +921,7 @@ export function PlayScreen({
       player.off('pause', onPauseEv);
       player.off('volumechange', syncVol);
     };
-  }, [useVideoJsDrive, videoSrc, phase, vjsPlayerGen]);
+  }, [useVideoJsDrive, videoSrc, phase, vjsPlayerGen, noteProgress, flushProgress]);
 
   const toggleMenu = (panel: MenuPanel) => {
     setMenu((m) => (m === panel ? null : panel));
@@ -886,10 +929,13 @@ export function PlayScreen({
   };
 
   const onVideoEnded = useCallback(() => {
-    if (endedHandled.current || !nextEpisode || !onPlayEpisode) return;
+    if (endedHandled.current) return;
     endedHandled.current = true;
-    onPlayEpisode(nextEpisode.link, nextEpisode.info, nextEpisode.episodio.links);
-  }, [nextEpisode, onPlayEpisode]);
+    completed.current = true;
+    progressSample.current = null;
+    finishWatchProgress(titulo.id, episode);
+    if (nextEpisode && onPlayEpisode) onPlayEpisode(nextEpisode.link, nextEpisode.info, nextEpisode.episodio.links);
+  }, [titulo.id, episode, nextEpisode, onPlayEpisode]);
 
   const currentEpIndex = episode ? findEpisodeIndex(playableEpisodes, episode) : -1;
 
@@ -1062,9 +1108,9 @@ export function PlayScreen({
             ) : null}
           </p>
         ) : null}
-        {useDrivePlayerEmbed && resumeHintSeconds != null && resumeHintSeconds > 0.5 ? (
+        {useDrivePlayerEmbed && (resumeHintSeconds ?? startSeconds ?? 0) > 0.5 ? (
           <p className="play-screen__hint play-screen__hint--warn play-screen__hint--warn-embed" role="status">
-            Você estava em {fmtClock(resumeHintSeconds)} — o player Google não retoma automaticamente nessa posição.
+            Você estava em {fmtClock(resumeHintSeconds ?? startSeconds ?? 0)} — o player Google não retoma automaticamente nessa posição.
           </p>
         ) : null}
         {isDrive && !useDrivePlayerEmbed && phase === 'loading' ? (
@@ -1174,12 +1220,21 @@ export function PlayScreen({
               if (v) ensureAudible(v);
               setPlaying(true);
             }}
-            onPause={() => setPlaying(false)}
-            onTimeUpdate={() => setT(videoRef.current?.currentTime ?? 0)}
+            onPause={() => { setPlaying(false); flushProgress(); }}
+            onTimeUpdate={(event) => {
+              const { currentTime, duration } = event.currentTarget;
+              setT(currentTime);
+              noteProgress(currentTime, duration);
+            }}
             onLoadedMetadata={() => {
               const v = videoRef.current;
               if (!v) return;
               setDur(v.duration ?? 0);
+              if (initialSeek.current !== undefined) {
+                const position = resumePosition(initialSeek.current, v.duration);
+                if (position !== null) v.currentTime = position;
+                initialSeek.current = undefined;
+              }
               applySubtitleSelection();
             }}
             onCanPlay={() => {

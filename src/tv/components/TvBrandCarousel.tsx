@@ -27,6 +27,7 @@ function BrandCard({ id, title, index, active, onSelect }: {
   return (
     <button
       ref={focus.ref as Ref<HTMLButtonElement>}
+      id={`tv-brand-${id}`}
       type="button"
       className={`tv-brand-card ${focus.className}`.trim()}
       aria-label={title}

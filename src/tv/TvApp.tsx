@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type MutableRefObject,
 } from 'react';
 import { useCatalog } from '../hooks/useCatalog';
@@ -51,6 +52,7 @@ import {
   type TvRow as TvRowModel,
 } from './lib/rows';
 import type { PlayEpisodeInfo } from './play/types';
+import { availableWatchProgress, getWatchProgress, subscribeWatchProgress } from './play/watchProgress';
 import './tv.css';
 
 type CatalogApi = ReturnType<typeof useCatalog>;
@@ -71,6 +73,7 @@ export default function TvApp() {
   const [playingLink, setPlayingLink] = useState<VideoLink | null>(null);
   const [playEpisode, setPlayEpisode] = useState<PlayEpisodeInfo | null>(null);
   const [playEpisodeLinks, setPlayEpisodeLinks] = useState<VideoLink[]>([]);
+  const [startSeconds, setStartSeconds] = useState<number>();
   const backHandlerRef = useRef<() => boolean>(() => false);
   const closeDetailRef = useRef(() => {});
   const closePlayerRef = useRef(() => {});
@@ -79,6 +82,7 @@ export default function TvApp() {
     setPlayingLink(null);
     setPlayEpisode(null);
     setPlayEpisodeLinks([]);
+    setStartSeconds(undefined);
   }, []);
 
   closePlayerRef.current = closePlayer;
@@ -121,13 +125,18 @@ export default function TvApp() {
           link={playingLink}
           episode={playEpisode}
           episodioLinks={playEpisodeLinks}
+          startSeconds={startSeconds}
           onClose={closePlayer}
           onPlayEpisode={(link, episode, episodioLinks) => {
             setPlayingLink(link);
             setPlayEpisode(episode);
             setPlayEpisodeLinks(episodioLinks);
+            setStartSeconds(undefined);
           }}
-          onSwitchLink={(link) => setPlayingLink(link)}
+          onSwitchLink={(link) => {
+            setPlayingLink(link);
+            setStartSeconds(undefined);
+          }}
         />
       </Suspense>
     );
@@ -150,15 +159,17 @@ export default function TvApp() {
           setTvNav={setTvNav}
           homeBrand={homeBrand}
           setHomeBrand={setHomeBrand}
-          onStartPlay={(link, episode, episodioLinks) => {
+          onStartPlay={(link, episode, episodioLinks, seconds) => {
             setPlayingLink(link);
             setPlayEpisode(episode ?? null);
             setPlayEpisodeLinks(episodioLinks ?? []);
+            setStartSeconds(seconds);
           }}
           onClearPlay={() => {
             setPlayingLink(null);
             setPlayEpisode(null);
             setPlayEpisodeLinks([]);
+            setStartSeconds(undefined);
           }}
           closeDetailRef={closeDetailRef}
         />
@@ -186,6 +197,7 @@ function TvAppBody({
     link: VideoLink,
     episode?: PlayEpisodeInfo | null,
     episodioLinks?: VideoLink[],
+    startSeconds?: number,
   ) => void;
   onClearPlay: () => void;
   closeDetailRef: MutableRefObject<() => void>;
@@ -334,9 +346,27 @@ function TvAppBody({
   );
   const activeBrand = brandCollections.find(({ id }) => id === homeBrand);
   const hasBrandCollections = brandCollections.length > 0;
+  const savedProgress = useSyncExternalStore(subscribeWatchProgress, getWatchProgress);
+  const continueWatching = useMemo(
+    () => section === 'home' ? availableWatchProgress(savedProgress, titulosById).slice(0, 12) : [],
+    [section, savedProgress, titulosById],
+  );
+  const progressById = useMemo(
+    () => new Map(continueWatching.map((entry) => [entry.titleId, entry])),
+    [continueWatching],
+  );
   const displayRows = useMemo(
-    () => section === 'search' ? searchRows : activeBrand ? [activeBrand.row] : rows,
-    [section, searchRows, activeBrand, rows],
+    () => {
+      if (section === 'search') return searchRows;
+      if (activeBrand) return [activeBrand.row];
+      if (!continueWatching.length) return rows;
+      return [
+        { id: 'continue-watching', title: 'Continuar assistindo', items: continueWatching.map(({ item }) => item) },
+        ...rows.map((row) => ({ ...row, items: row.items.filter(({ id }) => !progressById.has(id)) }))
+          .filter((row) => row.items.length),
+      ];
+    },
+    [section, searchRows, activeBrand, rows, continueWatching, progressById],
   );
 
   useEffect(() => {
@@ -359,14 +389,6 @@ function TvAppBody({
     if (inDetail) focus.enterScope('detail', 'detail:back');
   }, [focus, inDetail]);
 
-  useEffect(() => {
-    if (inDetail || section !== 'home' || heroItems.length < 2) return;
-    const t = window.setInterval(() => {
-      setHeroIndex((i) => (i + 1) % Math.min(heroItems.length, 8));
-    }, 9000);
-    return () => window.clearInterval(t);
-  }, [section, heroItems.length, inDetail]);
-
   const onNav = (nav: TvNav) => {
     c.setSelectedId(null);
     onClearPlay();
@@ -381,6 +403,13 @@ function TvAppBody({
     if (focus.enabled) focus.rememberFocus();
     onClearPlay();
     c.setSelectedId(id);
+  };
+
+  const resumeTitle = (id: string) => {
+    const entry = progressById.get(id);
+    if (!entry) return;
+    c.setSelectedId(id);
+    onStartPlay(entry.link, entry.episode, entry.links, entry.seconds);
   };
 
   const startPlay = (id: string, link: VideoLink) => {
@@ -509,16 +538,32 @@ function TvAppBody({
               id={section === 'home' ? 'tv-home-collection' : undefined}
               className={`tv-rows-scroll ${section === 'home' ? 'tv-rows-scroll--home' : 'tv-rows-scroll--grid'}`}
             >
+              {activeBrand && (
+                <div className="tv-collection-head">
+                  <h2>Coleção {activeBrand.row.title}</h2>
+                  <button
+                    type="button"
+                    className="tv-action tv-action--secondary"
+                    onClick={() => {
+                      document.getElementById(`tv-brand-${activeBrand.id}`)?.focus();
+                      setHomeBrand(null);
+                    }}
+                  >
+                    Ver tudo
+                  </button>
+                </div>
+              )}
               {displayRows.map((row, i) => (
                 <TvRow
                   key={row.id}
                   row={row}
                   rowIndex={i}
-                  onSelect={openTitle}
+                  onSelect={row.id === 'continue-watching' ? resumeTitle : openTitle}
+                  progressById={row.id === 'continue-watching' ? progressById : undefined}
                   novoBadgeIds={c.novoBadgeIds}
                   variant={section === 'home' ? 'carousel' : 'grid'}
-                  hideTitle={section !== 'home'}
-                  hoverPreview={section === 'home'}
+                  hideTitle={section !== 'home' || Boolean(activeBrand)}
+                  hoverPreview={section === 'home' && row.id !== 'continue-watching'}
                 />
               ))}
               {section === 'search' && !c.query.trim() && (

@@ -1,4 +1,5 @@
 import { isSerieParaUi } from '../../lib/mediaKind';
+import { isA24TmdbId } from '../../lib/a24TmdbIndex';
 import {
   getTopicTagCacheSnapshot,
   heuristicTopicTags,
@@ -31,7 +32,7 @@ export const HOME_CURATED_TOPICS: HomeCuratedTopic[] = [
   { id: 'max-hbo', title: 'HBO', tag: 'max-hbo', origTag: 'max-orig', sort: 'orig-pop' },
   { id: 'apple-tv', title: 'Apple TV', tag: 'apple-tv', origTag: 'apple-orig', sort: 'orig-pop' },
   { id: 'paramount', title: 'Paramount+', tag: 'paramount', origTag: 'paramount-orig', sort: 'orig-pop' },
-  { id: 'a24', title: 'A24', tag: 'a24', sort: 'rating' },
+  { id: 'a24', title: 'A24', tag: 'a24', sort: 'rating', minItems: 3 },
   { id: 'aclamados', title: 'Aclamados pela crítica', tag: 'aclamados', sort: 'rating' },
 ];
 
@@ -41,6 +42,7 @@ function mediaTipoUi(t: AnyTitulo, catalog: CatalogoCompleto): 'movie' | 'series
 }
 
 function titleHasTag(t: AnyTitulo, catalog: CatalogoCompleto, tag: string, origTag?: string): boolean {
+  if (tag === 'a24' && isA24TmdbId(t.tmdbId)) return true;
   const tipo = mediaTipoUi(t, catalog) === 'series' ? 'series' : 'movie';
   const tags = topicTagsForTitle(t, tipo, getTopicTagCacheSnapshot());
   if (tags.includes(tag)) return true;

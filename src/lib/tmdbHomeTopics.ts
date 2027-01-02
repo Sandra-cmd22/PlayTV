@@ -1,3 +1,4 @@
+import { isA24TmdbId } from './a24TmdbIndex';
 import { normalizeForSearch } from './search';
 import type { AnyTitulo, MediaTipo } from '../types/catalog';
 import { tmdbConfigured } from '../services/tmdb';
@@ -244,7 +245,7 @@ export function heuristicTopicTags(t: AnyTitulo): string[] {
     /\b(\bdc\b|batman|superman|super man|wonder woman|mulher maravilha|flash|aquaman|suicide squad|esquadrao|justice league|liga da justica|joker|coringa|harley|shazam|peacemaker|lanterna verde|green lantern|birds of prey|esquadr[aã]o suicida)\b/;
   if (marvel.test(hay)) tags.add('marvel');
   if (dc.test(hay)) tags.add('dc');
-  if (/\ba24\b/.test(hay)) tags.add('a24');
+  if (/\ba24\b/.test(hay) || isA24TmdbId(t.tmdbId)) tags.add('a24');
   const nota = t.nota ?? 0;
   if (nota >= 7.5) tags.add('aclamados');
   return [...tags];

@@ -22,6 +22,7 @@ import {
   readBrowseLayoutCache,
   writeBrowseLayoutCache,
 } from './cache/browseCache';
+import { subscribeA24Index, warmA24TmdbDiscoverIndex } from '../lib/a24TmdbIndex';
 import {
   subscribeTopicTags,
   warmHomeTopicTags,
@@ -166,6 +167,7 @@ function TvAppBody({
   const [homeTopicsRev, setHomeTopicsRev] = useState(0);
 
   useEffect(() => subscribeTopicTags(() => setHomeTopicsRev((n) => n + 1)), []);
+  useEffect(() => subscribeA24Index(() => setHomeTopicsRev((n) => n + 1)), []);
 
   const inDetail = Boolean(c.selected);
   const section = mapNav(tvNav);
@@ -187,6 +189,7 @@ function TvAppBody({
   useEffect(() => {
     if (tvNav !== 'home') return;
     warmHomeTopicTags(titulosTv);
+    warmA24TmdbDiscoverIndex();
     refreshHomeStreamingLogos();
   }, [tvNav, titulosTv]);
 

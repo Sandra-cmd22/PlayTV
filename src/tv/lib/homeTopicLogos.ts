@@ -1,6 +1,6 @@
 import { posterUrl, tmdbConfigured, tmdbFetch } from '../../services/tmdb';
 
-const CACHE_KEY = 'playtv_home_topic_logos_v5';
+const CACHE_KEY = 'playtv_home_topic_logos_v6';
 
 /** Paths oficiais TMDB (empresas + JustWatch). */
 const STATIC_LOGOS: Record<string, string> = {

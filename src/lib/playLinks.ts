@@ -333,9 +333,10 @@ export function playLinksForPlayback(t: AnyTitulo): VideoLink[] {
   const links = playLinksForTitulo(t).filter((l) => l?.url?.trim() && !isSubtitleLink(l));
   return [...links].sort((a, b) => {
     const rank = (url: string) => {
-      if (isDriveFolderUrl(url)) return 2;
-      if (parseGoogleDriveFileId(url)) return 0;
-      return 1;
+      if (isDriveFolderUrl(url)) return 3;
+      if (/\/preview(?:\?|#|$)/i.test(url)) return 0;
+      if (parseGoogleDriveFileId(url)) return 1;
+      return 2;
     };
     return rank(a.url) - rank(b.url);
   });

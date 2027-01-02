@@ -1238,7 +1238,6 @@ body,
 .tv-poster {
   flex: 0 0 auto;
   width: clamp(132px, 10.5vw, 176px);
-  aspect-ratio: 2 / 3;
   border-radius: 12px;
   overflow: visible;
   padding: 0;
@@ -1246,6 +1245,28 @@ body,
   background: transparent;
   cursor: pointer;
   transition: transform 0.2s ease;
+}
+
+.tv-poster__stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+}
+
+.tv-poster__caption {
+  display: -webkit-box;
+  margin-top: 0.5rem;
+  padding-inline: 0.125rem;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-align: start;
+  font: 600 clamp(0.875rem, 1.15vw, 1rem) / 1.3 var(--tv-font-body);
+  color: #fff;
 }
 
 .tv-poster--card .tv-poster__frame {
@@ -1400,7 +1421,6 @@ body,
   --poster-w: clamp(132px, 10.5vw, 176px);
   --poster-h: calc(var(--poster-w) * 1.5);
   width: var(--poster-w);
-  height: var(--poster-h);
   transition: width 0.26s cubic-bezier(0.33, 1, 0.68, 1);
   z-index: 1;
 }
@@ -1418,11 +1438,8 @@ body,
 }
 
 .tv-poster--hover-preview .tv-poster__stage {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
+  height: var(--poster-h);
+  aspect-ratio: auto;
 }
 
 .tv-poster--hover-preview .tv-poster__frame,
@@ -1459,10 +1476,8 @@ body,
   pointer-events: auto;
 }
 
-.tv-poster--hover-preview:hover > .tv-poster__badges-tr,
-.tv-poster--hover-preview:hover > .tv-poster__badge,
-.tv-poster--hover-preview:focus-within > .tv-poster__badges-tr,
-.tv-poster--hover-preview:focus-within > .tv-poster__badge {
+.tv-poster--hover-preview:is(:hover, :focus-within) .tv-poster__stage > .tv-poster__badges-tr,
+.tv-poster--hover-preview:is(:hover, :focus-within) .tv-poster__stage > .tv-poster__badge {
   opacity: 0;
   pointer-events: none;
 }

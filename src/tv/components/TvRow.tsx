@@ -184,6 +184,7 @@ const TvPosterCard = memo(function TvPosterCard({
   ) : (
     <span className="tv-poster__fallback">{item.titulo}</span>
   );
+  const posterTitle = <span className="tv-poster__caption">{item.titulo}</span>;
 
   const badges = (
     <>
@@ -259,8 +260,9 @@ const TvPosterCard = memo(function TvPosterCard({
               </div>
             </div>
           </div>
+          {badges}
         </span>
-        {badges}
+        {posterTitle}
       </div>
     );
   }
@@ -275,14 +277,17 @@ const TvPosterCard = memo(function TvPosterCard({
       tabIndex={f.tabIndex}
       aria-label={progress ? `Continuar ${ariaLabel}${episodeLabel ? `, ${episodeLabel}` : ''}, ${progressPercent}% assistido` : ariaLabel}
     >
-      {posterArt}
-      {badges}
-      {progress && (
-        <span className="tv-poster__progress" aria-hidden="true">
-          {episodeLabel && <span>{episodeLabel}</span>}
-          <progress value={progress.seconds} max={progress.duration} />
-        </span>
-      )}
+      <span className="tv-poster__stage">
+        {posterArt}
+        {badges}
+        {progress && (
+          <span className="tv-poster__progress" aria-hidden="true">
+            {episodeLabel && <span>{episodeLabel}</span>}
+            <progress value={progress.seconds} max={progress.duration} />
+          </span>
+        )}
+      </span>
+      {posterTitle}
     </button>
   );
 });

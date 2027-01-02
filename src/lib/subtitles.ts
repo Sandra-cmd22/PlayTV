@@ -1,3 +1,4 @@
+import { driveFileUrlInFolder } from './driveFolderEmbed';
 import { parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
 import { buildDriveProxyUrl } from './mediaProxy';
 import { resolveGoogleDriveStreamUrl } from './googleDriveResolve';
@@ -168,13 +169,53 @@ export function collectSubtitleSources(
   return out;
 }
 
+interface LegendaDriveSpec {
+  folderId?: string;
+  fileName?: string;
+}
+
+function legendaDriveFromTitulo(titulo: AnyTitulo): LegendaDriveSpec | null {
+  const rec = titulo as AnyTitulo & {
+    legendaDrive?: LegendaDriveSpec;
+    legendaArquivo?: string;
+    legendaPastaId?: string;
+  };
+  if (rec.legendaDrive?.folderId && rec.legendaDrive?.fileName) {
+    return rec.legendaDrive;
+  }
+  if (rec.legendaPastaId && rec.legendaArquivo) {
+    return { folderId: rec.legendaPastaId, fileName: rec.legendaArquivo };
+  }
+  return null;
+}
+
+async function extraSubtitleSourcesFromDrive(
+  titulo: AnyTitulo,
+): Promise<{ url: string; label: string }[]> {
+  const spec = legendaDriveFromTitulo(titulo);
+  if (!spec?.folderId || !spec.fileName) return [];
+  const url = await driveFileUrlInFolder(spec.folderId, spec.fileName);
+  if (!url) return [];
+  return [{ url, label: 'Português (BR)' }];
+}
+
 export async function resolveSubtitleTracks(
   titulo: AnyTitulo,
   videoLink: VideoLink,
   episodioLinks: VideoLink[] = [],
   episode?: PlayEpisodeInfo | null,
 ): Promise<ResolvedSubtitleTrack[]> {
-  const sources = collectSubtitleSources(titulo, videoLink, episodioLinks);
+  const mergedSources: { url: string; label: string }[] = [];
+  const seenSourceUrl = new Set<string>();
+  const addSource = (item: { url: string; label: string }) => {
+    const u = item.url.trim();
+    if (!u || seenSourceUrl.has(u)) return;
+    seenSourceUrl.add(u);
+    mergedSources.push(item);
+  };
+  for (const s of await extraSubtitleSourcesFromDrive(titulo)) addSource(s);
+  for (const s of collectSubtitleSources(titulo, videoLink, episodioLinks)) addSource(s);
+
   const tracks: ResolvedSubtitleTrack[] = [];
   const seenIds = new Set<string>();
 
@@ -184,7 +225,7 @@ export async function resolveSubtitleTracks(
     tracks.push(tr);
   };
 
-  for (const { url, label } of sources) {
+  for (const { url, label } of mergedSources) {
     try {
       const text = await fetchSubtitleTextFromUrl(url);
       if (!text?.trim()) continue;

@@ -77,7 +77,7 @@ export function browseCacheFingerprint(input: {
   const sync = loadSyncState();
   const meta = input.catalog?.meta;
   const parts = [
-    'home-curated-v3-brand-carousel',
+    'home-curated-v4-streaming-collections',
     meta?.atualizadoEm ?? 'no-meta',
     sync.ultimaAtualizacaoRemota ?? 'no-sync',
     String(input.tituloCount),

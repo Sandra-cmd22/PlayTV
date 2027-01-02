@@ -70,6 +70,7 @@ export default function TvApp() {
   const c = useCatalog();
   const [tvNav, setTvNav] = useState<TvNav>('home');
   const [homeBrand, setHomeBrand] = useState<HomeBrandId | null>(null);
+  const [brandGridOpen, setBrandGridOpen] = useState(false);
   const [playingLink, setPlayingLink] = useState<VideoLink | null>(null);
   const [playEpisode, setPlayEpisode] = useState<PlayEpisodeInfo | null>(null);
   const [playEpisodeLinks, setPlayEpisodeLinks] = useState<VideoLink[]>([]);
@@ -159,6 +160,8 @@ export default function TvApp() {
           setTvNav={setTvNav}
           homeBrand={homeBrand}
           setHomeBrand={setHomeBrand}
+          brandGridOpen={brandGridOpen}
+          setBrandGridOpen={setBrandGridOpen}
           onStartPlay={(link, episode, episodioLinks, seconds) => {
             setPlayingLink(link);
             setPlayEpisode(episode ?? null);
@@ -184,6 +187,8 @@ function TvAppBody({
   setTvNav,
   homeBrand,
   setHomeBrand,
+  brandGridOpen,
+  setBrandGridOpen,
   onStartPlay,
   onClearPlay,
   closeDetailRef,
@@ -193,6 +198,8 @@ function TvAppBody({
   setTvNav: (n: TvNav) => void;
   homeBrand: HomeBrandId | null;
   setHomeBrand: (id: HomeBrandId | null) => void;
+  brandGridOpen: boolean;
+  setBrandGridOpen: (open: boolean) => void;
   onStartPlay: (
     link: VideoLink,
     episode?: PlayEpisodeInfo | null,
@@ -230,10 +237,10 @@ function TvAppBody({
 
   useEffect(() => {
     if (tvNav !== 'home') return;
-    warmHomeTopicTags(titulosTv);
+    warmHomeTopicTags(titulosTv, c.catalog);
     warmA24TmdbDiscoverIndex();
     refreshHomeStreamingLogos();
-  }, [tvNav, titulosTv]);
+  }, [tvNav, titulosTv, c.catalog]);
 
   useEffect(() => {
     const bump = () => setHomeTopicsRev((n) => n + 1);
@@ -345,7 +352,9 @@ function TvAppBody({
     [section, c.catalog, titulosTv, homeTopicsRev],
   );
   const activeBrand = brandCollections.find(({ id }) => id === homeBrand);
-  const hasBrandCollections = brandCollections.length > 0;
+  const isBrandGrid = brandGridOpen && Boolean(activeBrand);
+  const hasBrandCollections = !isBrandGrid && brandCollections.length > 0;
+  const rowVariant = section === 'home' && !isBrandGrid ? 'carousel' : 'grid';
   const savedProgress = useSyncExternalStore(subscribeWatchProgress, getWatchProgress);
   const continueWatching = useMemo(
     () => section === 'home' ? availableWatchProgress(savedProgress, titulosById).slice(0, 12) : [],
@@ -358,7 +367,9 @@ function TvAppBody({
   const displayRows = useMemo(
     () => {
       if (section === 'search') return searchRows;
-      if (activeBrand) return [activeBrand.row];
+      if (activeBrand) {
+        return [isBrandGrid ? activeBrand.row : { ...activeBrand.row, items: activeBrand.row.items.slice(0, 18) }];
+      }
       if (!continueWatching.length) return rows;
       return [
         { id: 'continue-watching', title: 'Continuar assistindo', items: continueWatching.map(({ item }) => item) },
@@ -366,23 +377,23 @@ function TvAppBody({
           .filter((row) => row.items.length),
       ];
     },
-    [section, searchRows, activeBrand, rows, continueWatching, progressById],
+    [section, searchRows, activeBrand, isBrandGrid, rows, continueWatching, progressById],
   );
 
   useEffect(() => {
     focus.setBrowseLayout({
-      hasHero: section === 'home' && heroItems.length > 0,
+      hasHero: section === 'home' && !isBrandGrid && heroItems.length > 0,
       hasHomeFilter: hasBrandCollections,
       hasGenreFilter:
         (tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0,
       rows: displayRows.map((row, i) => ({
         rowKey: row.id,
         rowIndex: i,
-        layout: section === 'home' ? 'carousel' : 'grid',
+        layout: rowVariant,
         itemCount: row.items.length,
       })),
     });
-  }, [focus, section, heroItems.length, tvNav, generosSecao.length, displayRows, hasBrandCollections]);
+  }, [focus, section, isBrandGrid, rowVariant, heroItems.length, tvNav, generosSecao.length, displayRows, hasBrandCollections]);
 
   useEffect(() => {
     if (!focus.enabled) return;
@@ -394,6 +405,7 @@ function TvAppBody({
     onClearPlay();
     setGeneroSlug(null);
     setHomeBrand(null);
+    setBrandGridOpen(false);
     if (nav !== 'search') c.setQuery('');
     setTvNav(nav);
     if (focus.enabled) focus.setLastSidebarId(sidebarIdForNav(nav));
@@ -439,10 +451,12 @@ function TvAppBody({
   const isGridSection = section !== 'home';
   const browseScrollRef = useRef<HTMLDivElement>(null);
   const stageScrollRef = useRef<HTMLDivElement>(null);
+  const brandTitleRef = useRef<HTMLHeadingElement>(null);
+  const brandSeeAllRef = useRef<HTMLButtonElement>(null);
   const [headerSolid, setHeaderSolid] = useState(false);
 
   useEffect(() => {
-    if (!inDetail && section !== 'home') {
+    if (!inDetail && (section !== 'home' || isBrandGrid)) {
       setHeaderSolid(true);
       return;
     }
@@ -457,7 +471,14 @@ function TvAppBody({
     el.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => el.removeEventListener('scroll', onScroll);
-  }, [inDetail, section]);
+  }, [inDetail, section, isBrandGrid]);
+
+  useEffect(() => {
+    if (!inDetail && isBrandGrid) {
+      browseScrollRef.current?.scrollTo(0, 0);
+      brandTitleRef.current?.focus({ preventScroll: true });
+    }
+  }, [inDetail, isBrandGrid]);
 
   useEffect(() => {
     if (inDetail) {
@@ -490,7 +511,7 @@ function TvAppBody({
           />
         ) : (
           <div className="tv-browse-scroll" ref={browseScrollRef}>
-            {section === 'home' && (
+            {section === 'home' && !isBrandGrid && (
               <TvHero
                 items={heroItems}
                 index={heroIndex}
@@ -527,6 +548,19 @@ function TvAppBody({
               </header>
             )}
 
+            {isBrandGrid && activeBrand && (
+              <header className="tv-page-head">
+                <button type="button" className="tv-action tv-action--secondary tv-brand-page__back" onClick={() => {
+                  setBrandGridOpen(false);
+                  requestAnimationFrame(() => brandSeeAllRef.current?.focus());
+                }}>
+                  ← Voltar à coleção
+                </button>
+                <h1 className="tv-page-head__title" ref={brandTitleRef} tabIndex={-1}>Coleção {activeBrand.row.title}</h1>
+                <p className="tv-page-head__subtitle">{activeBrand.row.items.length} {activeBrand.row.items.length === 1 ? 'título disponível' : 'títulos disponíveis'}</p>
+              </header>
+            )}
+
             {(tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0 && (
               <section className="tv-genre-bar" aria-label="Filtrar por gênero">
                 <p className="tv-genre-bar__label">Gêneros</p>
@@ -536,20 +570,18 @@ function TvAppBody({
 
             <div
               id={section === 'home' ? 'tv-home-collection' : undefined}
-              className={`tv-rows-scroll ${section === 'home' ? 'tv-rows-scroll--home' : 'tv-rows-scroll--grid'}`}
+              className={`tv-rows-scroll ${rowVariant === 'carousel' ? 'tv-rows-scroll--home' : 'tv-rows-scroll--grid'}`}
             >
-              {activeBrand && (
+              {activeBrand && !isBrandGrid && (
                 <div className="tv-collection-head">
                   <h2>Coleção {activeBrand.row.title}</h2>
                   <button
+                    ref={brandSeeAllRef}
                     type="button"
                     className="tv-action tv-action--secondary"
-                    onClick={() => {
-                      document.getElementById(`tv-brand-${activeBrand.id}`)?.focus();
-                      setHomeBrand(null);
-                    }}
+                    onClick={() => setBrandGridOpen(true)}
                   >
-                    Ver tudo
+                    Ver todos
                   </button>
                 </div>
               )}
@@ -561,9 +593,9 @@ function TvAppBody({
                   onSelect={row.id === 'continue-watching' ? resumeTitle : openTitle}
                   progressById={row.id === 'continue-watching' ? progressById : undefined}
                   novoBadgeIds={c.novoBadgeIds}
-                  variant={section === 'home' ? 'carousel' : 'grid'}
+                  variant={rowVariant}
                   hideTitle={section !== 'home' || Boolean(activeBrand)}
-                  hoverPreview={section === 'home' && row.id !== 'continue-watching'}
+                  hoverPreview={rowVariant === 'carousel' && row.id !== 'continue-watching'}
                 />
               ))}
               {section === 'search' && !c.query.trim() && (

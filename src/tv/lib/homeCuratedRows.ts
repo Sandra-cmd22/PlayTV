@@ -25,6 +25,10 @@ export const HOME_BRAND_TOPICS = [
   { id: 'max-hbo', title: 'HBO Max', tag: 'max-hbo', origTag: 'max-orig', sort: 'orig-pop' },
   { id: 'pixar', title: 'Pixar', tag: 'pixar', sort: 'recent-pop' },
   { id: 'marvel', title: 'Marvel', tag: 'marvel', sort: 'recent-pop' },
+  { id: 'dc', title: 'DC', tag: 'dc', sort: 'recent-pop' },
+  { id: 'paramount', title: 'Paramount+', tag: 'paramount', origTag: 'paramount-orig', sort: 'orig-pop' },
+  { id: 'prime-video', title: 'Prime Video', tag: 'prime-video', origTag: 'prime-orig', sort: 'orig-pop' },
+  { id: 'apple-tv', title: 'Apple TV', tag: 'apple-tv', origTag: 'apple-orig', sort: 'orig-pop' },
   { id: 'star-wars', title: 'Star Wars', tag: 'star-wars', sort: 'recent-pop' },
   { id: 'nat-geo', title: 'National Geographic', tag: 'nat-geo', sort: 'recent-pop' },
   { id: 'disney', title: 'Disney', tag: 'disney', sort: 'recent-pop' },
@@ -34,9 +38,6 @@ export const HOME_BRAND_TOPICS = [
 export type HomeBrandId = (typeof HOME_BRAND_TOPICS)[number]['id'];
 
 export const HOME_CURATED_TOPICS: HomeCuratedTopic[] = [
-  { id: 'dc', title: 'DC', tag: 'dc', sort: 'recent-pop' },
-  { id: 'apple-tv', title: 'Apple TV', tag: 'apple-tv', origTag: 'apple-orig', sort: 'orig-pop' },
-  { id: 'paramount', title: 'Paramount+', tag: 'paramount', origTag: 'paramount-orig', sort: 'orig-pop' },
   { id: 'aclamados', title: 'Aclamados pela crítica', tag: 'aclamados', sort: 'rating' },
 ];
 
@@ -51,11 +52,11 @@ function titleHasTag(t: AnyTitulo, catalog: CatalogoCompleto, tag: string, origT
   return tags.includes(tag) || (origTag !== undefined && tags.includes(origTag));
 }
 
-function sortTopicItems(items: AnyTitulo[], sort: HomeTopicSort, origTag?: string): AnyTitulo[] {
+function sortTopicItems(items: AnyTitulo[], sort: HomeTopicSort, origTag?: string, catalog?: CatalogoCompleto): AnyTitulo[] {
   const tipoCache = new Map<string, string[]>();
   const tagsOf = (t: AnyTitulo) => {
     if (!tipoCache.has(t.id)) {
-      const tipo = t.tipo === 'series' ? 'series' : 'movie';
+      const tipo = isSerieParaUi(t, catalog) ? 'series' : 'movie';
       tipoCache.set(t.id, topicTagsForTitle(t, tipo));
     }
     return tipoCache.get(t.id)!;
@@ -98,9 +99,13 @@ export function buildHomeBrandCollections(
   catalog: CatalogoCompleto,
   pool: AnyTitulo[],
 ): HomeBrandCollection[] {
+  const types = new Map([
+    ...catalog.filmes.map(({ id }) => [id, 'movie'] as const),
+    ...catalog.series.map(({ id }) => [id, 'series'] as const),
+  ]);
   const titlesWithTags = [...new Map(pool.map((t) => [t.id, t])).values()].map((title) => ({
     title,
-    tags: topicTagsForTitle(title, mediaTipoUi(title, catalog)),
+    tags: topicTagsForTitle(title, types.get(title.id) ?? mediaTipoUi(title, catalog)),
   }));
   return HOME_BRAND_TOPICS.flatMap((brand) => {
     const origTag = 'origTag' in brand ? brand.origTag : undefined;
@@ -108,7 +113,7 @@ export function buildHomeBrandCollections(
       .filter(({ tags }) => tags.includes(brand.tag) || (origTag && tags.includes(origTag)))
       .map(({ title }) => title);
     return items.length
-      ? [{ id: brand.id, row: { id: `brand-${brand.id}`, title: brand.title, items: sortTopicItems(items, brand.sort, origTag) } }]
+      ? [{ id: brand.id, row: { id: `brand-${brand.id}`, title: brand.title, items: sortTopicItems(items, brand.sort, origTag, catalog) } }]
       : [];
   });
 }

@@ -19,19 +19,18 @@ export function TvHero({ items, index, onIndexChange, onOpen, onPlay }: Props) {
   const slideIndex = slideCount ? index % slideCount : 0;
   const item = items.length ? items[slideIndex] : null;
   const { backdropUrls, logoUrl } = useHeroAssets(item);
-  const [paused, setPaused] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [failedLogo, setFailedLogo] = useState<string>();
 
   useEffect(() => {
-    if (slideCount < 2 || paused || focused || hovered) return;
+    if (slideCount < 2 || focused || hovered) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const timer = window.setInterval(() => {
       if (!document.hidden && !motion.matches) onIndexChange((slideIndex + 1) % slideCount);
     }, 14000);
     return () => window.clearInterval(timer);
-  }, [slideCount, slideIndex, paused, focused, hovered, onIndexChange]);
+  }, [slideCount, slideIndex, focused, hovered, onIndexChange]);
 
   const playFocus = useFocusable(
     'hero:play',
@@ -153,19 +152,6 @@ export function TvHero({ items, index, onIndexChange, onOpen, onPlay }: Props) {
         </div>
       </div>
       {slideCount > 1 && <div className="tv-hero__dots" role="group" aria-label="Controles dos destaques">
-        <button
-          type="button"
-          className="tv-hero__dot tv-hero__rotation"
-          aria-label={paused ? 'Ativar rotação dos destaques' : 'Pausar rotação dos destaques'}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {paused ? <IconPlay size={18} /> : (
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <rect x="4" y="3" width="2.5" height="10" rx="1" />
-              <rect x="9.5" y="3" width="2.5" height="10" rx="1" />
-            </svg>
-          )}
-        </button>
         {items.slice(0, slideCount).map((it, i) => (
           <button
             key={it.id}

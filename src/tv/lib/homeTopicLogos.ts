@@ -15,6 +15,7 @@ const STATIC_LOGOS: Record<string, string> = {
   'star-wars': '/logos/star-wars.svg',
   'apple-tv': posterUrl('/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg', 'w300'),
   paramount: posterUrl('/h5DcR0J2EESLitnhR8xLG1QymTE.jpg', 'w300'),
+  'prime-video': posterUrl('/emthp39XA2YScoYL1p0sdbAH2WA.jpg', 'w300'),
   /** TMDB PNG escuro — versão branca servida em `/public/logos`. */
   a24: '/logos/a24.png',
 };
@@ -24,6 +25,7 @@ const STREAMING_PROVIDER_IDS: Record<string, number> = {
   'max-hbo': 1899,
   'apple-tv': 350,
   paramount: 531,
+  'prime-video': 119,
 };
 
 type LogoCache = Record<string, string>;

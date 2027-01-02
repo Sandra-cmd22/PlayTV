@@ -25,13 +25,17 @@ describe('coleções da home', () => {
     expect(buildHomeBrandCollections(catalog, [])).toEqual([]);
   });
 
-  it('mantém DC na home e não repete as marcas do carrossel em fileiras próprias', () => {
-    const pool = Array.from({ length: 5 }, (_, index) => [
+  it('coloca DC ao lado de Marvel sem repetir a fileira e mantém todos os títulos da coleção', () => {
+    const pool = Array.from({ length: 22 }, (_, index) => [
       movie(`m${index}`, `Vingadores ${index}`),
       movie(`dc${index}`, `Batman ${index}`),
     ]).flat();
+    const collections = buildHomeBrandCollections(catalog, pool);
+    expect(collections.map(({ id }) => id)).toEqual(['marvel', 'dc']);
+    expect(collections[0].row.items).toHaveLength(22);
+    expect(collections[0].row.items.every(({ id }) => id.startsWith('m'))).toBe(true);
     const rows = buildHomeCuratedRows(catalog, pool, 'all', (items) => items, (items) => items);
-    expect(rows.map((row) => row.id)).toContain('topic-dc');
+    expect(rows.map((row) => row.id)).not.toContain('topic-dc');
     expect(rows.some((row) => HOME_BRAND_TOPICS.some(({ id }) => row.id === `topic-${id}`))).toBe(false);
   });
 });

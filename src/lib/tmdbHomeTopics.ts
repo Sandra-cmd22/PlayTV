@@ -1,13 +1,14 @@
 import { isA24TmdbId } from './a24TmdbIndex';
 import { normalizeForSearch } from './search';
-import type { AnyTitulo, MediaTipo } from '../types/catalog';
+import type { AnyTitulo, CatalogoCompleto, MediaTipo } from '../types/catalog';
 import { tmdbConfigured } from '../services/tmdb';
+import { isSerieParaUi } from './mediaKind';
 
-const CACHE_KEY = 'playtv_tmdb_topics_v2';
+const CACHE_KEY = 'playtv_tmdb_topics_v3';
 const HIT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MISS_TTL_MS = 12 * 60 * 60 * 1000;
-const CONCURRENCY = 4;
-const WARM_LIMIT = 280;
+const CONCURRENCY = 3;
+const REQUEST_GAP_MS = 200;
 
 const MARVEL_COMPANY_IDS: Record<number, 1> = {
   420: 1,
@@ -23,10 +24,6 @@ const DC_COMPANY_IDS: Record<number, 1> = {
   174082: 1,
   429: 1,
 };
-const NETFLIX_IDS: Record<number, 1> = { 213: 1, 178464: 1 };
-const HBO_MAX_IDS: Record<number, 1> = { 49: 1, 3186: 1, 3268: 1 };
-const APPLE_IDS: Record<number, 1> = { 2552: 1, 194232: 1 };
-const PARAMOUNT_TV_IDS: Record<number, 1> = { 4330: 1 };
 const A24_COMPANY_IDS: Record<number, 1> = { 41077: 1 };
 
 type CacheEntry = { t: number; tags: string[]; r?: number; pop?: number; miss?: boolean };
@@ -94,6 +91,11 @@ interface TmdbTopicPayload {
   production_countries?: { iso_3166_1?: string }[];
   production_companies?: TmdbNamed[];
   networks?: TmdbNamed[];
+  belongs_to_collection?: { name?: string } | null;
+  title?: string;
+  original_title?: string;
+  name?: string;
+  original_name?: string;
   genres?: { id: number; name?: string }[];
   keywords?: { keywords?: TmdbNamed[]; results?: TmdbNamed[] };
   'watch/providers'?: { results?: { BR?: { flatrate?: { provider_id?: number; provider_name?: string }[] } } };
@@ -103,7 +105,7 @@ function normalizeText(value: string): string {
   return normalizeForSearch(value).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function classifyTmdbPayload(data: TmdbTopicPayload, providersObj?: TmdbTopicPayload['watch/providers']): {
+export function classifyTmdbPayload(data: TmdbTopicPayload, providersObj = data['watch/providers']): {
   tags: string[];
   r: number;
   pop: number;
@@ -136,11 +138,16 @@ function classifyTmdbPayload(data: TmdbTopicPayload, providersObj?: TmdbTopicPay
     return false;
   };
 
+  const hasOriginal = (companyIds: number[], networkIds: number[], pattern: RegExp): boolean =>
+    companies.some((company) => company && company.id != null && companyIds.includes(company.id)) ||
+    networks.some((network) => network && network.id != null && networkIds.includes(network.id)) ||
+    hasCompanyOrNet({}, pattern);
+
   const hasProviderBR = (ids: number[], regex?: RegExp): boolean => {
     for (const p of brFlatrate) {
       if (!p) continue;
       if (p.provider_id != null && ids.includes(Number(p.provider_id))) return true;
-      if (regex && regex.test(String(p.provider_name ?? '').toLowerCase())) return true;
+      if (regex && regex.test(normalizeText(p.provider_name ?? ''))) return true;
     }
     return false;
   };
@@ -164,30 +171,35 @@ function classifyTmdbPayload(data: TmdbTopicPayload, providersObj?: TmdbTopicPay
     tags.add('dc');
   }
 
-  const isNetflixOrig = hasCompanyOrNet(NETFLIX_IDS, /\bnetflix\b/);
-  if (isNetflixOrig || hasProviderBR([8, 1796], /\bnetflix\b/)) {
+  const isNetflixOrig = hasOriginal([178464], [213], /^netflix\b/);
+  if (isNetflixOrig || hasProviderBR([8, 1796], /^netflix(?: standard with ads)?$/)) {
     tags.add('netflix');
     if (isNetflixOrig) tags.add('netflix-orig');
   }
 
-  const isMaxOrig = hasCompanyOrNet(HBO_MAX_IDS, /\b(hbo|max original)\b/);
+  const isMaxOrig = hasOriginal([], [49, 3186, 3268], /^(hbo\b|home box office\b|max(?: originals?)?$)/);
   if (isMaxOrig || hasProviderBR([1899, 384], /^(max|hbo max)$/)) {
     tags.add('max-hbo');
     if (isMaxOrig) tags.add('max-orig');
   }
 
-  const isAppleOrig = hasCompanyOrNet(APPLE_IDS, /\b(apple tv|apple original|apple studios)\b/);
-  if (isAppleOrig || hasProviderBR([350], /apple tv\+|apple tv plus/)) {
+  const isAppleOrig = hasOriginal([194232], [2552], /^apple (tv\b|original\b|studios\b)/);
+  if (isAppleOrig || hasProviderBR([350], /^apple tv(?: plus)?$/)) {
     tags.add('apple-tv');
     if (isAppleOrig) tags.add('apple-orig');
   }
 
-  const isParamountOrig =
-    hasCompanyOrNet(PARAMOUNT_TV_IDS, /\bparamount plus\b/) ||
-    networks.some((n) => n && /paramount\+/i.test(String(n.name ?? '')));
-  if (isParamountOrig || hasProviderBR([531], /\bparamount\b/)) {
+  const isParamountOrig = hasOriginal([], [4330], /^paramount plus\b/) ||
+    [...companies, ...networks].some((entry) => /^paramount\+/i.test(entry?.name?.trim() ?? ''));
+  if (isParamountOrig || hasProviderBR([531], /^paramount(?: plus)?$/)) {
     tags.add('paramount');
     if (isParamountOrig) tags.add('paramount-orig');
+  }
+
+  const isPrimeOrig = hasOriginal([20580], [1024], /^(amazon (studios|mgm studios|prime video|originals?)|prime video(?: originals?)?)$/);
+  if (isPrimeOrig || hasProviderBR([119], /^(?:amazon )?prime video(?: with ads)?$/)) {
+    tags.add('prime-video');
+    if (isPrimeOrig) tags.add('prime-orig');
   }
 
   if (hasCompanyOrNet(A24_COMPANY_IDS, /^a24$/)) {
@@ -195,7 +207,9 @@ function classifyTmdbPayload(data: TmdbTopicPayload, providersObj?: TmdbTopicPay
   }
 
   if (hasCompanyOrNet({ 3: 1 }, /^pixar/)) tags.add('pixar');
-  if (hasKeyword(/\bstar wars\b/)) tags.add('star-wars');
+  if (hasKeyword(/\bstar wars\b/) ||
+    [data.belongs_to_collection?.name, data.title, data.original_title, data.name, data.original_name]
+      .some((value) => /\b(star wars|guerra nas estrelas)\b/.test(normalizeText(value ?? '')))) tags.add('star-wars');
   if (hasCompanyOrNet({}, /^national geographic\b/)) tags.add('nat-geo');
   if (hasCompanyOrNet({}, /^walt disney\b|^disney channel\b/)) tags.add('disney');
 
@@ -232,7 +246,8 @@ async function fetchTopicPayload(
   url.searchParams.set('language', (import.meta.env.VITE_TMDB_LANGUAGE as string) || 'pt-BR');
   url.searchParams.set('append_to_response', 'keywords,watch/providers');
   const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`TMDB ${res.status}`);
   const data = (await res.json()) as TmdbTopicPayload;
   return { data, providers: data['watch/providers'] };
 }
@@ -261,6 +276,9 @@ export function heuristicTopicTags(t: AnyTitulo): string[] {
     tags.add('max-hbo');
     tags.add('max-orig');
   }
+  if (t.tipo === 'series' && matchesTitle(/^(the boys|gen v|reacher|invincible|invencivel|the marvelous mrs maisel|a maravilhosa sra maisel|the wheel of time|a roda do tempo)$/)) tags.add('prime-video');
+  if (t.tipo === 'series' && matchesTitle(/^(ted lasso|severance|ruptura|the morning show|slow horses|silo|for all mankind|foundation|fundacao)$/)) tags.add('apple-tv');
+  if (t.tipo === 'series' && matchesTitle(/^(star trek strange new worlds|star trek picard|star trek lower decks|tulsa king|special ops lioness|lioness|1883|1923)$/)) tags.add('paramount');
   if (matchesTitle(/^(toy story\b|carros(?: [23])?$|cars(?: [23])?$|monstros s a$|monsters inc$|universidade monstros$|monsters university$|procurando (nemo|dory)$|finding (nemo|dory)$|ratatouille$|divertida mente(?: 2)?$|inside out(?: 2)?$|os incriveis(?: 2)?$|(?:the )?incredibles(?: 2)?$|wall e$|elementos$|elemental$|viva a vida e uma festa$|coco$|up altas aventuras$)/)) tags.add('pixar');
   if (matchesTitle(/^(star wars\b|guerra nas estrelas\b|(?:the )?mandalorian$|andor$|obi wan kenobi$|(?:rogue one|solo|han solo)\b.*star wars)/)) tags.add('star-wars');
   if (matchesTitle(/^(national geographic\b|free solo$|the rescue$|fire of love$|fogo de amor$|jane$|one strange rock$|planeta hostil$|hostile planet$)/)) tags.add('nat-geo');
@@ -275,14 +293,15 @@ export function topicTagsForTitle(
   tipo: MediaTipo,
   cache?: TopicCache,
 ): string[] {
-  const merged = new Set(heuristicTopicTags(t));
   if (t.tmdbId) {
     const key = cacheKey(t.tmdbId, tipo);
     const c = cache ?? getCache();
     const hit = readEntryFromStore(key, c);
-    if (hit) hit.tags.forEach((tag) => merged.add(tag));
+    if (hit && !hit.miss) {
+      return isA24TmdbId(t.tmdbId) && !hit.tags.includes('a24') ? [...hit.tags, 'a24'] : hit.tags;
+    }
   }
-  return [...merged];
+  return heuristicTopicTags(t);
 }
 
 function readEntryFromStore(key: string, store: TopicCache): CacheEntry | null {
@@ -293,20 +312,18 @@ function readEntryFromStore(key: string, store: TopicCache): CacheEntry | null {
   return e;
 }
 
-async function resolveOne(t: AnyTitulo): Promise<void> {
-  if (!t.tmdbId || !tmdbConfigured()) return;
-  const tipo: MediaTipo = t.tipo === 'series' ? 'series' : 'movie';
+async function resolveOne(t: AnyTitulo, tipo: MediaTipo): Promise<void> {
+  if (!t.tmdbId) return;
   const key = cacheKey(t.tmdbId, tipo);
   if (readEntry(key)) return;
 
   const payload = await fetchTopicPayload(t.tmdbId, tipo);
   if (!payload?.data) {
-    writeEntry(key, { tags: heuristicTopicTags(t), miss: true });
+    writeEntry(key, { tags: [], miss: true });
     return;
   }
   const classified = classifyTmdbPayload(payload.data, payload.providers);
-  const tags = new Set([...heuristicTopicTags(t), ...classified.tags]);
-  writeEntry(key, { tags: [...tags], r: classified.r, pop: classified.pop });
+  writeEntry(key, classified);
 }
 
 export type TopicTagsListener = () => void;
@@ -324,25 +341,41 @@ function notify(): void {
 }
 
 /** Preenche cache TMDB em segundo plano (estilo Biblioteca de filmes). */
-export function warmHomeTopicTags(titulos: AnyTitulo[]): void {
+export function warmHomeTopicTags(titulos: AnyTitulo[], catalog: CatalogoCompleto | null): void {
   if (!tmdbConfigured() || warming) return;
-  const candidates = titulos
-    .filter((t) => t.tmdbId)
-    .sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))
-    .slice(0, WARM_LIMIT);
+  const movieIds = new Set(catalog?.filmes.map(({ id }) => id));
+  const seriesIds = new Set(catalog?.series.map(({ id }) => id));
+  const queued = new Set<string>();
+  const candidates = [...titulos].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).flatMap((title) => {
+    if (!title.tmdbId) return [];
+    const type: MediaTipo = movieIds.has(title.id) ? 'movie' :
+      seriesIds.has(title.id) || isSerieParaUi(title) ? 'series' : 'movie';
+    const key = cacheKey(title.tmdbId, type);
+    if (queued.has(key) || readEntry(key)) return [];
+    queued.add(key);
+    return [{ title, type }];
+  });
 
   if (!candidates.length) return;
   warming = true;
 
   let idx = 0;
+  let stopped = false;
+  let lastNotify = 0;
   const worker = async () => {
-    while (idx < candidates.length) {
-      const t = candidates[idx++];
+    while (!stopped && idx < candidates.length) {
+      const { title, type } = candidates[idx++];
       try {
-        await resolveOne(t);
+        await resolveOne(title, type);
       } catch {
-        /* ignore */
+        // Preserve the cache and avoid continuing a batch when TMDB is unavailable.
+        stopped = true;
       }
+      if (Date.now() - lastNotify >= 1000) {
+        lastNotify = Date.now();
+        notify();
+      }
+      if (!stopped && idx < candidates.length) await new Promise((resolve) => window.setTimeout(resolve, REQUEST_GAP_MS));
     }
   };
 

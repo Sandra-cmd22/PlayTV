@@ -693,9 +693,6 @@ body,
   flex-direction: row;
   align-items: center;
   z-index: 4;
-  background: #16161c;
-  border: 1px solid #44444f;
-  border-radius: 12px;
 }
 
 .tv-hero__dot {
@@ -711,11 +708,7 @@ body,
   cursor: pointer;
 }
 
-.tv-hero__dot:hover {
-  background: #34343e;
-}
-
-.tv-hero__dot:not(.tv-hero__rotation)::before {
+.tv-hero__dot::before {
   content: '';
   width: 7px;
   height: 7px;
@@ -723,8 +716,13 @@ body,
   background: #aaaab8;
 }
 
+.tv-hero__dot:hover::before {
+  background: #e4e4eb;
+}
+
 .tv-hero__dot.is-active::before {
-  width: 17px;
+  width: 9px;
+  height: 9px;
   background: #fff;
 }
 
@@ -741,12 +739,6 @@ body,
 
   .tv-hero__dot {
     flex: 0 0 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tv-hero__rotation {
-    display: none;
   }
 }
 
@@ -970,6 +962,10 @@ body,
   margin: 0;
   font-size: clamp(1.15rem, 2vw, 1.6rem);
   line-height: 1.2;
+}
+
+.tv-brand-page__back {
+  margin-bottom: 0.75rem;
 }
 
 .tv-poster__progress {

@@ -389,6 +389,13 @@ function gofileEmbedUrl(url: string): string {
   return url;
 }
 
+/** Link `/preview` do Drive — player Google embutido, não stream MP4 via proxy. */
+export function isGoogleDrivePreviewPlaybackUrl(url: string): boolean {
+  const clean = url.trim();
+  if (!parseGoogleDriveFileId(clean)) return false;
+  return /\/preview(?:\?|#|$)/i.test(clean);
+}
+
 export function playbackSourceForUrl(url: string): PlaybackSource {
   const clean = url.trim();
   const driveId = parseGoogleDriveFileId(clean);

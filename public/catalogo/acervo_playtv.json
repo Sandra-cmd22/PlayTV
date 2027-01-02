@@ -25799,11 +25799,6 @@
         ],
         "idioma": "en",
         "subtitleUrl": "https://drive.google.com/file/d/1DqieAVLc0L4lMFd0sV8e9v85F80962Sf/view?usp=sharing"
-      },
-      {
-        "url": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/preview",
-        "label": "Assistir • Player Google (fallback)",
-        "idioma": "en"
       }
     ],
     "origemDados": "biblioteca-firestore+importador-acervo",

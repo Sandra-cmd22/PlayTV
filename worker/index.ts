@@ -1,3 +1,8 @@
+import {
+  classifyDriveHtmlBlock,
+  driveBlockErrorCode,
+  driveBlockHttpStatus,
+} from './driveHtmlErrors';
 import { upstreamRangeForDrive } from './driveRange';
 import { handleSubdlDownload, handleSubdlSearch } from './subdlProxy';
 
@@ -64,6 +69,10 @@ async function resolveDriveStreamOnServer(fileId: string, resourceKey?: string):
     return res.url || landing;
   }
   const html = await res.text();
+  const htmlBlock = classifyDriveHtmlBlock(html);
+  if (htmlBlock === 'quota_exceeded') {
+    throw new Error('drive_quota_exceeded');
+  }
   const confirm = html.match(/name="confirm"\s+value="([^"]+)"/i)?.[1] ?? 't';
   const uuid = html.match(/name="uuid"\s+value="([^"]+)"/i)?.[1];
   const parsedId = html.match(/name="id"\s+value="([^"]+)"/i)?.[1] ?? id;
@@ -87,6 +96,23 @@ async function fetchUpstream(
   return fetch(streamUrl, { headers, redirect: 'follow' });
 }
 
+async function readHtmlSnippet(upstream: Response, max = 12_000): Promise<string> {
+  try {
+    const buf = await upstream.arrayBuffer();
+    const slice = buf.byteLength > max ? buf.slice(0, max) : buf;
+    return new TextDecoder('utf-8', { fatal: false }).decode(slice);
+  } catch {
+    return '';
+  }
+}
+
+function jsonDriveError(error: string, status: number): Response {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...corsHeaders() },
+  });
+}
+
 async function openDriveStream(
   fileId: string,
   resourceKey: string | undefined,
@@ -98,19 +124,31 @@ async function openDriveStream(
     ...driveDownloadCandidates(fileId, resourceKey).filter((u) => u !== primary),
   ];
 
+  let lastHtmlReason: ReturnType<typeof classifyDriveHtmlBlock> | null = null;
+
   for (const url of candidates) {
     const upstream = await fetchUpstream(url, request);
     const ctype = upstream.headers.get('content-type') ?? '';
     if (upstream.ok && isStreamableContentType(ctype)) {
       return upstream;
     }
+    if (ctype.includes('text/html')) {
+      const html = await readHtmlSnippet(upstream);
+      const reason = classifyDriveHtmlBlock(html);
+      lastHtmlReason = reason;
+      if (reason === 'quota_exceeded') {
+        return jsonDriveError(driveBlockErrorCode(reason), driveBlockHttpStatus(reason));
+      }
+      continue;
+    }
     await upstream.body?.cancel();
   }
 
-  return new Response(JSON.stringify({ error: 'drive_not_streamable' }), {
-    status: 502,
-    headers: { 'Content-Type': 'application/json', ...corsHeaders() },
-  });
+  if (lastHtmlReason) {
+    return jsonDriveError(driveBlockErrorCode(lastHtmlReason), driveBlockHttpStatus(lastHtmlReason));
+  }
+
+  return jsonDriveError('drive_not_streamable', 502);
 }
 
 async function handleDriveStream(id: string, resourceKey?: string): Promise<Response> {
@@ -243,7 +281,11 @@ export default {
       }
       return await handleDriveMedia(id, resourceKey, request);
     } catch (e) {
-      return Response.json({ error: String(e) }, { status: 502, headers: corsHeaders() });
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg === 'drive_quota_exceeded') {
+        return jsonDriveError('drive_quota_exceeded', 429);
+      }
+      return Response.json({ error: msg }, { status: 502, headers: corsHeaders() });
     }
   },
 };

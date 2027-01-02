@@ -36,47 +36,43 @@ export function playbackWarningForFileName(fileName: string | undefined): string
 
 const DRIVE_PROBE_TIMEOUT_MS = 22_000;
 
-/** Verifica se o proxy consegue servir o vídeo (rápido, com Range). */
+async function parseProxyDriveError(res: Response): Promise<string | undefined> {
+  const ct = res.headers.get('content-type') ?? '';
+  if (!ct.includes('application/json')) return undefined;
+  try {
+    const body = (await res.clone().json()) as { error?: string };
+    return typeof body.error === 'string' ? body.error : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Verifica se o proxy consegue servir o vídeo (rápido, um GET com Range pequeno). */
 export async function probeDriveMediaProxyReady(proxyUrl: string): Promise<{
   ok: boolean;
   status: number;
   contentType: string;
   timedOut: boolean;
+  driveError?: string;
 }> {
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), DRIVE_PROBE_TIMEOUT_MS);
   try {
     const res = await fetch(proxyUrl, {
-      method: 'HEAD',
+      method: 'GET',
       mode: 'cors',
       cache: 'no-store',
-      headers: { Range: 'bytes=0-0' },
+      headers: { Range: 'bytes=0-8191' },
       signal: ctrl.signal,
     });
     const contentType = res.headers.get('content-type') ?? '';
-    let ok =
+    const driveError = res.ok ? undefined : await parseProxyDriveError(res);
+    const ok =
       res.ok &&
       !contentType.includes('text/html') &&
       !contentType.includes('application/json');
 
-    if (ok) {
-      const chunk = await fetch(proxyUrl, {
-        method: 'GET',
-        mode: 'cors',
-        cache: 'no-store',
-        signal: ctrl.signal,
-      });
-      const chunkCt = chunk.headers.get('content-type') ?? '';
-      ok =
-        chunk.ok &&
-        !chunkCt.includes('text/html') &&
-        !chunkCt.includes('application/json');
-      if (!ok) {
-        return { ok: false, status: chunk.status, contentType: chunkCt, timedOut: false };
-      }
-    }
-
-    return { ok, status: res.status, contentType, timedOut: false };
+    return { ok, status: res.status, contentType, timedOut: false, driveError };
   } catch {
     const timedOut = ctrl.signal.aborted;
     return { ok: false, status: 0, contentType: '', timedOut };

@@ -39,7 +39,10 @@ import {
   type PlayTvSubtitleSize,
 } from '../player/playTvSubtitleStyle';
 import { isMediaProxyConfigured } from '../../lib/mediaProxy';
-import { playbackSourceForUrl } from '../../lib/playLinks';
+import {
+  isGoogleDrivePreviewPlaybackUrl,
+  playbackSourceForUrl,
+} from '../../lib/playLinks';
 import {
   audioMenuLabelsForPlayback,
   isGenericAudioLabel,
@@ -233,8 +236,10 @@ export function PlayScreen({
 
   const audioLinks = useMemo(() => {
     const fromEp = videoPlaybackLinks(episodioLinks);
-    if (fromEp.length) return fromEp;
-    return videoPlaybackLinks(titulo.links || []);
+    const raw = fromEp.length ? fromEp : videoPlaybackLinks(titulo.links || []);
+    const onDesktopMpv = Boolean(getPlayTvDesktopMpvApi());
+    if (!onDesktopMpv) return raw;
+    return raw.filter((l) => !isGoogleDrivePreviewPlaybackUrl(l.url));
   }, [episodioLinks, titulo.links]);
 
   const audioMenuLabels = useMemo(
@@ -498,19 +503,6 @@ export function PlayScreen({
     }
   }, [titulo, episode]);
 
-  const tryNextPlaybackLink = useCallback(() => {
-    const idx = audioLinks.findIndex((l) => samePlaybackLink(l, link));
-    if (idx < 0 || idx + 1 >= audioLinks.length) return false;
-    const next = audioLinks[idx + 1];
-    endedHandled.current = false;
-    if (episode && onPlayEpisode) {
-      onPlayEpisode(next, episode, episodioLinks);
-    } else {
-      onSwitchLink?.(next);
-    }
-    return true;
-  }, [audioLinks, link, episode, episodioLinks, onPlayEpisode, onSwitchLink]);
-
   useEffect(() => {
     if (!isDrive || useDrivePlayerEmbed) return;
     if (!driveProxySrc) {
@@ -536,7 +528,6 @@ export function PlayScreen({
         setPhase('ready');
         return;
       }
-      if (tryNextPlaybackLink()) return;
       setPhase('error');
       if (head.timedOut) {
         const failure: ClassifiedPlaybackFailure = {
@@ -563,12 +554,29 @@ export function PlayScreen({
         setError(failure.message);
         return;
       }
+      if (
+        head.driveError === 'drive_quota_exceeded' ||
+        head.status === 429
+      ) {
+        const failure: ClassifiedPlaybackFailure = {
+          category: 'drive_access',
+          title: 'Limite de download no Google Drive',
+          message:
+            'O Google Drive bloqueou downloads deste arquivo (cota excedida — comum em MP4 grandes com muitos acessos). O player interno não consegue streamar até a cota liberar. Tente de novo em algumas horas, faça uma cópia do arquivo no Drive (novo fileId) ou assista pelo preview no navegador.',
+          suggestGoogleFallback: false,
+        };
+        setPlaybackFailure(failure);
+        setError(failure.message);
+        return;
+      }
       if (head.status === 502 && head.contentType.includes('json')) {
         const failure: ClassifiedPlaybackFailure = {
           category: 'drive_access',
           title: 'Falha no proxy de streaming',
           message:
-            'O proxy não conseguiu ler o arquivo no Drive (resposta inválida). Aguarde alguns segundos e tente de novo.',
+            head.driveError === 'drive_virus_scan_html'
+              ? 'O Drive exige confirmação de download neste arquivo grande; o proxy não obteve vídeo. Confirme que o Worker está atualizado (deploy) e tente de novo.'
+              : 'O proxy não conseguiu ler o arquivo no Drive (resposta inválida). Aguarde alguns segundos e tente de novo.',
           suggestGoogleFallback: false,
         };
         setPlaybackFailure(failure);
@@ -586,7 +594,7 @@ export function PlayScreen({
       setError(failure.message);
     };
     void probe();
-  }, [isDrive, driveProxySrc, tryNextPlaybackLink, useDrivePlayerEmbed]);
+  }, [isDrive, driveProxySrc, useDrivePlayerEmbed]);
 
   const applySubtitleSelection = useCallback(() => {
     applyPlayTvSubtitlesToVideo(

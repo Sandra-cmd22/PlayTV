@@ -4,6 +4,7 @@ import {
   isGenericPlaybackLabel,
   type AudioIdioma,
 } from './catalogMaintenance/audioLink';
+import { parseGoogleDriveFileId } from './hosting';
 import { isSubtitleLink } from './subtitles';
 import type { VideoLink } from '../types/catalog';
 
@@ -70,8 +71,20 @@ export function audioMenuLabelsForPlayback(links: VideoLink[]): string[] {
 }
 
 export function samePlaybackLink(a: VideoLink, b: VideoLink): boolean {
+  const au = a.url?.trim();
+  const bu = b.url?.trim();
+
+  if (au && bu) {
+    if (au === bu) return true;
+    const af = a.driveRef?.fileId?.trim() || parseGoogleDriveFileId(au);
+    const bf = b.driveRef?.fileId?.trim() || parseGoogleDriveFileId(bu);
+    if (af && bf) return af === bf;
+    return false;
+  }
+
   if (a.id && b.id && a.id === b.id) return true;
-  return a.url.trim() === b.url.trim();
+  if (au && bu) return au === bu;
+  return false;
 }
 
 /** @deprecated use inferência via idioma no link */

@@ -17882,11 +17882,13 @@
     "links": [
       {
         "url": "https://drive.google.com/file/d/1DfzUY5gq9f4xd8zl0W536v0OMAfMVG2_/view?usp=drivesdk",
-        "label": "Assistir • Opção 1"
+        "label": "Português (Dublado)",
+        "idioma": "pt-BR"
       },
       {
         "url": "https://drive.google.com/file/d/1f9TayYqD5RNgW5VRjLwciwGum5wWtkZq/view?usp=drivesdk",
-        "label": "Assistir • Opção 2"
+        "label": "Inglês",
+        "idioma": "en"
       }
     ],
     "temporadas": [],

@@ -57,10 +57,24 @@ export function buildDriveRefFromUrl(url: string): DriveAssetRef | undefined {
   return undefined;
 }
 
+/** ID estável por URL (Drive fileId quando existir). */
+export function stableVideoLinkId(url: string): string {
+  const clean = url.trim();
+  const fileId = parseGoogleDriveFileId(clean);
+  if (fileId) return `drive_${fileId}`;
+  const folderId = parseGoogleDriveFolderId(clean);
+  if (folderId) return `drive_folder_${folderId}`;
+  let hash = 0;
+  for (let i = 0; i < clean.length; i++) {
+    hash = (Math.imul(31, hash) + clean.charCodeAt(i)) | 0;
+  }
+  return `url_${(hash >>> 0).toString(36)}`;
+}
+
 export function createVideoLink(url: string, label?: string, badges?: string[]): VideoLink {
   const clean = url.trim();
   return {
-    id: `link_${clean.slice(-12)}_${Date.now().toString(36)}`,
+    id: stableVideoLinkId(clean),
     url: clean,
     label: label?.trim() || undefined,
     hosting: detectHosting(clean),

@@ -326,7 +326,7 @@ export async function resolveSubtitleTracks(
   if (titulo.tmdbId && isSubdlReachable()) {
     try {
       const { tracks: subdl } = await fetchSubdlSubtitleTracks(titulo, episode, {
-        max: 6,
+        max: 2,
         portugueseBrOnly: true,
       });
       for (const tr of subdl) {
@@ -352,7 +352,7 @@ export async function loadSubdlTracksForPlayback(
 ): Promise<{ tracks: ResolvedSubtitleTrack[]; error?: string }> {
   const result = await fetchSubdlSubtitleTracks(titulo, episode, {
     portugueseBrOnly: true,
-    max: 8,
+    max: 3,
   });
   const messages: Record<string, string> = {
     not_configured:
@@ -376,6 +376,10 @@ export async function loadSubdlTracksForPlayback(
       tracks: [],
       error: result.error ? messages[result.error] || 'Erro SubDL.' : messages.search_empty,
     };
+  }
+
+  if (result.detail) {
+    return { tracks, error: result.detail };
   }
 
   return { tracks };

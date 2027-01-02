@@ -367,9 +367,7 @@ function TvAppBody({
   const displayRows = useMemo(
     () => {
       if (section === 'search') return searchRows;
-      if (activeBrand) {
-        return [isBrandGrid ? activeBrand.row : { ...activeBrand.row, items: activeBrand.row.items.slice(0, 18) }];
-      }
+      if (activeBrand) return [activeBrand.row];
       if (!continueWatching.length) return rows;
       return [
         { id: 'continue-watching', title: 'Continuar assistindo', items: continueWatching.map(({ item }) => item) },
@@ -377,7 +375,7 @@ function TvAppBody({
           .filter((row) => row.items.length),
       ];
     },
-    [section, searchRows, activeBrand, isBrandGrid, rows, continueWatching, progressById],
+    [section, searchRows, activeBrand, rows, continueWatching, progressById],
   );
 
   useEffect(() => {

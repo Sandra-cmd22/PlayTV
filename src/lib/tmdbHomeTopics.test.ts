@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Filme } from '../types/catalog';
+import type { Filme, Serie } from '../types/catalog';
 import { classifyTmdbPayload, topicTagsForTitle } from './tmdbHomeTopics';
 
 describe('coleções por metadados do TMDB', () => {
@@ -40,5 +40,17 @@ describe('coleções por metadados do TMDB', () => {
     expect(topicTagsForTitle(title, 'movie', {
       'movie:123': { t: Date.now(), tags: ['prime-video'] },
     })).toEqual(['prime-video']);
+  });
+
+  it('mantém O Corpo na Netflix quando o TMDB ainda não informou a plataforma', () => {
+    const title: Serie = {
+      id: 'o-corpo', tipo: 'series', tmdbId: 291507, titulo: 'O Corpo', tituloOriginal: 'The Body',
+      generos: [], temporadas: [], favorito: false, links: [], criadoEm: '', atualizadoEm: '',
+    };
+    expect(topicTagsForTitle(title, 'series', {})).toEqual(['netflix', 'netflix-orig']);
+    expect(topicTagsForTitle(title, 'series', {
+      'series:291507': { t: Date.now(), tags: [] },
+    })).toEqual(['netflix', 'netflix-orig']);
+    expect(topicTagsForTitle({ ...title, tmdbId: 1 }, 'series', {})).not.toContain('netflix');
   });
 });

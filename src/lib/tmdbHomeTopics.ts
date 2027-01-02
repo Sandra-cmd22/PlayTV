@@ -26,6 +26,11 @@ const DC_COMPANY_IDS: Record<number, 1> = {
 };
 const A24_COMPANY_IDS: Record<number, 1> = { 41077: 1 };
 
+// Originais confirmados pelo ID e tipo do TMDB, sem confundir títulos homônimos.
+const VERIFIED_TOPIC_TAGS: Readonly<Record<string, readonly string[]>> = {
+  'series:291507': ['netflix', 'netflix-orig'], // O Corpo (The Body, 2026)
+};
+
 type CacheEntry = { t: number; tags: string[]; r?: number; pop?: number; miss?: boolean };
 
 type TopicCache = Record<string, CacheEntry>;
@@ -297,9 +302,13 @@ export function topicTagsForTitle(
     const key = cacheKey(t.tmdbId, tipo);
     const c = cache ?? getCache();
     const hit = readEntryFromStore(key, c);
+    const verifiedTags = VERIFIED_TOPIC_TAGS[key] ?? [];
     if (hit && !hit.miss) {
-      return isA24TmdbId(t.tmdbId) && !hit.tags.includes('a24') ? [...hit.tags, 'a24'] : hit.tags;
+      const tags = new Set([...hit.tags, ...verifiedTags]);
+      if (isA24TmdbId(t.tmdbId)) tags.add('a24');
+      return [...tags];
     }
+    if (verifiedTags.length) return [...new Set([...heuristicTopicTags(t), ...verifiedTags])];
   }
   return heuristicTopicTags(t);
 }

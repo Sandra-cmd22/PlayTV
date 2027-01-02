@@ -297,7 +297,9 @@ export function PlayScreen({
           if (tryNextPlaybackLink()) return;
           setPhase('error');
           setError(
-            'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
+            head.status === 403
+              ? 'Google Drive recusou o acesso (403). Confirme que o arquivo está como “Qualquer pessoa com o link” e publicou de novo o app (deploy).'
+              : 'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
           );
           return;
         }

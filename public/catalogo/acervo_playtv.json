@@ -25782,33 +25782,34 @@
       "Aventura"
     ],
     "ano": 2026,
-    "legendaUrl": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/view?usp=sharing",
+    "pastaDriveUrl": "https://drive.google.com/drive/folders/19L_TGPUbHHAzFC3MrBVo18ps-D9-Tqlc?usp=drive_link",
+    "legendaDrive": {
+      "folderId": "19L_TGPUbHHAzFC3MrBVo18ps-D9-Tqlc",
+      "fileName": "Avengers.Doomsday.2026.pt-br.srt"
+    },
     "links": [
       {
-        "url": "https://drive.google.com/file/d/1pPViDW6wHYrkPLjbh1oDXlgPl_AwdE39/view?usp=drivesdk",
+        "url": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/view?usp=sharing",
         "label": "Assistir • Opção 1",
         "badges": [
-          "4K",
           "HD",
           "Legendado"
         ],
-        "idioma": "en",
-        "subtitleUrl": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/view?usp=sharing"
+        "idioma": "en"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1pPViDW6wHYrkPLjbh1oDXlgPl_AwdE39/view?usp=drivesdk",
+        "label": "Assistir • Opção 2",
+        "badges": [
+          "4K",
+          "HD"
+        ],
+        "idioma": "en"
       },
       {
         "url": "https://drive.google.com/file/d/1QMMjY-RrGrFbT0ZmeKGHaKRYrsGN9igV/view",
-        "label": "Assistir • Opção 2",
-        "subtitleUrl": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/view?usp=sharing"
-      },
-      {
-        "url": "https://drive.google.com/drive/folders/19L_TGPUbHHAzFC3MrBVo18ps-D9-Tqlc",
-        "label": "Assistir • Opção 3 (pasta)",
-        "badges": [
-          "HD",
-          "Legendado"
-        ],
-        "idioma": "en",
-        "subtitleUrl": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/view?usp=sharing"
+        "label": "Assistir • Opção 3",
+        "idioma": "en"
       }
     ],
     "origemDados": "biblioteca-firestore+importador-acervo",

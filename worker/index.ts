@@ -217,7 +217,13 @@ export default {
         }
         const upstream = await openDriveStream(id, resourceKey, new Request(request.url, { method: 'GET' }));
         const ctype = upstream.headers.get('content-type') ?? '';
-        if (!upstream.ok || ctype.includes('text/html')) {
+        if (
+          !upstream.ok ||
+          ctype.includes('text/html') ||
+          ctype.includes('video/') ||
+          ctype.includes('application/mp4')
+        ) {
+          await upstream.body?.cancel();
           return Response.json(
             { error: 'subtitle_not_found' },
             { status: 502, headers: corsHeaders() },

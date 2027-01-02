@@ -124,16 +124,27 @@ export function collectSubtitleSources(
   const out: { url: string; label: string }[] = [];
   const seen = new Set<string>();
 
+  const videoFileId = parseGoogleDriveFileId(videoLink.url?.trim() || '');
+
   const push = (url: string, label: string) => {
     const u = url.trim();
     if (!u || seen.has(u)) return;
-    if (!isSubtitleFileUrl(u) && !parseGoogleDriveFileId(u)) return;
+    if (isSubtitleFileUrl(u)) {
+      seen.add(u);
+      out.push({ url: u, label: label.trim() || 'Legenda' });
+      return;
+    }
+    const driveId = parseGoogleDriveFileId(u);
+    if (!driveId) return;
+    if (videoFileId && driveId === videoFileId) return;
+    const lbl = label.trim() || 'Legenda';
+    if (!SUBTITLE_LABEL.test(lbl) && !isSubtitleFileUrl(u)) return;
     seen.add(u);
-    out.push({ url: u, label: label.trim() || 'Legenda' });
+    out.push({ url: u, label: lbl });
   };
 
   if (videoLink.subtitleUrl) {
-    push(videoLink.subtitleUrl, videoLink.label || 'Legenda');
+    push(videoLink.subtitleUrl, 'Legenda');
   }
 
   for (const l of episodioLinks) {

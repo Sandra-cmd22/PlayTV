@@ -873,23 +873,12 @@ body,
   aspect-ratio: 1.32;
   padding: 0.5rem;
   scroll-snap-align: start;
-  border: 1px solid #373740;
+  border: none;
   border-radius: clamp(0.75rem, 1.2vw, 1rem);
-  background: linear-gradient(150deg, #24242b, #18181d);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
+  background: transparent;
   color: #fff;
   cursor: pointer;
   font: inherit;
-}
-
-.tv-brand-card:hover {
-  border-color: #797985;
-  background: linear-gradient(150deg, #303039, #212128);
-}
-
-.tv-brand-card[aria-pressed='true'] {
-  border-color: #d2d2df;
-  background: linear-gradient(150deg, #34343e, #24242b);
 }
 
 .tv-brand-card[aria-pressed='true']::after {

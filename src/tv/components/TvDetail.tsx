@@ -371,20 +371,21 @@ export function TvDetail({
             <button
               ref={playF.ref as Ref<HTMLButtonElement>}
               type="button"
-              className={`tv-hero__cta tv-hero__cta--play ${playF.className}`.trim()}
+              className={`tv-action tv-action--primary ${playF.className}`.trim()}
               onClick={() => primaryLink && onPlay(primaryLink, null, moviePlayLinks)}
               disabled={!primaryLink}
               title={!primaryLink ? 'Nenhum link cadastrado — adicione no painel #admin' : undefined}
               tabIndex={playF.tabIndex}
             >
-              <IconPlay size={20} />
+              <IconPlay size={18} />
               Assistir
             </button>
             <button
               ref={favF.ref as Ref<HTMLButtonElement>}
               type="button"
-              className={`tv-hero__cta tv-hero__cta--secondary ${favF.className}`.trim()}
+              className={`tv-action tv-action--secondary ${favF.className}`.trim()}
               onClick={onToggleFavorito}
+              aria-pressed={titulo.favorito}
               tabIndex={favF.tabIndex}
             >
               {titulo.favorito ? 'Na lista' : 'Minha lista'}

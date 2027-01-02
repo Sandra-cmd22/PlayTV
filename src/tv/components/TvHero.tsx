@@ -109,20 +109,24 @@ export function TvHero({ items, index, onIndexChange, onOpen, onPlay }: Props) {
           <button
             ref={playFocus.ref as Ref<HTMLButtonElement>}
             type="button"
-            className={`tv-hero__cta tv-hero__cta--play ${playFocus.className}`.trim()}
+            className={`tv-action tv-action--primary ${playFocus.className}`.trim()}
             onClick={() => onPlay(item)}
             tabIndex={playFocus.tabIndex}
           >
-            <IconPlay size={20} />
+            <IconPlay size={18} />
             Assistir
           </button>
           <button
             ref={detailsFocus.ref as Ref<HTMLButtonElement>}
             type="button"
-            className={`tv-hero__cta tv-hero__cta--secondary ${detailsFocus.className}`.trim()}
+            className={`tv-action tv-action--secondary ${detailsFocus.className}`.trim()}
             onClick={() => onOpen(item.id)}
             tabIndex={detailsFocus.tabIndex}
           >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5m0-8h.01" />
+            </svg>
             Detalhes
           </button>
         </div>

@@ -239,13 +239,14 @@ const TvPosterCard = memo(function TvPosterCard({
               <div className="tv-poster__expand-actions">
                 <button
                   type="button"
-                  className="tv-poster__expand-cta"
+                  className="tv-action tv-action--secondary"
+                  tabIndex={-1}
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelect();
                   }}
                 >
-                  Mais detalhes
+                  Detalhes
                 </button>
               </div>
             </div>

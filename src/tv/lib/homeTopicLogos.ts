@@ -12,7 +12,7 @@ const STATIC_LOGOS: Record<string, string> = {
   pixar: posterUrl('/1TjvGVDMYsj6JBxOAkUHpPEwLf7.png', 'w300'),
   disney: posterUrl('/wdrCwmRnLFJhEoH8GSfymY85KHT.png', 'w300'),
   // Marca da franquia; no TMDB, logos de Star Wars são por filme/série.
-  'star-wars': 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Star_Wars_Logo.svg',
+  'star-wars': '/logos/star-wars.svg',
   'apple-tv': posterUrl('/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg', 'w300'),
   paramount: posterUrl('/h5DcR0J2EESLitnhR8xLG1QymTE.jpg', 'w300'),
   /** TMDB PNG escuro — versão branca servida em `/public/logos`. */
@@ -46,6 +46,7 @@ runtimeLogos = loadCache();
 
 export function homeTopicLogo(topicId: string): string | undefined {
   if (topicId === 'aclamados') return undefined;
+  if (topicId === 'star-wars') return STATIC_LOGOS[topicId];
   return runtimeLogos[topicId] ?? STATIC_LOGOS[topicId];
 }
 

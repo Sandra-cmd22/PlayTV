@@ -104,26 +104,12 @@ body,
   right: 0;
   z-index: 50;
   padding: 0 var(--tv-gutter-x) 1.1rem;
-  background: linear-gradient(
-    180deg,
-    rgba(9, 9, 11, 0.94) 0%,
-    rgba(9, 9, 11, 0.79) var(--tv-header-h),
-    transparent 100%
-  );
-  transition:
-    background 0.28s ease,
-    backdrop-filter 0.28s ease,
-    box-shadow 0.28s ease;
+  background: transparent;
+  transition: backdrop-filter 0.28s ease;
 }
 
 .tv-header--solid,
 .tv-header--search {
-  background: linear-gradient(
-    180deg,
-    rgba(9, 9, 11, 0.98) 0%,
-    rgba(9, 9, 11, 0.92) var(--tv-header-h),
-    transparent 100%
-  );
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: none;

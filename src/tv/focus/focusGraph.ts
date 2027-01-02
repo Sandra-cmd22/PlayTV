@@ -132,18 +132,20 @@ function moveBrowseVertical(
 ): string | null {
   const posters = posterNodes(registry);
   const firstPoster = posters[0]?.id;
+  const resumeRow = layout.rows[0]?.rowKey === 'continue-watching' ? layout.rows[0] : undefined;
+  const resumePoster = resumeRow && findPoster(registry, resumeRow.rowKey, 0)?.id;
+  const firstBrand = layout.hasHomeFilter ? nodesInRegion(registry, 'homeFilter')[0]?.id : undefined;
 
   if (current.region === 'hero') {
     if (direction === 'down') {
-      if (layout.hasHomeFilter) return nodesInRegion(registry, 'homeFilter')[0]?.id ?? firstPoster ?? null;
-      return firstPoster ?? null;
+      return resumePoster ?? firstBrand ?? firstPoster ?? null;
     }
     return null;
   }
 
   if (current.region === 'homeFilter') {
-    if (direction === 'up') return registry.has('hero:play') ? 'hero:play' : null;
-    if (direction === 'down') return firstPoster ?? null;
+    if (direction === 'up') return resumePoster ?? (registry.has('hero:play') ? 'hero:play' : null);
+    if (direction === 'down') return posters.find((poster) => poster.rowKey !== resumeRow?.rowKey)?.id ?? null;
     return null;
   }
 
@@ -152,10 +154,15 @@ function moveBrowseVertical(
     return null;
   }
 
+  if (current.region === 'poster' && direction === 'down' && current.rowKey === resumeRow?.rowKey) {
+    return firstBrand ?? null;
+  }
+
   if (current.region === 'poster' && direction === 'up') {
     const rowIdx = current.rowIndex ?? 0;
     const prevRow = layout.rows.find((r) => r.rowIndex === rowIdx - 1);
     if (prevRow) {
+      if (prevRow === resumeRow && firstBrand) return firstBrand;
       const col = Math.min(current.colIndex ?? 0, prevRow.itemCount - 1);
       return findPoster(registry, prevRow.rowKey, col)?.id ?? null;
     }
@@ -163,7 +170,7 @@ function moveBrowseVertical(
       const chips = nodesInRegion(registry, 'genreFilter');
       return chips[Math.min(current.colIndex ?? 0, chips.length - 1)]?.id ?? chips[0]?.id ?? null;
     }
-    if (layout.hasHomeFilter) return nodesInRegion(registry, 'homeFilter')[0]?.id ?? null;
+    if (firstBrand && current.rowKey !== resumeRow?.rowKey) return firstBrand;
     if (layout.hasHero) return 'hero:play';
     return null;
   }
@@ -233,6 +240,8 @@ export function resolveNextFocusId(
         if (v) return v;
       }
       if (direction === 'down') {
+        const v = moveBrowseVertical(current, direction, registry, layout);
+        if (v) return v;
         const d =
           current.posterLayout === 'grid'
             ? movePosterGrid(current, 'down', registry, layout)
@@ -260,6 +269,10 @@ export function browseEntryNodeId(
   sidebarId: string,
 ): string {
   if (layout.hasHero && registry.has('hero:play')) return 'hero:play';
+  if (layout.rows[0]?.rowKey === 'continue-watching') {
+    const resume = findPoster(registry, layout.rows[0].rowKey, 0);
+    if (resume) return resume.id;
+  }
   if (layout.hasGenreFilter) {
     const g = nodesInRegion(registry, 'genreFilter');
     if (g[0]) return g[0].id;

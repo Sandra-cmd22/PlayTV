@@ -378,6 +378,8 @@ function TvAppBody({
     [section, searchRows, activeBrand, rows, continueWatching, progressById],
   );
 
+  const resumeRow = displayRows[0]?.id === 'continue-watching' ? displayRows[0] : undefined;
+
   useEffect(() => {
     focus.setBrowseLayout({
       hasHero: section === 'home' && !isBrandGrid && heroItems.length > 0,
@@ -523,6 +525,17 @@ function TvAppBody({
               />
             )}
 
+            {resumeRow && (
+              <div className="tv-resume-shelf">
+                <TvRow
+                  row={resumeRow}
+                  rowIndex={0}
+                  onSelect={resumeTitle}
+                  progressById={progressById}
+                />
+              </div>
+            )}
+
             {hasBrandCollections && (
               <TvBrandCarousel brands={brandCollections} selected={activeBrand?.id ?? null} onChange={setHomeBrand} />
             )}
@@ -583,17 +596,16 @@ function TvAppBody({
                   </button>
                 </div>
               )}
-              {displayRows.map((row, i) => (
+              {displayRows.map((row, i) => row === resumeRow ? null : (
                 <TvRow
                   key={row.id}
                   row={row}
                   rowIndex={i}
-                  onSelect={row.id === 'continue-watching' ? resumeTitle : openTitle}
-                  progressById={row.id === 'continue-watching' ? progressById : undefined}
+                  onSelect={openTitle}
                   novoBadgeIds={c.novoBadgeIds}
                   variant={rowVariant}
                   hideTitle={section !== 'home' || Boolean(activeBrand)}
-                  hoverPreview={rowVariant === 'carousel' && row.id !== 'continue-watching'}
+                  hoverPreview={rowVariant === 'carousel'}
                 />
               ))}
               {section === 'search' && !c.query.trim() && (

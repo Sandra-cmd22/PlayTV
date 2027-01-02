@@ -1,8 +1,9 @@
-import { memo, useCallback, useMemo, useRef, type KeyboardEvent, type Ref } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { posterCoverBadges } from '../../lib/posterCoverBadges';
 import {
   backdropForTitulo,
   heroBackdropUrlAlternates,
+  pickBackdropFromRaw,
   posterCardUrlAlternates,
   posterForTituloCard,
 } from '../../lib/mediaImages';
@@ -13,6 +14,7 @@ import { useFocusable } from '../focus/useFocusable';
 import { useMoviePosterSrc } from '../hooks/useMoviePosterSrc';
 import type { TvRow as TvRowModel } from '../lib/rows';
 import type { WatchProgress } from '../play/watchProgress';
+import { IconPlay } from './IconPlay';
 import { TvRowTitle } from './TvRowTitle';
 import { TvSmartImage } from './TvSmartImage';
 
@@ -46,7 +48,8 @@ export const TvRow = memo(function TvRow({
     const el = trackRef.current;
     if (!el) return;
     const step = Math.max(280, Math.round(el.clientWidth * 0.72));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: dir * step, behavior: reduceMotion ? 'instant' : 'smooth' });
   }, []);
 
   const isTopicRow = row.id.startsWith('topic-');
@@ -107,6 +110,36 @@ export const TvRow = memo(function TvRow({
     </section>
   );
 });
+
+function ResumeArt({ item, poster }: { item: AnyTitulo; poster: string }) {
+  const backdrop = pickBackdropFromRaw(item as AnyTitulo & Record<string, unknown>);
+  const [failedBackdrop, setFailedBackdrop] = useState('');
+  const showBackdrop = Boolean(backdrop && backdrop !== failedBackdrop);
+
+  return (
+    <span className={`tv-resume-art${showBackdrop ? '' : ' tv-resume-art--poster'}`} aria-hidden="true">
+      {showBackdrop ? (
+        <img
+          className="tv-resume-art__backdrop"
+          src={backdrop}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailedBackdrop(backdrop)}
+        />
+      ) : (
+        <TvSmartImage
+          src={poster}
+          className="tv-resume-art__poster"
+          fallbackLabel={item.titulo}
+          urlAlternates={posterCardUrlAlternates}
+        />
+      )}
+      <span className="tv-resume-art__play"><IconPlay size={20} /></span>
+    </span>
+  );
+}
 
 const TvPosterCard = memo(function TvPosterCard({
   item,
@@ -271,15 +304,14 @@ const TvPosterCard = memo(function TvPosterCard({
     <button
       ref={f.ref as Ref<HTMLButtonElement>}
       type="button"
-      className={`tv-poster tv-poster--card ${f.className}`.trim()}
+      className={`tv-poster tv-poster--card${progress ? ' tv-poster--resume' : ''} ${f.className}`.trim()}
       onClick={onSelect}
       data-col={index}
       tabIndex={f.tabIndex}
       aria-label={progress ? `Continuar ${ariaLabel}${episodeLabel ? `, ${episodeLabel}` : ''}, ${progressPercent}% assistido` : ariaLabel}
     >
       <span className="tv-poster__stage">
-        {posterArt}
-        {badges}
+        {progress ? <ResumeArt item={item} poster={src || ''} /> : <>{posterArt}{badges}</>}
         {progress && (
           <span className="tv-poster__progress" aria-hidden="true">
             {episodeLabel && <span>{episodeLabel}</span>}

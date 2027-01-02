@@ -47,11 +47,12 @@ export const TvRow = memo(function TvRow({
   }, []);
 
   const isTopicRow = row.id.startsWith('topic-');
+  const topicId = isTopicRow ? row.id.slice('topic-'.length) : undefined;
 
   return (
     <section
       className={`tv-row${isGrid ? ' tv-row--grid' : ''}`}
-      {...(isTopicRow ? { 'data-topic-row': true } : {})}
+      {...(isTopicRow ? { 'data-topic-row': true, 'data-topic-id': topicId } : {})}
       aria-label={row.title}
     >
       {!hideTitle ? <TvRowTitle title={row.title} titleLogo={row.titleLogo} /> : null}

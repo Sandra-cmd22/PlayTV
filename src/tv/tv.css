@@ -867,6 +867,11 @@ body,
   height: clamp(1.9rem, 4.2vw, 2.5rem);
 }
 
+.tv-row[data-topic-id='a24'] .tv-row__title-logo {
+  height: clamp(2rem, 4.5vw, 2.65rem);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
 .tv-detail__suggestions .tv-row__title {
   font-size: 0.68rem;
   font-weight: 600;

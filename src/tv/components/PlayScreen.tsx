@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { driveProxiedMediaUrl } from '../../lib/googleDriveResolve';
-import { probeDrivePlaybackFromUrl } from '../../lib/playbackProbe';
+import {
+  probeDriveMediaProxyReady,
+  probeDrivePlaybackFromUrl,
+} from '../../lib/playbackProbe';
 import { isMediaProxyConfigured } from '../../lib/mediaProxy';
 import { playbackSourceForUrl } from '../../lib/playLinks';
 import {
@@ -98,7 +101,11 @@ export function PlayScreen({
   const [subdlBusy, setSubdlBusy] = useState(false);
   const [subdlError, setSubdlError] = useState('');
   const [playbackWarning, setPlaybackWarning] = useState('');
+  const [driveEmbedFallback, setDriveEmbedFallback] = useState(false);
   const endedHandled = useRef(false);
+
+  const drivePreviewSrc =
+    playback.kind === 'drive' ? playback.previewSrc : null;
 
   const serie = titulo.tipo === 'series' ? (titulo as Serie) : null;
   const playableEpisodes = useMemo(
@@ -134,16 +141,20 @@ export function PlayScreen({
   const remaining = Math.max(0, (dur || 0) - t);
 
   const isDrive = playback.kind === 'drive';
+  const useDrivePlayerEmbed = driveEmbedFallback && Boolean(drivePreviewSrc);
   const videoSrc =
-    playback.kind === 'native'
-      ? playback.src
-      : isDrive && driveProxySrc
-        ? driveProxySrc
-        : null;
+    useDrivePlayerEmbed
+      ? null
+      : playback.kind === 'native'
+        ? playback.src
+        : isDrive && driveProxySrc
+          ? driveProxySrc
+          : null;
 
   const isHtmlVideo = Boolean(videoSrc);
-  const embed =
-    !isHtmlVideo && playback.kind === 'gofile'
+  const embed = useDrivePlayerEmbed
+    ? drivePreviewSrc!
+    : !isHtmlVideo && playback.kind === 'gofile'
       ? playback.embedSrc
       : !isHtmlVideo && (playback.kind === 'embed' || playback.kind === 'external')
         ? playback.src
@@ -184,6 +195,8 @@ export function PlayScreen({
 
   useEffect(() => {
     setError('');
+    setDriveEmbedFallback(false);
+    setPlaybackWarning('');
     setPhase(playback.kind === 'drive' ? 'loading' : 'ready');
   }, [link.url, playback.kind]);
 
@@ -277,7 +290,7 @@ export function PlayScreen({
   }, [audioLinks, link, episode, episodioLinks, onPlayEpisode, onSwitchLink]);
 
   useEffect(() => {
-    if (!isDrive) return;
+    if (!isDrive || useDrivePlayerEmbed) return;
     if (!driveProxySrc) {
       setPhase('error');
       setError(
@@ -290,28 +303,31 @@ export function PlayScreen({
     setError('');
     setPhase('loading');
     const probe = async () => {
-      try {
-        const head = await fetch(driveProxySrc, { method: 'HEAD', mode: 'cors' });
-        const type = head.headers.get('content-type') ?? '';
-        if (!head.ok || type.includes('text/html') || type.includes('application/json')) {
-          if (tryNextPlaybackLink()) return;
-          setPhase('error');
-          setError(
-            head.status === 403
-              ? 'Google Drive recusou o acesso (403). Confirme que o arquivo está como “Qualquer pessoa com o link” e publicou de novo o app (deploy).'
-              : 'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
-          );
-          return;
-        }
+      const head = await probeDriveMediaProxyReady(driveProxySrc);
+      if (head.ok) {
         setPhase('ready');
-      } catch {
-        if (tryNextPlaybackLink()) return;
-        setPhase('error');
-        setError('Não foi possível ligar ao servidor de vídeo.');
+        return;
       }
+      if (tryNextPlaybackLink()) return;
+      setPhase('error');
+      if (head.timedOut) {
+        setError(
+          'O vídeo demorou muito para responder. Com internet lenta isso é normal — tente de novo ou aguarde alguns segundos.',
+        );
+        return;
+      }
+      if (head.status === 403) {
+        setError(
+          'Google Drive recusou o acesso (403). Confirme que o arquivo está como “Qualquer pessoa com o link”.',
+        );
+        return;
+      }
+      setError(
+        'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
+      );
     };
     void probe();
-  }, [isDrive, driveProxySrc, tryNextPlaybackLink]);
+  }, [isDrive, driveProxySrc, tryNextPlaybackLink, useDrivePlayerEmbed]);
 
   const applySubtitleSelection = useCallback(() => {
     const v = videoRef.current;
@@ -378,13 +394,43 @@ export function PlayScreen({
   };
 
   const onVideoError = useCallback(() => {
+    const v = videoRef.current;
+    const code = v?.error?.code;
+    const codecBlocked =
+      code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED ||
+      code === MediaError.MEDIA_ERR_DECODE;
+    if (
+      playback.kind === 'drive' &&
+      drivePreviewSrc &&
+      !driveEmbedFallback &&
+      codecBlocked
+    ) {
+      setDriveEmbedFallback(true);
+      setPhase('ready');
+      setError('');
+      setPlaybackWarning(
+        'O áudio deste MP4 (AC3/DTS) não roda no navegador. Abrimos o player do Google Drive — ative as legendas lá se precisar.',
+      );
+      return;
+    }
     if (tryNextPlaybackLink()) return;
     setPhase('error');
-    setError('Erro ao reproduzir. Tente outro link.');
-  }, [tryNextPlaybackLink]);
+    if (codecBlocked) {
+      setError(
+        'Formato ou áudio não suportado neste navegador. Use um MP4 com H.264 e AAC, ou assista pelo Google Drive.',
+      );
+      return;
+    }
+    setError('Erro ao reproduzir. No menu Áudio, tente outra opção.');
+  }, [
+    tryNextPlaybackLink,
+    playback.kind,
+    drivePreviewSrc,
+    driveEmbedFallback,
+  ]);
 
   const subsActive = activeSubtitleId !== OFF_SUBS;
-  const showVideo = isHtmlVideo && phase !== 'error';
+  const showVideo = isHtmlVideo && phase === 'ready';
   const showChrome = isHtmlVideo && phase === 'ready';
 
   const toggleMenu = (panel: MenuPanel) => {
@@ -441,7 +487,9 @@ export function PlayScreen({
             {playbackWarning}
           </p>
         ) : null}
-        {phase === 'loading' && isDrive ? (
+        {isDrive &&
+        !useDrivePlayerEmbed &&
+        (phase === 'loading' || (phase === 'ready' && !dur && !error)) ? (
           <p className="play-screen__hint">Carregando vídeo…</p>
         ) : null}
         {phase === 'error' ? (
@@ -458,6 +506,7 @@ export function PlayScreen({
             ref={videoRef}
             className="play-screen__video"
             src={videoSrc!}
+            preload="metadata"
             autoPlay
             playsInline
             controls={false}
@@ -503,7 +552,7 @@ export function PlayScreen({
             className="play-screen__embed"
             src={embed}
             title={titulo.titulo}
-            allow="autoplay; fullscreen; encrypted-media"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
           />
         ) : null}

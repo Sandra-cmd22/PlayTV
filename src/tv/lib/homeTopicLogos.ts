@@ -1,6 +1,6 @@
 import { posterUrl, tmdbConfigured, tmdbFetch } from '../../services/tmdb';
 
-const CACHE_KEY = 'playtv_home_topic_logos_v2';
+const CACHE_KEY = 'playtv_home_topic_logos_v4';
 
 /** Paths oficiais TMDB (empresas + JustWatch). */
 const STATIC_LOGOS: Record<string, string> = {
@@ -10,7 +10,8 @@ const STATIC_LOGOS: Record<string, string> = {
   'max-hbo': posterUrl('/fksCUZ9QDWZMUwL2LgMtLckROUN.jpg', 'w300'),
   'apple-tv': posterUrl('/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg', 'w300'),
   paramount: posterUrl('/h5DcR0J2EESLitnhR8xLG1QymTE.jpg', 'w300'),
-  a24: posterUrl('/1ZXsGaFPgrgS6ZZGS37AqD5uU12.png', 'w300'),
+  /** TMDB PNG escuro — versão branca servida em `/public/logos`. */
+  a24: '/logos/a24.png',
 };
 
 /** Atualiza logos de streaming quando a API responder (paths podem mudar). */

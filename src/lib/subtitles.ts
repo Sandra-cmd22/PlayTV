@@ -252,7 +252,7 @@ export async function resolveSubtitleTracks(
     }
   }
 
-  if (titulo.tmdbId) {
+  if (titulo.tmdbId && tracks.length === 0) {
     try {
       const { tracks: subdl } = await fetchSubdlSubtitleTracks(titulo, episode, {
         max: 4,

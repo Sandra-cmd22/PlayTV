@@ -13,10 +13,14 @@ import {
   videoPlaybackLinks,
 } from '../../lib/audioVariant';
 import {
+  fetchSubtitleTextForLegendaUrl,
+  legendaUrlFromTitulo,
   loadSubdlTracksForPlayback,
+  parseVttCues,
   resolveSubtitleTracks,
   subtitleMenuLabel,
   type ResolvedSubtitleTrack,
+  type VttCue,
 } from '../../lib/subtitles';
 import { PlayTrackMenu, PlayTrackRow } from './PlayTrackMenu';
 import type { AnyTitulo, Serie, VideoLink } from '../../types/catalog';
@@ -102,7 +106,15 @@ export function PlayScreen({
   const [subdlError, setSubdlError] = useState('');
   const [playbackWarning, setPlaybackWarning] = useState('');
   const [driveEmbedFallback, setDriveEmbedFallback] = useState(false);
+  const [bottomCues, setBottomCues] = useState<VttCue[]>([]);
+  const [bottomSubOn, setBottomSubOn] = useState(false);
+  const [bottomSubRunning, setBottomSubRunning] = useState(false);
+  const [bottomSubText, setBottomSubText] = useState('');
+  const [bottomSubOffset, setBottomSubOffset] = useState(0);
+  const bottomSubAnchorMs = useRef(0);
   const endedHandled = useRef(false);
+
+  const embedLegendaUrl = useMemo(() => legendaUrlFromTitulo(titulo), [titulo]);
 
   const drivePreviewSrc =
     playback.kind === 'drive' ? playback.previewSrc : null;
@@ -202,8 +214,47 @@ export function PlayScreen({
     setError('');
     setDriveEmbedFallback(false);
     setPlaybackWarning('');
+    setBottomCues([]);
+    setBottomSubOn(false);
+    setBottomSubRunning(false);
+    setBottomSubText('');
+    setBottomSubOffset(0);
     setPhase(playback.kind === 'drive' && !isDriveEmbed ? 'loading' : 'ready');
   }, [link.url, playback.kind, isDriveEmbed]);
+
+  useEffect(() => {
+    if (!isDriveEmbed || !embedLegendaUrl) {
+      setBottomCues([]);
+      setBottomSubOn(false);
+      return;
+    }
+    let cancelled = false;
+    void fetchSubtitleTextForLegendaUrl(embedLegendaUrl).then((raw) => {
+      if (cancelled || !raw?.trim()) return;
+      const cues = parseVttCues(raw);
+      if (!cues.length) return;
+      setBottomCues(cues);
+      setBottomSubOn(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDriveEmbed, embedLegendaUrl, link.url]);
+
+  useEffect(() => {
+    if (!bottomSubRunning || !bottomSubOn || !bottomCues.length) {
+      if (!bottomSubRunning) setBottomSubText('');
+      return undefined;
+    }
+    const tick = () => {
+      const elapsed = (Date.now() - bottomSubAnchorMs.current) / 1000 + bottomSubOffset;
+      const cue = bottomCues.find((c) => elapsed >= c.start && elapsed <= c.end);
+      setBottomSubText(cue?.text ?? '');
+    };
+    tick();
+    const id = window.setInterval(tick, 100);
+    return () => window.clearInterval(id);
+  }, [bottomSubRunning, bottomSubOn, bottomSubOffset, bottomCues]);
 
   useEffect(() => {
     if (isDriveEmbed) {
@@ -462,6 +513,11 @@ export function PlayScreen({
 
   const currentEpIndex = episode ? findEpisodeIndex(playableEpisodes, episode) : -1;
 
+  const startBottomSubs = useCallback(() => {
+    bottomSubAnchorMs.current = Date.now();
+    setBottomSubRunning(true);
+  }, []);
+
   const switchAudioLink = useCallback(
     (target: VideoLink) => {
       if (samePlaybackLink(target, link)) {
@@ -490,7 +546,7 @@ export function PlayScreen({
     >
       <div
         ref={stageRef}
-        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}`}
+        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}${isDriveEmbed && bottomSubOn ? ' play-screen__stage--embed-captions' : ''}`}
         onMouseMove={bumpUi}
         onTouchStart={bumpUi}
         onClick={(e) => {
@@ -577,6 +633,40 @@ export function PlayScreen({
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
           />
+        ) : null}
+
+        {isDriveEmbed && bottomSubOn && bottomCues.length ? (
+          <>
+            <div className="play-screen__caption-toolbar">
+              {!bottomSubRunning ? (
+                <button type="button" className="play-screen__caption-btn" onClick={startBottomSubs}>
+                  Legenda PT
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="play-screen__caption-btn play-screen__caption-btn--ghost"
+                  onClick={() => setBottomSubOffset((o) => o - 0.5)}
+                >
+                  −0,5s
+                </button>
+              )}
+              {bottomSubRunning ? (
+                <button
+                  type="button"
+                  className="play-screen__caption-btn play-screen__caption-btn--ghost"
+                  onClick={() => setBottomSubOffset((o) => o + 0.5)}
+                >
+                  +0,5s
+                </button>
+              ) : null}
+            </div>
+            {bottomSubText ? (
+              <div className="play-screen__caption-bottom" aria-live="polite">
+                <p className="play-screen__caption-bottom__text">{bottomSubText}</p>
+              </div>
+            ) : null}
+          </>
         ) : null}
 
         <div

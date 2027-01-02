@@ -58,6 +58,77 @@ export function srtToVtt(srt: string): string {
   return `WEBVTT\n\n${cues.join('\n\n')}\n`;
 }
 
+export interface VttCue {
+  start: number;
+  end: number;
+  text: string;
+}
+
+function parseVttTimestamp(raw: string): number | null {
+  const t = raw.trim().replace(',', '.');
+  const parts = t.split(':').map((p) => p.trim());
+  if (parts.length === 3) {
+    const h = Number(parts[0]);
+    const m = Number(parts[1]);
+    const [sec, msRaw] = parts[2].split('.');
+    const s = Number(sec);
+    const ms = Number((msRaw ?? '0').padEnd(3, '0'));
+    if ([h, m, s, ms].every((n) => Number.isFinite(n))) return h * 3600 + m * 60 + s + ms / 1000;
+  }
+  if (parts.length === 2) {
+    const m = Number(parts[0]);
+    const [sec, msRaw] = parts[1].split('.');
+    const s = Number(sec);
+    const ms = Number((msRaw ?? '0').padEnd(3, '0'));
+    if ([m, s, ms].every((n) => Number.isFinite(n))) return m * 60 + s + ms / 1000;
+  }
+  return null;
+}
+
+export function parseVttCues(raw: string): VttCue[] {
+  const vtt = raw.trimStart().startsWith('WEBVTT') ? raw : srtToVtt(raw);
+  const normalized = vtt.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const blocks = normalized.split(/\n\n+/);
+  const out: VttCue[] = [];
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((l) => l.trim());
+    if (!lines.length || lines[0].trim() === 'WEBVTT') continue;
+    let i = 0;
+    if (!lines[0].includes('-->')) i = 1;
+    const timeLine = lines[i];
+    if (!timeLine?.includes('-->')) continue;
+    const [a, b] = timeLine.split('-->').map((s) => s.trim());
+    const start = parseVttTimestamp(a ?? '');
+    const end = parseVttTimestamp(b ?? '');
+    if (start == null || end == null) continue;
+    const text = lines
+      .slice(i + 1)
+      .join('\n')
+      .trim()
+      .replace(/<[^>]+>/g, '');
+    if (!text) continue;
+    out.push({ start, end, text });
+  }
+  return out;
+}
+
+export function legendaUrlFromTitulo(titulo: AnyTitulo): string | null {
+  const rec = titulo as AnyTitulo & { legendaUrl?: string; subtitleUrl?: string };
+  const raw = rec.legendaUrl?.trim() || rec.subtitleUrl?.trim() || '';
+  return raw || null;
+}
+
+export async function fetchSubtitleTextForLegendaUrl(url: string): Promise<string | null> {
+  const clean = url.trim();
+  if (!clean) return null;
+  if (clean.startsWith('/')) {
+    const res = await fetch(clean);
+    if (res.ok) return res.text();
+    return null;
+  }
+  return fetchSubtitleTextFromUrl(clean);
+}
+
 function subtitleLangFromLabel(label: string): string {
   if (/english|\(en\)|\ben\b/i.test(label)) return 'en';
   if (/portugu|pt-br|\bpt\b/i.test(label)) return 'pt';

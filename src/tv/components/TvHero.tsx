@@ -57,13 +57,13 @@ export function TvHero({ items, index, onIndexChange, onOpen, onPlay }: Props) {
   if (!items.length || !item) {
     return (
       <section className="tv-hero tv-hero--empty">
-        <img
-          className="tv-hero__bg"
-          src="https://image.tmdb.org/t/p/w1280/xOMo8BRKgzPmqPGJx0iNHVmEDuh.jpg"
-          alt=""
-          aria-hidden
-        />
-        <div className="tv-hero__shade" aria-hidden />
+        <div className="tv-hero__art" aria-hidden="true">
+          <img
+            className="tv-hero__bg"
+            src="https://image.tmdb.org/t/p/w1280/xOMo8BRKgzPmqPGJx0iNHVmEDuh.jpg"
+            alt=""
+          />
+        </div>
         <div className="tv-hero__content">
           <h1 className="tv-hero__title">Play-TV</h1>
           <p className="tv-hero__desc">
@@ -96,13 +96,10 @@ export function TvHero({ items, index, onIndexChange, onOpen, onPlay }: Props) {
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
     >
-      <TvHeroBackdrop
-        item={item}
-        variant="hero"
-        heroUrls={backdropUrls}
-        isActive
-      />
-      <div className="tv-hero__scrim" aria-hidden />
+      <div className="tv-hero__art" aria-hidden="true">
+        <TvHeroBackdrop item={item} variant="hero" heroUrls={backdropUrls} isActive />
+        <div className="tv-hero__scrim" />
+      </div>
       <div className="tv-hero__content">
         {logoUrl && logoUrl !== failedLogo ? (
           <img

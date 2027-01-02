@@ -495,7 +495,6 @@ body,
 
 /* —— Hero (Netflix / Apple TV+: backdrop nítido + scrim equilibrado) —— */
 .tv-hero {
-  --tv-hero-fade-tail: clamp(7rem, 16vw, 14rem);
   position: relative;
   flex: 0 0 auto;
   width: 100%;
@@ -509,6 +508,15 @@ body,
 
 .tv-hero--empty .tv-hero__content {
   max-width: 720px;
+}
+
+.tv-hero__art {
+  --tv-hero-mask: linear-gradient(to bottom, #000 35%, #000b 60%, transparent 100%);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--tv-hero-mask);
+  mask-image: var(--tv-hero-mask);
 }
 
 .tv-hero__bg {
@@ -538,22 +546,6 @@ body,
   z-index: 2;
   pointer-events: none;
   background: var(--tv-cinema-scrim);
-}
-
-.tv-hero::after {
-  position: absolute;
-  inset: 42% 0 calc(-1 * var(--tv-hero-fade-tail));
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(7, 6, 5, 0.62) calc(100% - var(--tv-hero-fade-tail) - 4rem),
-    #070605 calc(100% - var(--tv-hero-fade-tail)),
-    rgba(7, 6, 5, 0.55) calc(100% - var(--tv-hero-fade-tail) * 0.52),
-    transparent 100%
-  );
-  content: '';
 }
 
 .tv-hero:has(.tv-hero__bg--empty) .tv-hero__scrim {
@@ -994,6 +986,12 @@ body,
   position: relative;
   z-index: 1;
   padding: 0.75rem var(--tv-gutter-x) 0;
+}
+
+@media (min-width: 761px) {
+  .tv-hero + :is(.tv-resume-shelf, .tv-brand-carousel, .tv-rows-scroll--home) {
+    margin-top: -1rem;
+  }
 }
 
 @media (min-width: 1200px) {

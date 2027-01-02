@@ -495,6 +495,7 @@ body,
 
 /* —— Hero (Netflix / Apple TV+: backdrop nítido + scrim equilibrado) —— */
 .tv-hero {
+  --tv-hero-fade-tail: clamp(7rem, 16vw, 14rem);
   position: relative;
   flex: 0 0 auto;
   width: 100%;
@@ -502,7 +503,7 @@ body,
   height: 68vh;
   min-height: 460px;
   max-height: 760px;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
 }
 
@@ -539,9 +540,20 @@ body,
   background: var(--tv-cinema-scrim);
 }
 
-.tv-hero__bg,
-.tv-hero__scrim {
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+.tv-hero::after {
+  position: absolute;
+  inset: 42% 0 calc(-1 * var(--tv-hero-fade-tail));
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(7, 6, 5, 0.62) calc(100% - var(--tv-hero-fade-tail) - 4rem),
+    #070605 calc(100% - var(--tv-hero-fade-tail)),
+    rgba(7, 6, 5, 0.55) calc(100% - var(--tv-hero-fade-tail) * 0.52),
+    transparent 100%
+  );
+  content: '';
 }
 
 .tv-hero:has(.tv-hero__bg--empty) .tv-hero__scrim {
@@ -979,6 +991,8 @@ body,
 }
 
 .tv-resume-shelf {
+  position: relative;
+  z-index: 1;
   padding: 0.75rem var(--tv-gutter-x) 0;
 }
 

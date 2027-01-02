@@ -785,6 +785,97 @@ body,
   transform: scaleX(1);
 }
 
+/* —— Coleções por marca —— */
+.tv-brand-carousel {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  padding: 0.75rem var(--tv-gutter-x) 1.1rem;
+}
+
+.tv-brand-carousel__track {
+  display: flex;
+  gap: clamp(0.65rem, 1.2vw, 1rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  padding: 4px;
+}
+
+.tv-brand-card {
+  display: grid;
+  place-items: center;
+  flex: 0 0 clamp(9.25rem, 13vw, 12.25rem);
+  aspect-ratio: 2 / 1;
+  scroll-snap-align: start;
+  border: 1px solid #35343a;
+  border-radius: clamp(0.7rem, 1.2vw, 1.1rem);
+  background: #101013;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.tv-brand-card:hover,
+.tv-brand-card[aria-pressed='true'] {
+  border-color: #adabb6;
+  background: #232228;
+}
+
+.tv-brand-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.tv-brand-carousel .tv-row__track-wrap--carousel .tv-row__arrow {
+  width: 44px;
+  height: 44px;
+}
+
+.tv-brand-carousel .tv-row__track-wrap--carousel .tv-row__arrow:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tv-brand-mark {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(1.3rem, 2.5vw, 2.65rem);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tv-brand-mark--netflix {
+  color: #ff3a43;
+  text-transform: uppercase;
+  font-stretch: condensed;
+  letter-spacing: -0.065em;
+}
+
+.tv-brand-mark--max-hbo { letter-spacing: -0.09em; }
+.tv-brand-mark--max-hbo span { color: #ad91ff; margin-left: 0.12em; font-weight: 700; }
+.tv-brand-mark--pixar { font-family: Georgia, serif; letter-spacing: 0.045em; text-transform: uppercase; }
+.tv-brand-mark--marvel { background: #d9163d; padding: 0.11em 0.15em; text-transform: uppercase; letter-spacing: -0.065em; }
+.tv-brand-mark--star-wars { line-height: 0.75; letter-spacing: -0.075em; }
+.tv-brand-mark--nat-geo {
+  padding-left: 1.8em;
+  font-size: clamp(0.72rem, 1vw, 0.95rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: left;
+}
+.tv-brand-mark--nat-geo i {
+  position: absolute;
+  inset: -0.15em auto -0.15em 0;
+  width: 1.4em;
+  border: 0.2em solid #ffd327;
+}
+.tv-brand-mark--disney { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-style: italic; }
+.tv-brand-mark__image { display: block; width: clamp(3.75rem, 6vw, 5.5rem); height: auto; }
+
 /* —— Rows —— */
 .tv-rows-scroll {
   flex: none;

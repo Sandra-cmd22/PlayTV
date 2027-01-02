@@ -18,6 +18,7 @@ const PlayScreen = lazy(() =>
   import('./components/PlayScreen').then((m) => ({ default: m.PlayScreen })),
 );
 import { TvDetail } from './components/TvDetail';
+import { TvBrandCarousel } from './components/TvBrandCarousel';
 import { TvHero } from './components/TvHero';
 import { TvRow } from './components/TvRow';
 import { TvHeader, type TvNav } from './components/TvHeader';
@@ -40,6 +41,7 @@ import {
   warmHomeTopicTags,
 } from '../lib/tmdbHomeTopics';
 import { refreshHomeStreamingLogos } from './lib/homeTopicLogos';
+import { buildHomeBrandRow, type HomeBrandId } from './lib/homeCuratedRows';
 import {
   buildTvRows,
   generosParaSecao,
@@ -65,6 +67,7 @@ function mapNav(nav: TvNav): 'home' | 'movies' | 'series' | 'favorites' | 'brows
 export default function TvApp() {
   const c = useCatalog();
   const [tvNav, setTvNav] = useState<TvNav>('home');
+  const [homeBrand, setHomeBrand] = useState<HomeBrandId | null>(null);
   const [playingLink, setPlayingLink] = useState<VideoLink | null>(null);
   const [playEpisode, setPlayEpisode] = useState<PlayEpisodeInfo | null>(null);
   const [playEpisodeLinks, setPlayEpisodeLinks] = useState<VideoLink[]>([]);
@@ -145,6 +148,8 @@ export default function TvApp() {
           c={c}
           tvNav={tvNav}
           setTvNav={setTvNav}
+          homeBrand={homeBrand}
+          setHomeBrand={setHomeBrand}
           onStartPlay={(link, episode, episodioLinks) => {
             setPlayingLink(link);
             setPlayEpisode(episode ?? null);
@@ -166,6 +171,8 @@ function TvAppBody({
   c,
   tvNav,
   setTvNav,
+  homeBrand,
+  setHomeBrand,
   onStartPlay,
   onClearPlay,
   closeDetailRef,
@@ -173,6 +180,8 @@ function TvAppBody({
   c: CatalogApi;
   tvNav: TvNav;
   setTvNav: (n: TvNav) => void;
+  homeBrand: HomeBrandId | null;
+  setHomeBrand: (id: HomeBrandId | null) => void;
   onStartPlay: (
     link: VideoLink,
     episode?: PlayEpisodeInfo | null,
@@ -319,12 +328,21 @@ function TvAppBody({
     ];
   }, [section, c.query, searchResults]);
 
-  const displayRows = section === 'search' ? searchRows : rows;
+  const brandRow = useMemo(
+    () => section === 'home' && homeBrand && c.catalog
+      ? buildHomeBrandRow(c.catalog, titulosTv, homeBrand)
+      : undefined,
+    [section, homeBrand, c.catalog, titulosTv, homeTopicsRev],
+  );
+  const displayRows = useMemo(
+    () => section === 'search' ? searchRows : brandRow ? (brandRow.items.length ? [brandRow] : []) : rows,
+    [section, searchRows, brandRow, rows],
+  );
 
   useEffect(() => {
     focus.setBrowseLayout({
       hasHero: section === 'home' && heroItems.length > 0,
-      hasHomeFilter: false,
+      hasHomeFilter: section === 'home',
       hasGenreFilter:
         (tvNav === 'movies' || tvNav === 'series') && generosSecao.length > 0,
       rows: displayRows.map((row, i) => ({
@@ -353,6 +371,7 @@ function TvAppBody({
     c.setSelectedId(null);
     onClearPlay();
     setGeneroSlug(null);
+    setHomeBrand(null);
     if (nav !== 'search') c.setQuery('');
     setTvNav(nav);
     if (focus.enabled) focus.setLastSidebarId(sidebarIdForNav(nav));
@@ -456,6 +475,8 @@ function TvAppBody({
               />
             )}
 
+            {section === 'home' && <TvBrandCarousel selected={homeBrand} onChange={setHomeBrand} />}
+
             {isGridSection && (
               <header className="tv-page-head">
                 <h1 className="tv-page-head__title">
@@ -483,8 +504,12 @@ function TvAppBody({
             )}
 
             <div
+              id={section === 'home' ? 'tv-home-collection' : undefined}
               className={`tv-rows-scroll ${section === 'home' ? 'tv-rows-scroll--home' : 'tv-rows-scroll--grid'}`}
             >
+              {brandRow && !brandRow.items.length && (
+                <p className="tv-empty" role="status">Nenhum título de {brandRow.title} disponível no catálogo.</p>
+              )}
               {displayRows.map((row, i) => (
                 <TvRow
                   key={row.id}

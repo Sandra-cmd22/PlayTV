@@ -1,10 +1,5 @@
 import { isSerieParaUi } from '../../lib/mediaKind';
-import { isA24TmdbId } from '../../lib/a24TmdbIndex';
-import {
-  getTopicTagCacheSnapshot,
-  heuristicTopicTags,
-  topicTagsForTitle,
-} from '../../lib/tmdbHomeTopics';
+import { topicTagsForTitle } from '../../lib/tmdbHomeTopics';
 import type { AnyTitulo, CatalogoCompleto } from '../../types/catalog';
 import { generoSlugFromNome, matchesGenero } from '../../lib/search';
 import { homeTopicLogo } from './homeTopicLogos';
@@ -25,14 +20,23 @@ export interface HomeCuratedTopic {
   limit?: number;
 }
 
-export const HOME_CURATED_TOPICS: HomeCuratedTopic[] = [
-  { id: 'marvel', title: 'Marvel', tag: 'marvel', sort: 'recent-pop' },
-  { id: 'dc', title: 'DC', tag: 'dc', sort: 'recent-pop' },
+export const HOME_BRAND_TOPICS = [
   { id: 'netflix', title: 'Netflix', tag: 'netflix', origTag: 'netflix-orig', sort: 'orig-pop' },
-  { id: 'max-hbo', title: 'HBO', tag: 'max-hbo', origTag: 'max-orig', sort: 'orig-pop' },
+  { id: 'max-hbo', title: 'HBO Max', tag: 'max-hbo', origTag: 'max-orig', sort: 'orig-pop' },
+  { id: 'pixar', title: 'Pixar', tag: 'pixar', sort: 'recent-pop' },
+  { id: 'marvel', title: 'Marvel', tag: 'marvel', sort: 'recent-pop' },
+  { id: 'star-wars', title: 'Star Wars', tag: 'star-wars', sort: 'recent-pop' },
+  { id: 'nat-geo', title: 'National Geographic', tag: 'nat-geo', sort: 'recent-pop' },
+  { id: 'disney', title: 'Disney', tag: 'disney', sort: 'recent-pop' },
+  { id: 'a24', title: 'A24', tag: 'a24', sort: 'rating' },
+] as const satisfies readonly HomeCuratedTopic[];
+
+export type HomeBrandId = (typeof HOME_BRAND_TOPICS)[number]['id'];
+
+export const HOME_CURATED_TOPICS: HomeCuratedTopic[] = [
+  { id: 'dc', title: 'DC', tag: 'dc', sort: 'recent-pop' },
   { id: 'apple-tv', title: 'Apple TV', tag: 'apple-tv', origTag: 'apple-orig', sort: 'orig-pop' },
   { id: 'paramount', title: 'Paramount+', tag: 'paramount', origTag: 'paramount-orig', sort: 'orig-pop' },
-  { id: 'a24', title: 'A24', tag: 'a24', sort: 'rating', minItems: 3 },
   { id: 'aclamados', title: 'Aclamados pela crítica', tag: 'aclamados', sort: 'rating' },
 ];
 
@@ -42,14 +46,9 @@ function mediaTipoUi(t: AnyTitulo, catalog: CatalogoCompleto): 'movie' | 'series
 }
 
 function titleHasTag(t: AnyTitulo, catalog: CatalogoCompleto, tag: string, origTag?: string): boolean {
-  if (tag === 'a24' && isA24TmdbId(t.tmdbId)) return true;
   const tipo = mediaTipoUi(t, catalog) === 'series' ? 'series' : 'movie';
-  const tags = topicTagsForTitle(t, tipo, getTopicTagCacheSnapshot());
-  if (tags.includes(tag)) return true;
-  if (origTag && tags.includes(origTag)) return true;
-  const heur = heuristicTopicTags(t);
-  if (heur.includes(tag)) return true;
-  return false;
+  const tags = topicTagsForTitle(t, tipo);
+  return tags.includes(tag) || (origTag !== undefined && tags.includes(origTag));
 }
 
 function sortTopicItems(items: AnyTitulo[], sort: HomeTopicSort, origTag?: string): AnyTitulo[] {
@@ -57,7 +56,7 @@ function sortTopicItems(items: AnyTitulo[], sort: HomeTopicSort, origTag?: strin
   const tagsOf = (t: AnyTitulo) => {
     if (!tipoCache.has(t.id)) {
       const tipo = t.tipo === 'series' ? 'series' : 'movie';
-      tipoCache.set(t.id, topicTagsForTitle(t, tipo, getTopicTagCacheSnapshot()));
+      tipoCache.set(t.id, topicTagsForTitle(t, tipo));
     }
     return tipoCache.get(t.id)!;
   };
@@ -91,6 +90,22 @@ function sortTopicItems(items: AnyTitulo[], sort: HomeTopicSort, origTag?: strin
   };
 
   return [...items].sort(cmp);
+}
+
+export function buildHomeBrandRow(
+  catalog: CatalogoCompleto,
+  pool: AnyTitulo[],
+  id: HomeBrandId,
+): TvRow | undefined {
+  const topic: HomeCuratedTopic | undefined = HOME_BRAND_TOPICS.find((brand) => brand.id === id);
+  if (!topic) return undefined;
+  const matches = pool.filter((t) => titleHasTag(t, catalog, topic.tag, topic.origTag));
+  const unique = [...new Map(matches.map((t) => [t.id, t])).values()];
+  return {
+    id: `brand-${id}`,
+    title: topic.title,
+    items: sortTopicItems(unique, topic.sort, topic.origTag),
+  };
 }
 
 export function buildHomeCuratedRows(

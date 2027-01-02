@@ -3,7 +3,7 @@ import { normalizeForSearch } from './search';
 import type { AnyTitulo, MediaTipo } from '../types/catalog';
 import { tmdbConfigured } from '../services/tmdb';
 
-const CACHE_KEY = 'playtv_tmdb_topics_v1';
+const CACHE_KEY = 'playtv_tmdb_topics_v2';
 const HIT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MISS_TTL_MS = 12 * 60 * 60 * 1000;
 const CONCURRENCY = 4;
@@ -194,6 +194,11 @@ function classifyTmdbPayload(data: TmdbTopicPayload, providersObj?: TmdbTopicPay
     tags.add('a24');
   }
 
+  if (hasCompanyOrNet({ 3: 1 }, /^pixar/)) tags.add('pixar');
+  if (hasKeyword(/\bstar wars\b/)) tags.add('star-wars');
+  if (hasCompanyOrNet({}, /^national geographic\b/)) tags.add('nat-geo');
+  if (hasCompanyOrNet({}, /^walt disney\b|^disney channel\b/)) tags.add('disney');
+
   if (origLang === 'ko' || origCountries.includes('KR') || prodCountries.includes('KR')) {
     tags.add('coreia');
   }
@@ -246,6 +251,20 @@ export function heuristicTopicTags(t: AnyTitulo): string[] {
   if (marvel.test(hay)) tags.add('marvel');
   if (dc.test(hay)) tags.add('dc');
   if (/\ba24\b/.test(hay) || isA24TmdbId(t.tmdbId)) tags.add('a24');
+  const titles = [t.titulo, t.tituloOriginal ?? ''].map(normalizeText);
+  const matchesTitle = (pattern: RegExp) => titles.some((title) => pattern.test(title));
+  if (matchesTitle(/^(stranger things|wandinha|wednesday|round 6|squid game|dark|the crown|la casa de papel|money heist|the irishman|o irlandes|klaus|roma|pinocchio de guillermo del toro|guillermo del toro s pinocchio)$/)) {
+    tags.add('netflix');
+    tags.add('netflix-orig');
+  }
+  if (matchesTitle(/^(game of thrones|a guerra dos tronos|house of the dragon|a casa do dragao|the last of us|succession|euphoria|the sopranos|familia soprano|the wire|a escuta|chernobyl|true detective|the white lotus|the penguin|pinguim)$/)) {
+    tags.add('max-hbo');
+    tags.add('max-orig');
+  }
+  if (matchesTitle(/^(toy story\b|carros(?: [23])?$|cars(?: [23])?$|monstros s a$|monsters inc$|universidade monstros$|monsters university$|procurando (nemo|dory)$|finding (nemo|dory)$|ratatouille$|divertida mente(?: 2)?$|inside out(?: 2)?$|os incriveis(?: 2)?$|(?:the )?incredibles(?: 2)?$|wall e$|elementos$|elemental$|viva a vida e uma festa$|coco$|up altas aventuras$)/)) tags.add('pixar');
+  if (matchesTitle(/^(star wars\b|guerra nas estrelas\b|(?:the )?mandalorian$|andor$|obi wan kenobi$|(?:rogue one|solo|han solo)\b.*star wars)/)) tags.add('star-wars');
+  if (matchesTitle(/^(national geographic\b|free solo$|the rescue$|fire of love$|fogo de amor$|jane$|one strange rock$|planeta hostil$|hostile planet$)/)) tags.add('nat-geo');
+  if (matchesTitle(/^(frozen\b|moana\b|encanto$|zootopia\b|o rei leao\b|the lion king\b|a pequena sereia\b|the little mermaid\b|a bela e a fera\b|beauty and the beast\b|lilo e stitch\b|lilo and stitch\b|mulan\b|aladdin\b|enrolados$|tangled$|piratas do caribe\b|pirates of the caribbean\b)/)) tags.add('disney');
   const nota = t.nota ?? 0;
   if (nota >= 7.5) tags.add('aclamados');
   return [...tags];

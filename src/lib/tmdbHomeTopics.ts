@@ -29,6 +29,16 @@ const A24_COMPANY_IDS: Record<number, 1> = { 41077: 1 };
 // Originais confirmados pelo ID e tipo do TMDB, sem confundir títulos homônimos.
 const VERIFIED_TOPIC_TAGS: Readonly<Record<string, readonly string[]>> = {
   'series:291507': ['netflix', 'netflix-orig'], // O Corpo (The Body, 2026)
+  'series:250307': ['max-hbo', 'max-orig'], // The Pitt
+  'series:224372': ['max-hbo', 'max-orig'], // O Cavaleiro dos Sete Reinos
+  'series:273240': ['prime-video', 'prime-orig'], // Off Campus: Amores Improváveis
+  'series:288673': ['prime-video', 'prime-orig'], // Carrie, a Estranha (série)
+};
+
+// Disponibilidade por assinatura no Brasil, usada só enquanto o TMDB não responder.
+const BR_PROVIDER_FALLBACK: Readonly<Record<string, readonly string[]>> = {
+  'movie:939243': ['paramount'], // Sonic 3: O Filme
+  'movie:1100782': ['paramount'], // Sorria 2
 };
 
 type CacheEntry = { t: number; tags: string[]; r?: number; pop?: number; miss?: boolean };
@@ -308,7 +318,7 @@ export function topicTagsForTitle(
       if (isA24TmdbId(t.tmdbId)) tags.add('a24');
       return [...tags];
     }
-    if (verifiedTags.length) return [...new Set([...heuristicTopicTags(t), ...verifiedTags])];
+    return [...new Set([...heuristicTopicTags(t), ...verifiedTags, ...(BR_PROVIDER_FALLBACK[key] ?? [])])];
   }
   return heuristicTopicTags(t);
 }

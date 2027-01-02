@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CatalogoCompleto, Filme } from '../../types/catalog';
+import type { CatalogoCompleto, Filme, Serie } from '../../types/catalog';
 import { buildHomeBrandCollections, buildHomeCuratedRows, HOME_BRAND_TOPICS } from './homeCuratedRows';
 
 function movie(id: string, titulo: string, ano = 2024): Filme {
@@ -14,6 +14,17 @@ const catalog: CatalogoCompleto = {
 };
 
 describe('coleções da home', () => {
+  it('abre HBO Max, Prime Video e Paramount+ com títulos do catálogo mesmo sem cache do TMDB', () => {
+    const hbo: Serie = { ...movie('hbo', 'The Pitt'), tipo: 'series', tmdbId: 250307, temporadas: [] };
+    const prime: Serie = { ...movie('prime', 'Off Campus'), tipo: 'series', tmdbId: 273240, temporadas: [] };
+    const paramount = { ...movie('paramount', 'Sonic 3: O Filme'), tmdbId: 939243 };
+    const filledCatalog = { ...catalog, series: [hbo, prime], filmes: [paramount] };
+    const collections = buildHomeBrandCollections(filledCatalog, [paramount, hbo, prime]);
+    expect(collections.map(({ id, row }) => [id, row.items[0].id])).toEqual([
+      ['max-hbo', hbo.id], ['prime-video', prime.id], ['paramount', paramount.id],
+    ]);
+  });
+
   it('exibe somente marcas com títulos, mesmo quando há um único título, sem duplicá-los', () => {
     const marvel = movie('m', 'Vingadores');
     const pixar = movie('p', 'Toy Story 4');

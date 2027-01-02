@@ -23,11 +23,11 @@ export interface HomeCuratedTopic {
 export const HOME_BRAND_TOPICS = [
   { id: 'netflix', title: 'Netflix', tag: 'netflix', origTag: 'netflix-orig', sort: 'orig-pop' },
   { id: 'max-hbo', title: 'HBO Max', tag: 'max-hbo', origTag: 'max-orig', sort: 'orig-pop' },
+  { id: 'prime-video', title: 'Prime Video', tag: 'prime-video', origTag: 'prime-orig', sort: 'orig-pop' },
+  { id: 'paramount', title: 'Paramount+', tag: 'paramount', origTag: 'paramount-orig', sort: 'orig-pop' },
   { id: 'pixar', title: 'Pixar', tag: 'pixar', sort: 'recent-pop' },
   { id: 'marvel', title: 'Marvel', tag: 'marvel', sort: 'recent-pop' },
   { id: 'dc', title: 'DC', tag: 'dc', sort: 'recent-pop' },
-  { id: 'paramount', title: 'Paramount+', tag: 'paramount', origTag: 'paramount-orig', sort: 'orig-pop' },
-  { id: 'prime-video', title: 'Prime Video', tag: 'prime-video', origTag: 'prime-orig', sort: 'orig-pop' },
   { id: 'apple-tv', title: 'Apple TV', tag: 'apple-tv', origTag: 'apple-orig', sort: 'orig-pop' },
   { id: 'star-wars', title: 'Star Wars', tag: 'star-wars', sort: 'recent-pop' },
   { id: 'nat-geo', title: 'National Geographic', tag: 'nat-geo', sort: 'recent-pop' },

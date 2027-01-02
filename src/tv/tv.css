@@ -34,7 +34,8 @@
       rgba(9, 9, 11, 0.2) 40%,
       transparent 58%
     );
-  --tv-cinema-scrim: var(--tv-detail-cinema-scrim);
+  --tv-cinema-scrim: linear-gradient(to bottom, transparent 52%, rgba(9, 9, 11, 0.26) 76%, rgba(9, 9, 11, 0.72)),
+    linear-gradient(to right, rgba(9, 9, 11, 0.92), rgba(9, 9, 11, 0.58) 24%, transparent 62%);
 }
 
 *,
@@ -511,9 +512,10 @@ body,
 }
 
 .tv-hero__art {
-  --tv-hero-mask: linear-gradient(to bottom, #000 35%, #000b 60%, transparent 100%);
+  --tv-hero-bleed: clamp(9rem, 15vw, 16rem);
+  --tv-hero-mask: linear-gradient(to bottom, #000 46%, #000c 72%, #0005 90%, transparent 100%);
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(-1 * var(--tv-hero-bleed));
   pointer-events: none;
   -webkit-mask-image: var(--tv-hero-mask);
   mask-image: var(--tv-hero-mask);

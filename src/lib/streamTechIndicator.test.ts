@@ -4,6 +4,7 @@ import {
   formatLabelFromContentType,
   formatMediaSizeLabel,
   formatResolutionLabel,
+  formatVideoQualityLabel,
   streamTechDetailLine,
   totalBytesFromResponseHeaders,
 } from './streamTechIndicator';
@@ -67,5 +68,13 @@ describe('formatMediaSizeLabel', () => {
 describe('formatResolutionLabel', () => {
   it('retorna Não informado sem dimensões', () => {
     expect(formatResolutionLabel(0, 1080)).toBe('Não informado');
+  });
+});
+
+describe('formatVideoQualityLabel', () => {
+  it('mapeia alturas comuns', () => {
+    expect(formatVideoQualityLabel(1080, 1920)).toBe('1080p');
+    expect(formatVideoQualityLabel(720, 1280)).toBe('720p');
+    expect(formatVideoQualityLabel(2160, 3840)).toBe('4K');
   });
 });

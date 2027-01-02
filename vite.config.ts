@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig, loadEnv } from 'vite'
+import { upstreamRangeForDrive } from './worker/driveRange.ts'
 
 const SW_TEMPLATE = join(process.cwd(), 'src/sw/sw.template.js')
 
@@ -39,10 +40,17 @@ async function pipeDriveMedia(
     'User-Agent': DRIVE_UA,
     Accept: '*/*',
   };
-  const range = req.headers.range;
-  if (typeof range === 'string') headers.Range = range;
+  const method = req.method === 'HEAD' ? 'HEAD' : 'GET';
+  const rangeHeader =
+    typeof req.headers.range === 'string' ? req.headers.range : null;
+  const normalized = upstreamRangeForDrive(method, rangeHeader);
+  if (normalized) headers.Range = normalized;
 
-  const upstream = await fetch(streamUrl, { headers, redirect: 'follow' });
+  const upstream = await fetch(streamUrl, {
+    headers,
+    redirect: 'follow',
+    method: method === 'HEAD' ? 'HEAD' : 'GET',
+  });
   const ctype = upstream.headers.get('content-type') ?? '';
 
   if (!upstream.ok || ctype.includes('text/html')) {

@@ -37,7 +37,10 @@ describe('classifyPlaybackFailure', () => {
   it('SRC_NOT_SUPPORTED com MKV sugere fallback com evidência', () => {
     const f = classifyPlaybackFailure({
       mediaErrorCode: HTML_MEDIA_ERR_SRC_NOT_SUPPORTED,
-      assessment: mkvAssessment,
+      assessment: {
+        ...mkvAssessment,
+        containerLikelyPlayable: false,
+      },
     });
     expect(f.category).toBe('format_unsupported');
     expect(f.suggestGoogleFallback).toBe(true);

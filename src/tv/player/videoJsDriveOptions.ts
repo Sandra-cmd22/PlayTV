@@ -1,7 +1,5 @@
 /** Opções padrão do Video.js 8 para stream Drive (barra completa, skip 10s). */
-export const PLAYTV_PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
-
-export function buildVideoJsDriveOptions(src: string) {
+export function buildVideoJsDriveOptions(src: string, sourceType = 'video/mp4') {
   return {
     autoplay: 'muted' as const,
     controls: true,
@@ -11,12 +9,12 @@ export function buildVideoJsDriveOptions(src: string) {
     responsive: false,
     playsinline: true,
     inactivityTimeout: 4200,
-    playbackRates: [...PLAYTV_PLAYBACK_RATES],
+    experimentalSvgIcons: true,
     userActions: {
       click: true,
       doubleClick: true,
     },
-    sources: [{ src, type: 'video/mp4' }],
+    sources: [{ src, type: sourceType }],
     html5: {
       nativeVideoTracks: true,
       nativeAudioTracks: true,
@@ -37,7 +35,6 @@ export function buildVideoJsDriveOptions(src: string) {
         'timeDivider',
         'durationDisplay',
         'progressControl',
-        'subsCapsButton',
         'playTvSettingsMenuButton',
         'pictureInPictureToggle',
         'fullscreenToggle',

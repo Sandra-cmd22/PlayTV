@@ -85,6 +85,21 @@ export function formatResolutionLabel(width: number | null, height: number | nul
   return 'Não informado';
 }
 
+/** Rótulo amigável da altura do arquivo (ex.: 1080p, 720p) — usa a resolução do stream original. */
+export function formatVideoQualityLabel(height: number | null, width: number | null = null): string {
+  const h = height && height > 0 ? height : null;
+  const w = width && width > 0 ? width : null;
+  if (!h && !w) return 'Desconhecida';
+  const byHeight = h ?? 0;
+  if (byHeight >= 2160 || (w && w >= 3840)) return '4K';
+  if (byHeight >= 1440) return '1440p';
+  if (byHeight >= 1080 || (w && w >= 1900)) return '1080p';
+  if (byHeight >= 720 || (w && w >= 1200)) return '720p';
+  if (byHeight >= 480) return '480p';
+  if (h) return `${h}p`;
+  return 'Desconhecida';
+}
+
 export function streamTechTitle(mode: StreamTechMode): string {
   return mode === 'google' ? 'Player Google Drive' : 'Stream original';
 }

@@ -1,3 +1,4 @@
+import { upstreamRangeForDrive } from './driveRange';
 import { handleSubdlDownload, handleSubdlSearch } from './subdlProxy';
 
 /**
@@ -80,10 +81,8 @@ async function fetchUpstream(
     'User-Agent': DRIVE_UA,
     Accept: '*/*',
   };
-  const range = request.headers.get('Range');
-  const method = request.method === 'HEAD' ? 'GET' : request.method;
+  const range = upstreamRangeForDrive(request.method, request.headers.get('Range'));
   if (range) headers.Range = range;
-  else if (method === 'GET' && request.method === 'HEAD') headers.Range = 'bytes=0-0';
 
   return fetch(streamUrl, { headers, redirect: 'follow' });
 }

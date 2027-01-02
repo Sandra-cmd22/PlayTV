@@ -1,4 +1,6 @@
 import type Player from 'video.js/dist/types/player';
+import type { PlaybackQualityMenuOption } from './playbackQualityOptions';
+import type { PlayTvSubtitleColor, PlayTvSubtitleSize } from './playTvSubtitleStyle';
 
 export interface PlayTvMenuEntry {
   id: string;
@@ -6,45 +8,65 @@ export interface PlayTvMenuEntry {
   selected: boolean;
 }
 
-export interface PlayTvPlaybackRateEntry {
-  rate: number;
+export interface PlayTvAppearanceEntry<T extends string = string> {
+  id: T;
   label: string;
   selected: boolean;
 }
 
 export interface PlayTvMenusConfig {
-  playbackRates: PlayTvPlaybackRateEntry[];
-  audios: PlayTvMenuEntry[];
+  qualities: PlaybackQualityMenuOption[];
   subtitles: PlayTvMenuEntry[];
-  onPlaybackRate: (rate: number) => void;
-  onAudio: (id: string) => void;
+  showSubtitlesSection: boolean;
+  showSubtitleAppearance: boolean;
+  subdlAvailable: boolean;
+  subdlBusy: boolean;
+  subtitleSizes: PlayTvAppearanceEntry<PlayTvSubtitleSize>[];
+  subtitleColors: PlayTvAppearanceEntry<PlayTvSubtitleColor>[];
+  onQuality: (id: string) => void;
   onSubtitle: (id: string) => void;
+  onSubtitleSize: (size: PlayTvSubtitleSize) => void;
+  onSubtitleColor: (color: PlayTvSubtitleColor) => void;
+  onFetchSubdl?: () => void;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type VideoJsApi = any;
 
 const EMPTY_MENUS: PlayTvMenusConfig = {
-  playbackRates: [{ rate: 1, label: '1x', selected: true }],
-  audios: [],
-  subtitles: [{ id: '__off', label: 'Desativadas', selected: true }],
-  onPlaybackRate: () => {},
-  onAudio: () => {},
+  qualities: [{ id: '_', label: 'Detectando…', selected: true, selectable: false }],
+  subtitles: [],
+  showSubtitlesSection: false,
+  showSubtitleAppearance: false,
+  subdlAvailable: false,
+  subdlBusy: false,
+  subtitleSizes: [],
+  subtitleColors: [],
+  onQuality: () => {},
   onSubtitle: () => {},
+  onSubtitleSize: () => {},
+  onSubtitleColor: () => {},
 };
 
 export function getPlayTvMenus(player: Player): PlayTvMenusConfig {
   return (player as Player & { playTvMenus?: PlayTvMenusConfig }).playTvMenus ?? EMPTY_MENUS;
 }
 
+function settingsMenuButtonFromControlBar(controlBar: {
+  getChild?: (name: string) => { update?: () => void } | undefined;
+} | undefined) {
+  if (!controlBar?.getChild) return undefined;
+  return (
+    controlBar.getChild('PlayTvSettingsMenuButton') ||
+    controlBar.getChild('playtvsettingsmenubutton')
+  );
+}
+
 export function setPlayTvMenus(player: Player, config: PlayTvMenusConfig): void {
   (player as Player & { playTvMenus?: PlayTvMenusConfig }).playTvMenus = config;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const controlBar = player.getChild('controlBar') as any;
-  const settings = controlBar?.getChild?.('playTvSettingsMenuButton');
-  settings?.update?.();
-  const subs = controlBar?.getChild?.('subsCapsButton');
-  subs?.update?.();
+  settingsMenuButtonFromControlBar(controlBar)?.update?.();
 }
 
 export function registerPlayTvVideoJsMenus(videojs: VideoJsApi): void {
@@ -56,9 +78,16 @@ export function registerPlayTvVideoJsMenus(videojs: VideoJsApi): void {
 
   class PlayTvSettingsMenuButton extends MenuButton {
     constructor(player: Player, options: Record<string, unknown>) {
-      super(player, options);
+      super(player, {
+        ...options,
+        className: 'vjs-playtv-settings-button',
+      });
       this.setIcon('cog');
       this.controlText('Configurações');
+    }
+
+    buildCSSClass() {
+      return `vjs-playtv-settings-button ${super.buildCSSClass()}`;
     }
 
     createItems() {
@@ -76,48 +105,80 @@ export function registerPlayTvVideoJsMenus(videojs: VideoJsApi): void {
         );
       };
 
-      addHeading('Reprodução');
-      for (const entry of config.playbackRates) {
+      const addOption = (opts: {
+        label: string;
+        selected: boolean;
+        selectable: boolean;
+        className?: string;
+        onPick: () => void;
+      }) => {
         items.push(
           new MenuItem(this.player_, {
-            label: entry.label,
-            selectable: true,
-            selected: entry.selected,
+            label: opts.label,
+            selectable: opts.selectable,
+            selected: opts.selected,
             multiSelectable: false,
-            click: () => config.onPlaybackRate(entry.rate),
+            className: opts.className ?? 'vjs-playtv-menu-option',
+            click: () => {
+              if (opts.selectable) opts.onPick();
+            },
           }),
         );
+      };
+
+      addHeading('Vídeo');
+      for (const entry of config.qualities) {
+        addOption({
+          label: entry.label,
+          selected: entry.selected,
+          selectable: entry.selectable,
+          className: entry.selectable ? 'vjs-playtv-menu-option' : 'vjs-playtv-menu-static',
+          onPick: () => config.onQuality(entry.id),
+        });
       }
 
-      if (config.audios.length) {
-        addHeading('Áudio');
-        for (const entry of config.audios) {
-          items.push(
-            new MenuItem(this.player_, {
-              label: entry.label,
-              selectable: true,
-              selected: entry.selected,
-              multiSelectable: false,
-              click: () => config.onAudio(entry.id),
-            }),
-          );
+      if (config.showSubtitlesSection) {
+        addHeading('Legendas');
+        for (const entry of config.subtitles) {
+          addOption({
+            label: entry.label,
+            selected: entry.selected,
+            selectable: true,
+            onPick: () => config.onSubtitle(entry.id),
+          });
         }
-      }
 
-      addHeading('Legendas');
-      const subs = config.subtitles.length
-        ? config.subtitles
-        : [{ id: '__off', label: 'Desativadas', selected: true }];
-      for (const entry of subs) {
-        items.push(
-          new MenuItem(this.player_, {
-            label: entry.label,
-            selectable: true,
-            selected: entry.selected,
-            multiSelectable: false,
-            click: () => config.onSubtitle(entry.id),
-          }),
-        );
+        if (config.subdlAvailable) {
+          addOption({
+            label: config.subdlBusy ? 'Buscando legendas online…' : 'Buscar legendas (SubDL)',
+            selected: false,
+            selectable: !config.subdlBusy,
+            className: 'vjs-playtv-menu-option vjs-playtv-menu-action',
+            onPick: () => config.onFetchSubdl?.(),
+          });
+        }
+
+        if (config.showSubtitleAppearance) {
+          addHeading('Tamanho da legenda');
+          for (const entry of config.subtitleSizes) {
+            addOption({
+              label: entry.label,
+              selected: entry.selected,
+              selectable: true,
+              onPick: () => config.onSubtitleSize(entry.id),
+            });
+          }
+
+          addHeading('Cor da legenda');
+          for (const entry of config.subtitleColors) {
+            addOption({
+              label: entry.label,
+              selected: entry.selected,
+              selectable: true,
+              onPick: () => config.onSubtitleColor(entry.id),
+            });
+          }
+        }
       }
 
       return items;

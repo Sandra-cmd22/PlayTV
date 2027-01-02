@@ -20,6 +20,8 @@ interface Props {
   onPlayerReady?: (player: Player | null) => void;
   onTextTrackModeChange?: () => void;
   playTvMenus?: PlayTvMenusConfig;
+  wrapClassName?: string;
+  sourceType?: string;
   videoRef?: React.RefObject<HTMLVideoElement | null>;
 }
 
@@ -42,6 +44,8 @@ export function VideoJsDriveVideo({
   onPlayerReady,
   onTextTrackModeChange,
   playTvMenus,
+  wrapClassName = '',
+  sourceType = 'video/mp4',
   videoRef: externalVideoRef,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,6 +91,7 @@ export function VideoJsDriveVideo({
       const videoEl = document.createElement('video');
       videoEl.className = 'video-js vjs-big-play-centered play-screen__vjs-video';
       videoEl.setAttribute('playsinline', 'true');
+      videoEl.crossOrigin = 'anonymous';
       containerRef.current.appendChild(videoEl);
       videoElRef.current = videoEl;
       setExternalVideoRef(externalVideoRef, videoEl);
@@ -103,7 +108,7 @@ export function VideoJsDriveVideo({
       const prev = videojs.getPlayer(videoEl);
       if (prev && !prev.isDisposed()) prev.dispose();
 
-      player = videojs(videoEl, buildVideoJsDriveOptions(src));
+      player = videojs(videoEl, buildVideoJsDriveOptions(src, sourceType));
       playerInstanceRef.current = player;
 
       const syncSubs = () => {
@@ -124,12 +129,16 @@ export function VideoJsDriveVideo({
         syncSubs();
       });
 
-      const onMeta = () => {
+      const emitStreamInfo = () => {
         onStreamInfoRef.current?.({
           width: videoEl.videoWidth,
           height: videoEl.videoHeight,
           duration: player?.duration() ?? 0,
         });
+      };
+
+      const onMeta = () => {
+        emitStreamInfo();
         syncSubs();
       };
 
@@ -148,6 +157,8 @@ export function VideoJsDriveVideo({
       };
 
       player.on('loadedmetadata', onMeta);
+      player.on('loadeddata', emitStreamInfo);
+      player.on('resize', emitStreamInfo);
       player.on('error', () => {
         const mediaCode = videoEl.error?.code;
         onErrorRef.current?.({ mediaErrorCode: mediaCode });
@@ -171,7 +182,7 @@ export function VideoJsDriveVideo({
       container.replaceChildren();
       setExternalVideoRef(externalVideoRef, null);
     };
-  }, [src, trackKey, externalVideoRef, subtitleOffId]);
+  }, [src, sourceType, trackKey, externalVideoRef, subtitleOffId]);
 
   useEffect(() => {
     activeSubtitleIdRef.current = activeSubtitleId;
@@ -197,6 +208,10 @@ export function VideoJsDriveVideo({
   }, [playTvMenus]);
 
   return (
-    <div ref={containerRef} className="play-screen__vjs-wrap" data-vjs-player />
+    <div
+      ref={containerRef}
+      className={`play-screen__vjs-wrap${wrapClassName ? ` ${wrapClassName}` : ''}`}
+      data-vjs-player
+    />
   );
 }

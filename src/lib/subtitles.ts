@@ -2,7 +2,7 @@ import { driveFileUrlInFolder } from './driveFolderEmbed';
 import { parseGoogleDriveFileId, parseGoogleDriveResourceKey } from './hosting';
 import { buildDriveProxyUrl } from './mediaProxy';
 import { resolveGoogleDriveStreamUrl } from './googleDriveResolve';
-import { fetchSubdlSubtitleTracks } from '../services/subdl';
+import { fetchSubdlSubtitleTracks, isSubdlReachable } from '../services/subdl';
 import type { AnyTitulo, VideoLink } from '../types/catalog';
 import type { PlayEpisodeInfo } from '../tv/play/types';
 
@@ -323,10 +323,10 @@ export async function resolveSubtitleTracks(
     }
   }
 
-  if (titulo.tmdbId && tracks.length === 0) {
+  if (titulo.tmdbId && isSubdlReachable()) {
     try {
       const { tracks: subdl } = await fetchSubdlSubtitleTracks(titulo, episode, {
-        max: 4,
+        max: 6,
         portugueseBrOnly: true,
       });
       for (const tr of subdl) {

@@ -228,8 +228,7 @@ function hasStrongCodecEvidence(assessment: PlaybackCompatibilityAssessment | nu
   return (
     assessment.videoDecoding === 'unsupported' ||
     assessment.audioDecoding === 'unsupported' ||
-    assessment.containerLikelyPlayable === false ||
-    Boolean(assessment.preventiveWarning)
+    assessment.containerLikelyPlayable === false
   );
 }
 
@@ -266,7 +265,10 @@ export function classifyPlaybackFailure(params: {
   const containerBlocked = assessment?.containerLikelyPlayable === false;
 
   if (code === HTML_MEDIA_ERR_SRC_NOT_SUPPORTED) {
-    if (strongEvidence || containerBlocked) {
+    const mkvLike =
+      assessment?.hints.container === 'mkv' ||
+      assessment?.hints.contentType?.includes('matroska');
+    if (strongEvidence || containerBlocked || mkvLike) {
       return {
         category: 'format_unsupported',
         title: 'Formato não suportado neste navegador',

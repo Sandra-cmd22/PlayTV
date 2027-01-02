@@ -14,14 +14,30 @@ import {
   driveStreamFormatLabel,
   probeDriveMediaProxyReady,
   probeDriveStreamTechFromProxyUrl,
+  videoMimeTypeFromProbe,
 } from '../../lib/playbackProbe';
+import { isSubdlReachable } from '../../services/subdl';
 import {
   emptyStreamTechDisplay,
   type StreamTechDisplay,
 } from '../../lib/streamTechIndicator';
 import { applyPlayTvSubtitlesToVideo } from '../player/applyPlayTvSubtitles';
 import type { PlayTvMenusConfig } from '../player/playTvVideoJsMenus';
-import { PLAYTV_PLAYBACK_RATES } from '../player/videoJsDriveOptions';
+import {
+  buildPlaybackQualityMenuOptions,
+  detectedQualityLabel,
+} from '../player/playbackQualityOptions';
+import {
+  PLAYTV_SUBTITLE_COLORS,
+  PLAYTV_SUBTITLE_SIZES,
+  playTvSubtitleWrapClassName,
+  readSubtitleColor,
+  readSubtitleSize,
+  saveSubtitleColor,
+  saveSubtitleSize,
+  type PlayTvSubtitleColor,
+  type PlayTvSubtitleSize,
+} from '../player/playTvSubtitleStyle';
 import { isMediaProxyConfigured } from '../../lib/mediaProxy';
 import { playbackSourceForUrl } from '../../lib/playLinks';
 import {
@@ -59,7 +75,6 @@ import {
   IconSubtitles,
 } from './PlayerIcons';
 import { PlaybackFailurePanel } from './PlaybackFailurePanel';
-import { StreamTechBadge } from './StreamTechBadge';
 import { VideoJsDriveVideo } from './VideoJsDriveVideo';
 import '../player.css';
 
@@ -130,7 +145,9 @@ export function PlayScreen({
   const [streamTech, setStreamTech] = useState<StreamTechDisplay>(() =>
     emptyStreamTechDisplay('original'),
   );
-  const [vjsPlaybackRate, setVjsPlaybackRate] = useState(1);
+  const [driveSourceMime, setDriveSourceMime] = useState('video/mp4');
+  const [subtitleSize, setSubtitleSize] = useState<PlayTvSubtitleSize>(() => readSubtitleSize());
+  const [subtitleColor, setSubtitleColor] = useState<PlayTvSubtitleColor>(() => readSubtitleColor());
   const [driveEmbedFallback, setDriveEmbedFallback] = useState(false);
   const [playbackFailure, setPlaybackFailure] = useState<ClassifiedPlaybackFailure | null>(null);
   const [mediaHints, setMediaHints] = useState<PlaybackMediaHints>({});
@@ -268,7 +285,6 @@ export function PlayScreen({
         playback.kind === 'embed' ? 'google' : 'original',
       ),
     );
-    setVjsPlaybackRate(1);
     setBottomCues([]);
     setBottomSubOn(false);
     setBottomSubRunning(false);
@@ -372,6 +388,7 @@ export function PlayScreen({
       if (cancelled) return;
       playbackAssessmentRef.current = assessment;
       setMediaHints(assessment.hints);
+      setDriveSourceMime(videoMimeTypeFromProbe(probe));
       if (assessment.preventiveWarning) {
         setPlaybackWarning(assessment.preventiveWarning);
       }
@@ -491,6 +508,18 @@ export function PlayScreen({
         setError(failure.message);
         return;
       }
+      if (head.status === 502 && head.contentType.includes('json')) {
+        const failure: ClassifiedPlaybackFailure = {
+          category: 'drive_access',
+          title: 'Falha no proxy de streaming',
+          message:
+            'O proxy não conseguiu ler o arquivo no Drive (resposta inválida). Aguarde alguns segundos e tente de novo.',
+          suggestGoogleFallback: false,
+        };
+        setPlaybackFailure(failure);
+        setError(failure.message);
+        return;
+      }
       const failure: ClassifiedPlaybackFailure = {
         category: 'drive_access',
         title: 'Vídeo indisponível',
@@ -594,20 +623,11 @@ export function PlayScreen({
 
       captureResumeTime();
 
-      const mayAutoSwitch =
-        !autoErrorLinkSwitchDoneRef.current &&
-        classified.category !== 'network' &&
-        classified.category !== 'drive_access';
-      if (mayAutoSwitch) {
-        autoErrorLinkSwitchDoneRef.current = true;
-        if (tryNextPlaybackLink()) return;
-      }
-
       setPlaybackFailure(classified);
       setPhase('error');
       setError(classified.message);
     },
-    [tryNextPlaybackLink, captureResumeTime],
+    [captureResumeTime],
   );
 
   const switchToDriveEmbedFallback = useCallback(() => {
@@ -668,14 +688,6 @@ export function PlayScreen({
 
   const handleVjsPlayerReady = useCallback((player: Player | null) => {
     vjsPlayerRef.current = player;
-    if (!player) {
-      setVjsPlaybackRate(1);
-      return;
-    }
-    setVjsPlaybackRate(player.playbackRate() || 1);
-    player.on('ratechange', () => {
-      setVjsPlaybackRate(player.playbackRate() || 1);
-    });
   }, []);
 
   const toggleMenu = (panel: MenuPanel) => {
@@ -715,18 +727,40 @@ export function PlayScreen({
     [link, episode, onPlayEpisode, onSwitchLink, episodioLinks, bumpUi],
   );
 
-  const playTvMenus = useMemo((): PlayTvMenusConfig => {
-    return {
-      playbackRates: PLAYTV_PLAYBACK_RATES.map((rate) => ({
-        rate,
-        label: rate === 1 ? '1x (Normal)' : `${rate}x`,
-        selected: Math.abs(vjsPlaybackRate - rate) < 0.01,
-      })),
-      audios: audioLinks.map((al, i) => ({
+  const detectedQuality = useMemo(
+    () => detectedQualityLabel(streamTech.height, streamTech.width),
+    [streamTech.height, streamTech.width],
+  );
+
+  const qualityMenuOptions = useMemo(() => {
+    const base = buildPlaybackQualityMenuOptions(audioLinks, link, detectedQuality);
+    if (base.length === 1 && !base[0]?.selectable && audioLinks.length >= 2) {
+      return audioLinks.map((al, i) => ({
         id: al.id || al.url,
         label: audioMenuLabels[i] ?? `Opção ${i + 1}`,
         selected: samePlaybackLink(al, link),
-      })),
+        selectable: true,
+      }));
+    }
+    return base;
+  }, [audioLinks, link, detectedQuality, audioMenuLabels]);
+
+  const subtitleWrapClass = useMemo(
+    () => playTvSubtitleWrapClassName(subtitleSize, subtitleColor),
+    [subtitleSize, subtitleColor],
+  );
+
+  const subdlOnline = isSubdlReachable() && Boolean(titulo.tmdbId);
+
+  const playTvMenus = useMemo((): PlayTvMenusConfig => {
+    const hasSubs = subtitleTracks.length > 0;
+    const showSubs = hasSubs || subdlOnline;
+    return {
+      qualities: qualityMenuOptions,
+      showSubtitlesSection: showSubs,
+      showSubtitleAppearance: hasSubs,
+      subdlAvailable: subdlOnline,
+      subdlBusy: subdlBusy,
       subtitles: [
         {
           id: OFF_SUBS,
@@ -739,15 +773,20 @@ export function PlayScreen({
           selected: activeSubtitleId === tr.id,
         })),
       ],
-      onPlaybackRate: (rate) => {
-        const p = vjsPlayerRef.current;
-        if (p && !p.isDisposed()) p.playbackRate(rate);
-        setVjsPlaybackRate(rate);
-        showVjsControlBar();
-      },
-      onAudio: (id) => {
+      subtitleSizes: PLAYTV_SUBTITLE_SIZES.map((s) => ({
+        id: s.id,
+        label: s.label,
+        selected: subtitleSize === s.id,
+      })),
+      subtitleColors: PLAYTV_SUBTITLE_COLORS.map((c) => ({
+        id: c.id,
+        label: c.label,
+        selected: subtitleColor === c.id,
+      })),
+      onQuality: (id) => {
         const target = audioLinks.find((al) => (al.id || al.url) === id);
         if (target) switchAudioLink(target);
+        showVjsControlBar();
       },
       onSubtitle: (id) => {
         setActiveSubtitleId(id);
@@ -760,17 +799,34 @@ export function PlayScreen({
         showVjsControlBar();
         bumpUi();
       },
+      onSubtitleSize: (size) => {
+        setSubtitleSize(size);
+        saveSubtitleSize(size);
+        showVjsControlBar();
+      },
+      onSubtitleColor: (color) => {
+        setSubtitleColor(color);
+        saveSubtitleColor(color);
+        showVjsControlBar();
+      },
+      onFetchSubdl: () => {
+        void refreshSubdlSubtitles();
+        showVjsControlBar();
+      },
     };
   }, [
-    vjsPlaybackRate,
-    audioLinks,
-    audioMenuLabels,
-    link,
+    qualityMenuOptions,
     subtitleTracks,
     activeSubtitleId,
+    subtitleSize,
+    subtitleColor,
+    audioLinks,
     switchAudioLink,
     bumpUi,
     showVjsControlBar,
+    subdlOnline,
+    subdlBusy,
+    refreshSubdlSubtitles,
   ]);
 
   return (
@@ -853,19 +909,17 @@ export function PlayScreen({
           )
         ) : null}
 
-        {(useVideoJsDrive || isDriveEmbed) && phase !== 'error' ? (
-          <StreamTechBadge info={streamTech} />
-        ) : null}
-
         {useVideoJsDrive ? (
           <VideoJsDriveVideo
-            key={videoSrc}
+            key={`${videoSrc}|${driveSourceMime}`}
             src={videoSrc!}
+            sourceType={driveSourceMime}
             subtitleTracks={subtitleTracks}
             activeSubtitleId={activeSubtitleId}
             subtitleOffId={OFF_SUBS}
             videoRef={videoRef}
             playTvMenus={playTvMenus}
+            wrapClassName={subtitleWrapClass}
             onPlayerReady={handleVjsPlayerReady}
             onError={onVideoError}
             onEnded={onVideoEnded}

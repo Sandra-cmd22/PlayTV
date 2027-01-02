@@ -54,10 +54,28 @@ export async function probeDriveMediaProxyReady(proxyUrl: string): Promise<{
       signal: ctrl.signal,
     });
     const contentType = res.headers.get('content-type') ?? '';
-    const ok =
+    let ok =
       res.ok &&
       !contentType.includes('text/html') &&
       !contentType.includes('application/json');
+
+    if (ok) {
+      const chunk = await fetch(proxyUrl, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store',
+        signal: ctrl.signal,
+      });
+      const chunkCt = chunk.headers.get('content-type') ?? '';
+      ok =
+        chunk.ok &&
+        !chunkCt.includes('text/html') &&
+        !chunkCt.includes('application/json');
+      if (!ok) {
+        return { ok: false, status: chunk.status, contentType: chunkCt, timedOut: false };
+      }
+    }
+
     return { ok, status: res.status, contentType, timedOut: false };
   } catch {
     const timedOut = ctrl.signal.aborted;
@@ -130,4 +148,15 @@ export async function probeDrivePlaybackFromUrl(videoUrl: string): Promise<Drive
 
 export function driveStreamFormatLabel(probe: DriveStreamTechProbe): string | null {
   return formatLabelFromContentType(probe.contentType, probe.fileName);
+}
+
+/** MIME para `<source type>` / Video.js (evita MP4 fixo em MKV). */
+export function videoMimeTypeFromProbe(probe: Pick<DriveStreamTechProbe, 'contentType' | 'fileName'>): string {
+  const ct = probe.contentType?.split(';')[0]?.trim();
+  if (ct && ct.startsWith('video/')) return ct;
+  const ext = probe.fileName?.split('.').pop()?.toLowerCase();
+  if (ext === 'mkv' || ext === 'matroska') return 'video/x-matroska';
+  if (ext === 'webm') return 'video/webm';
+  if (ext === 'mov') return 'video/quicktime';
+  return 'video/mp4';
 }

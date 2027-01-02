@@ -25783,27 +25783,14 @@
     ],
     "ano": 2026,
     "pastaDriveUrl": "https://drive.google.com/drive/folders/19L_TGPUbHHAzFC3MrBVo18ps-D9-Tqlc?usp=sharing",
-    "legendaUrl": "https://drive.google.com/file/d/1DqieAVLc0L4lMFd0sV8e9v85F80962Sf/view?usp=sharing",
-    "legendaDrive": {
-      "folderId": "19L_TGPUbHHAzFC3MrBVo18ps-D9-Tqlc",
-      "fileName": "Vingadores- Doutor Destino.srt"
-    },
     "links": [
       {
         "url": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/preview",
         "label": "Assistir",
         "badges": [
-          "HD",
-          "Legendado"
+          "HD"
         ],
-        "idioma": "en",
-        "subtitleUrl": "https://drive.google.com/file/d/1DqieAVLc0L4lMFd0sV8e9v85F80962Sf/view?usp=sharing"
-      },
-      {
-        "url": "https://drive.google.com/file/d/1Ssw1GQVca2P5iQ4OVDkuSJaEjElaSO8W/view?usp=sharing",
-        "label": "Assistir • Player Play-TV",
-        "idioma": "en",
-        "subtitleUrl": "https://drive.google.com/file/d/1DqieAVLc0L4lMFd0sV8e9v85F80962Sf/view?usp=sharing"
+        "idioma": "en"
       }
     ],
     "origemDados": "biblioteca-firestore+importador-acervo",

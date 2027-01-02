@@ -14,11 +14,9 @@ import {
 } from '../../lib/audioVariant';
 import {
   loadSubdlTracksForPlayback,
-  loadVttCuesFromTrackUrl,
   resolveSubtitleTracks,
   subtitleMenuLabel,
   type ResolvedSubtitleTrack,
-  type VttCue,
 } from '../../lib/subtitles';
 import { PlayTrackMenu, PlayTrackRow } from './PlayTrackMenu';
 import type { AnyTitulo, Serie, VideoLink } from '../../types/catalog';
@@ -104,12 +102,6 @@ export function PlayScreen({
   const [subdlError, setSubdlError] = useState('');
   const [playbackWarning, setPlaybackWarning] = useState('');
   const [driveEmbedFallback, setDriveEmbedFallback] = useState(false);
-  const [embedCues, setEmbedCues] = useState<VttCue[]>([]);
-  const [embedSubOn, setEmbedSubOn] = useState(false);
-  const [embedSubRunning, setEmbedSubRunning] = useState(false);
-  const [embedSubText, setEmbedSubText] = useState('');
-  const [embedSubOffset, setEmbedSubOffset] = useState(0);
-  const embedSubAnchorMs = useRef(0);
   const endedHandled = useRef(false);
 
   const drivePreviewSrc =
@@ -210,49 +202,8 @@ export function PlayScreen({
     setError('');
     setDriveEmbedFallback(false);
     setPlaybackWarning('');
-    setEmbedCues([]);
-    setEmbedSubOn(false);
-    setEmbedSubRunning(false);
-    setEmbedSubText('');
-    setEmbedSubOffset(0);
     setPhase(playback.kind === 'drive' && !isDriveEmbed ? 'loading' : 'ready');
   }, [link.url, playback.kind, isDriveEmbed]);
-
-  useEffect(() => {
-    if (!isDriveEmbed || !subtitleTracks.length) {
-      setEmbedCues([]);
-      setEmbedSubOn(false);
-      return;
-    }
-    const pick =
-      subtitleTracks.find((tr) => tr.lang === 'pt' || /portugu/i.test(tr.label)) ??
-      subtitleTracks[0];
-    let cancelled = false;
-    void loadVttCuesFromTrackUrl(pick.vttUrl).then((cues) => {
-      if (cancelled || !cues.length) return;
-      setEmbedCues(cues);
-      setEmbedSubOn(true);
-      setActiveSubtitleId(pick.id);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [isDriveEmbed, subtitleTracks]);
-
-  useEffect(() => {
-    if (!embedSubRunning || !embedSubOn || !embedCues.length) {
-      if (!embedSubRunning) setEmbedSubText('');
-      return undefined;
-    }
-    const tick = () => {
-      const elapsed = (Date.now() - embedSubAnchorMs.current) / 1000 + embedSubOffset;
-      const cue = embedCues.find((c) => elapsed >= c.start && elapsed <= c.end);
-      setEmbedSubText(cue?.text ?? '');
-    };
-    tick();
-    const id = window.setInterval(tick, 120);
-    return () => window.clearInterval(id);
-  }, [embedSubRunning, embedSubOn, embedSubOffset, embedCues]);
 
   useEffect(() => {
     if (isDriveEmbed) {
@@ -268,6 +219,11 @@ export function PlayScreen({
   }, [bumpUi, isDriveEmbed, link.url]);
 
   useEffect(() => {
+    if (isDriveEmbed) {
+      setSubtitleTracks([]);
+      setActiveSubtitleId(OFF_SUBS);
+      return undefined;
+    }
     let cancelled = false;
     void resolveSubtitleTracks(titulo, link, episodioLinks, episode).then((tracks) => {
       if (cancelled) return;
@@ -285,7 +241,7 @@ export function PlayScreen({
       }
       subtitleBlobUrls.current = [];
     };
-  }, [titulo, link, episodioLinks, episode]);
+  }, [titulo, link, episodioLinks, episode, isDriveEmbed]);
 
   useEffect(() => {
     setPlaybackWarning('');
@@ -469,7 +425,7 @@ export function PlayScreen({
       setPhase('ready');
       setError('');
       setPlaybackWarning(
-        'O áudio deste MP4 (AC3/DTS) não roda no navegador. Abrimos o player do Google Drive — ative as legendas lá se precisar.',
+        'O áudio deste arquivo não roda no player interno. Usando o player do Google Drive.',
       );
       return;
     }
@@ -506,21 +462,6 @@ export function PlayScreen({
 
   const currentEpIndex = episode ? findEpisodeIndex(playableEpisodes, episode) : -1;
 
-  const startEmbedSubtitleSync = useCallback(() => {
-    embedSubAnchorMs.current = Date.now();
-    setEmbedSubRunning(true);
-  }, []);
-
-  const resyncEmbedSubtitleNow = useCallback(() => {
-    embedSubAnchorMs.current = Date.now();
-    setEmbedSubOffset(0);
-    setEmbedSubRunning(true);
-  }, []);
-
-  const nudgeEmbedSubtitle = useCallback((deltaSec: number) => {
-    setEmbedSubOffset((o) => o + deltaSec);
-  }, []);
-
   const switchAudioLink = useCallback(
     (target: VideoLink) => {
       if (samePlaybackLink(target, link)) {
@@ -549,7 +490,7 @@ export function PlayScreen({
     >
       <div
         ref={stageRef}
-        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}${isDriveEmbed && embedSubOn && embedCues.length ? ' play-screen__stage--embed-subs' : ''}`}
+        className={`play-screen__stage${isDriveEmbed ? ' play-screen__stage--embed' : ''}`}
         onMouseMove={bumpUi}
         onTouchStart={bumpUi}
         onClick={(e) => {
@@ -638,62 +579,13 @@ export function PlayScreen({
           />
         ) : null}
 
-        {isDriveEmbed && embedSubOn && embedCues.length ? (
-          <div className="play-screen__embed-subs" aria-live="polite">
-            <div className="play-screen__embed-subs-controls">
-              {!embedSubRunning ? (
-                <button type="button" className="play-screen__embed-subs-btn" onClick={startEmbedSubtitleSync}>
-                  Iniciar legenda
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="play-screen__embed-subs-btn"
-                    onClick={() => nudgeEmbedSubtitle(-5)}
-                  >
-                    −5s
-                  </button>
-                  <button
-                    type="button"
-                    className="play-screen__embed-subs-btn"
-                    onClick={resyncEmbedSubtitleNow}
-                  >
-                    Sincronizar
-                  </button>
-                  <button
-                    type="button"
-                    className="play-screen__embed-subs-btn"
-                    onClick={() => nudgeEmbedSubtitle(5)}
-                  >
-                    +5s
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                className="play-screen__embed-subs-btn play-screen__embed-subs-btn--ghost"
-                onClick={() => {
-                  setEmbedSubOn(false);
-                  setEmbedSubRunning(false);
-                }}
-              >
-                Ocultar
-              </button>
-            </div>
-            <p className="play-screen__embed-subs-line">{embedSubText || (embedSubRunning ? '…' : 'Dê play no vídeo e toque em Iniciar legenda')}</p>
-          </div>
-        ) : null}
-
         <div
           className={`play-screen__ui${isDriveEmbed ? ' play-screen__ui--embed' : ''}${!isDriveEmbed && (uiVisible || menu) ? ' is-visible' : ''}${isDriveEmbed && menu ? ' is-visible is-menu-open' : ''}`}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="play-screen__shade play-screen__shade--bottom" aria-hidden />
 
-          <header
-            className={`play-screen__top play-screen__top--minimal${isDriveEmbed ? ' play-screen__top--embed' : ''}`}
-          >
+          <header className="play-screen__top play-screen__top--minimal">
             <button
               type="button"
               className="play-screen__icon-btn play-screen__icon-btn--ghost"
@@ -702,15 +594,6 @@ export function PlayScreen({
             >
               <IconBack />
             </button>
-            {isDriveEmbed && embedCues.length && !embedSubOn ? (
-              <button
-                type="button"
-                className="play-screen__embed-subs-reopen"
-                onClick={() => setEmbedSubOn(true)}
-              >
-                Legendas PT
-              </button>
-            ) : null}
           </header>
 
           {menu === 'subs' ? (

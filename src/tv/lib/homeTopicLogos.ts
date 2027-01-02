@@ -8,24 +8,21 @@ const STATIC_LOGOS: Record<string, string> = {
   /** TMDB PNG escuro — DC azul clássico em `/public/logos`. */
   dc: '/logos/dc.png',
   netflix: '/logos/netflix.svg',
-  'max-hbo': posterUrl('/fksCUZ9QDWZMUwL2LgMtLckROUN.jpg', 'w300'),
+  'max-hbo': '/logos/hbo-max.svg',
   pixar: posterUrl('/1TjvGVDMYsj6JBxOAkUHpPEwLf7.png', 'w300'),
   disney: posterUrl('/wdrCwmRnLFJhEoH8GSfymY85KHT.png', 'w300'),
   // Marca da franquia; no TMDB, logos de Star Wars são por filme/série.
   'star-wars': '/logos/star-wars.svg',
   'apple-tv': posterUrl('/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg', 'w300'),
-  paramount: posterUrl('/h5DcR0J2EESLitnhR8xLG1QymTE.jpg', 'w300'),
-  'prime-video': posterUrl('/emthp39XA2YScoYL1p0sdbAH2WA.jpg', 'w300'),
+  paramount: '/logos/paramount-plus.svg',
+  'prime-video': '/logos/prime-video.svg',
   /** TMDB PNG escuro — versão branca servida em `/public/logos`. */
   a24: '/logos/a24.png',
 };
 
 /** Atualiza logos de streaming quando a API responder (paths podem mudar). */
 const STREAMING_PROVIDER_IDS: Record<string, number> = {
-  'max-hbo': 1899,
   'apple-tv': 350,
-  paramount: 531,
-  'prime-video': 119,
 };
 
 type LogoCache = Record<string, string>;
@@ -48,8 +45,10 @@ runtimeLogos = loadCache();
 
 export function homeTopicLogo(topicId: string): string | undefined {
   if (topicId === 'aclamados') return undefined;
-  if (topicId === 'star-wars') return STATIC_LOGOS[topicId];
-  return runtimeLogos[topicId] ?? STATIC_LOGOS[topicId];
+  const staticLogo = STATIC_LOGOS[topicId];
+  // Logos locais têm prioridade sobre ícones de provedores já salvos no navegador.
+  if (staticLogo?.startsWith('/logos/')) return staticLogo;
+  return runtimeLogos[topicId] ?? staticLogo;
 }
 
 export function homeBrandLogoSources(topicId: string): string[] {

@@ -308,6 +308,119 @@
   color: #fecaca;
 }
 
+.play-screen__hint--warn-vjs {
+  inset: auto;
+  top: 4.25rem;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  width: min(92vw, 40rem);
+  height: auto;
+  z-index: 6;
+  pointer-events: auto;
+  display: block;
+  font-size: 0.92rem;
+}
+
+.play-screen__warn-inline-btn {
+  display: inline-block;
+  margin-top: 0.65rem;
+  margin-left: 0;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0.35rem;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.play-screen__failure {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem 1.25rem 2rem;
+  text-align: center;
+  background: rgba(8, 8, 12, 0.92);
+  color: #f4f4f5;
+  overflow-y: auto;
+}
+
+.play-screen__failure-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fecaca;
+}
+
+.play-screen__failure-message {
+  margin: 0;
+  max-width: 36rem;
+  line-height: 1.45;
+  color: #e4e4e7;
+}
+
+.play-screen__failure-cause {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 0.95rem;
+  color: #fde68a;
+  line-height: 1.4;
+}
+
+.play-screen__failure-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0.85rem 1rem;
+  max-width: 32rem;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.play-screen__failure-meta dt {
+  margin: 0;
+  color: #a1a1aa;
+  font-weight: 500;
+}
+
+.play-screen__failure-meta dd {
+  margin: 0.15rem 0 0;
+  color: #fafafa;
+}
+
+.play-screen__failure-resume {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.9rem;
+  color: #d4d4d8;
+}
+
+.play-screen__failure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.play-screen__back-err--primary {
+  border-color: #e50914;
+  background: #e50914;
+  color: #fff;
+}
+
 .play-screen__hint--warn {
   color: #fde68a;
   max-width: min(92vw, 42rem);

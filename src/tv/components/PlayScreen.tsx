@@ -2,9 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type Player from 'video.js/dist/types/player';
 import { driveProxiedMediaUrl } from '../../lib/googleDriveResolve';
 import {
+  type ClassifiedPlaybackFailure,
+  assessmentFromDriveProbe,
+  classifyPlaybackFailure,
+  enrichPlaybackCompatibilityAssessment,
+  formatCodecLabel,
+  type PlaybackCompatibilityAssessment,
+  type PlaybackMediaHints,
+} from '../../lib/playbackCompatibility';
+import {
   driveStreamFormatLabel,
   probeDriveMediaProxyReady,
-  probeDrivePlaybackFromUrl,
   probeDriveStreamTechFromProxyUrl,
 } from '../../lib/playbackProbe';
 import {
@@ -50,6 +58,7 @@ import {
   IconPlay,
   IconSubtitles,
 } from './PlayerIcons';
+import { PlaybackFailurePanel } from './PlaybackFailurePanel';
 import { StreamTechBadge } from './StreamTechBadge';
 import { VideoJsDriveVideo } from './VideoJsDriveVideo';
 import '../player.css';
@@ -123,6 +132,9 @@ export function PlayScreen({
   );
   const [vjsPlaybackRate, setVjsPlaybackRate] = useState(1);
   const [driveEmbedFallback, setDriveEmbedFallback] = useState(false);
+  const [playbackFailure, setPlaybackFailure] = useState<ClassifiedPlaybackFailure | null>(null);
+  const [mediaHints, setMediaHints] = useState<PlaybackMediaHints>({});
+  const [resumeHintSeconds, setResumeHintSeconds] = useState<number | null>(null);
   const [bottomCues, setBottomCues] = useState<VttCue[]>([]);
   const [bottomSubOn, setBottomSubOn] = useState(false);
   const [bottomSubRunning, setBottomSubRunning] = useState(false);
@@ -130,6 +142,9 @@ export function PlayScreen({
   const [bottomSubOffset, setBottomSubOffset] = useState(0);
   const bottomSubAnchorMs = useRef(0);
   const endedHandled = useRef(false);
+  const playbackAssessmentRef = useRef<PlaybackCompatibilityAssessment | null>(null);
+  const autoErrorLinkSwitchDoneRef = useRef(false);
+  const pendingResumeSecondsRef = useRef<number | null>(null);
 
   const embedLegendaUrl = useMemo(() => legendaUrlFromTitulo(titulo), [titulo]);
 
@@ -241,8 +256,13 @@ export function PlayScreen({
 
   useEffect(() => {
     setError('');
+    setPlaybackFailure(null);
     setDriveEmbedFallback(false);
     setPlaybackWarning('');
+    setResumeHintSeconds(null);
+    autoErrorLinkSwitchDoneRef.current = false;
+    pendingResumeSecondsRef.current = null;
+    playbackAssessmentRef.current = null;
     setStreamTech(
       emptyStreamTechDisplay(
         playback.kind === 'embed' ? 'google' : 'original',
@@ -331,19 +351,6 @@ export function PlayScreen({
   }, [titulo, link, episodioLinks, episode, isDriveEmbed]);
 
   useEffect(() => {
-    setPlaybackWarning('');
-    if (playback.kind !== 'drive') return;
-    let cancelled = false;
-    void probeDrivePlaybackFromUrl(link.url).then((probe) => {
-      if (cancelled || !probe.warning) return;
-      setPlaybackWarning(probe.warning);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [link.url, playback.kind]);
-
-  useEffect(() => {
     if (isDriveEmbed || useDrivePlayerEmbed) {
       setStreamTech(emptyStreamTechDisplay('google'));
       return undefined;
@@ -357,15 +364,26 @@ export function PlayScreen({
       height: prev.height,
     }));
 
-    void probeDriveStreamTechFromProxyUrl(driveProxySrc).then((probe) => {
+    void (async () => {
+      const probe = await probeDriveStreamTechFromProxyUrl(driveProxySrc);
       if (cancelled) return;
+      let assessment = assessmentFromDriveProbe(probe);
+      assessment = await enrichPlaybackCompatibilityAssessment(assessment);
+      if (cancelled) return;
+      playbackAssessmentRef.current = assessment;
+      setMediaHints(assessment.hints);
+      if (assessment.preventiveWarning) {
+        setPlaybackWarning(assessment.preventiveWarning);
+      }
       setStreamTech((prev) => ({
         ...prev,
         mode: 'original',
         formatLabel: driveStreamFormatLabel(probe),
         totalBytes: probe.totalBytes,
+        videoCodecLabel: formatCodecLabel(assessment.hints.videoCodec),
+        audioCodecLabel: formatCodecLabel(assessment.hints.audioCodec),
       }));
-    });
+    })();
 
     return () => {
       cancelled = true;
@@ -425,11 +443,17 @@ export function PlayScreen({
     if (!isDrive || useDrivePlayerEmbed) return;
     if (!driveProxySrc) {
       setPhase('error');
-      setError(
+      const msg =
         import.meta.env.PROD && !isMediaProxyConfigured()
           ? 'Proxy de vídeo não configurado (VITE_MEDIA_PROXY_URL).'
-          : 'Não foi possível montar o link deste vídeo no Drive.',
-      );
+          : 'Não foi possível montar o link deste vídeo no Drive.';
+      setPlaybackFailure({
+        category: 'drive_access',
+        title: 'Stream indisponível',
+        message: msg,
+        suggestGoogleFallback: false,
+      });
+      setError(msg);
       return;
     }
     setError('');
@@ -443,20 +467,39 @@ export function PlayScreen({
       if (tryNextPlaybackLink()) return;
       setPhase('error');
       if (head.timedOut) {
-        setError(
-          'O vídeo demorou muito para responder. Com internet lenta isso é normal — tente de novo ou aguarde alguns segundos.',
-        );
+        const failure: ClassifiedPlaybackFailure = {
+          category: 'network',
+          title: 'Tempo esgotado',
+          message:
+            'O vídeo demorou muito para responder. Com internet lenta isso é normal — tente de novo ou aguarde alguns segundos.',
+          probableCause: 'A proxy não respondeu a tempo — não indica codec incompatível.',
+          suggestGoogleFallback: false,
+        };
+        setPlaybackFailure(failure);
+        setError(failure.message);
         return;
       }
       if (head.status === 403) {
-        setError(
-          'Google Drive recusou o acesso (403). Confirme que o arquivo está como “Qualquer pessoa com o link”.',
-        );
+        const failure: ClassifiedPlaybackFailure = {
+          category: 'drive_access',
+          title: 'Acesso negado no Drive',
+          message:
+            'Google Drive recusou o acesso (403). Confirme que o arquivo está como “Qualquer pessoa com o link”.',
+          suggestGoogleFallback: false,
+        };
+        setPlaybackFailure(failure);
+        setError(failure.message);
         return;
       }
-      setError(
-        'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
-      );
+      const failure: ClassifiedPlaybackFailure = {
+        category: 'drive_access',
+        title: 'Vídeo indisponível',
+        message:
+          'Este vídeo não está disponível no Google Drive (verifique partilha pública ou link).',
+        suggestGoogleFallback: false,
+      };
+      setPlaybackFailure(failure);
+      setError(failure.message);
     };
     void probe();
   }, [isDrive, driveProxySrc, tryNextPlaybackLink, useDrivePlayerEmbed]);
@@ -521,33 +564,76 @@ export function PlayScreen({
     bumpUi();
   };
 
-  const onVideoError = useCallback(() => {
-    const v = videoRef.current;
-    const code = v?.error?.code;
-    const codecBlocked =
-      code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED ||
-      code === MediaError.MEDIA_ERR_DECODE;
-    if (tryNextPlaybackLink()) return;
-    setPhase('error');
-    if (codecBlocked) {
-      setError(
-        'Codec ou áudio não suportado neste navegador (ex.: AC3/DTS em MP4 ou MKV). O stream é o arquivo original — não houve redução de qualidade. No menu Áudio escolha “Player Google” ou use o botão abaixo.',
-      );
-      return;
+  const captureResumeTime = useCallback(() => {
+    const player = vjsPlayerRef.current;
+    if (player && !player.isDisposed()) {
+      const t = player.currentTime();
+      if (typeof t === 'number' && Number.isFinite(t) && t > 0.5) {
+        pendingResumeSecondsRef.current = t;
+        setResumeHintSeconds(t);
+        return;
+      }
     }
-    setError('Erro ao reproduzir. No menu Áudio, tente outra opção.');
-  }, [tryNextPlaybackLink]);
+    const v = videoRef.current;
+    if (!v) return;
+    const t = v.currentTime;
+    if (Number.isFinite(t) && t > 0.5) {
+      pendingResumeSecondsRef.current = t;
+      setResumeHintSeconds(t);
+    }
+  }, []);
+
+  const onVideoError = useCallback(
+    (detail?: { mediaErrorCode?: number }) => {
+      const code = detail?.mediaErrorCode ?? videoRef.current?.error?.code;
+      const classified = classifyPlaybackFailure({
+        mediaErrorCode: code,
+        assessment: playbackAssessmentRef.current,
+      });
+      if (classified.category === 'aborted') return;
+
+      captureResumeTime();
+
+      const mayAutoSwitch =
+        !autoErrorLinkSwitchDoneRef.current &&
+        classified.category !== 'network' &&
+        classified.category !== 'drive_access';
+      if (mayAutoSwitch) {
+        autoErrorLinkSwitchDoneRef.current = true;
+        if (tryNextPlaybackLink()) return;
+      }
+
+      setPlaybackFailure(classified);
+      setPhase('error');
+      setError(classified.message);
+    },
+    [tryNextPlaybackLink, captureResumeTime],
+  );
 
   const switchToDriveEmbedFallback = useCallback(() => {
     if (!drivePreviewSrc) return;
+    captureResumeTime();
     setDriveEmbedFallback(true);
     setPhase('ready');
     setError('');
+    setPlaybackFailure(null);
     setStreamTech(emptyStreamTechDisplay('google'));
     setPlaybackWarning(
-      'Player Google Drive (preview transcodificado). Para 1080p original use o link “Assistir” no menu Áudio.',
+      'Player Google Drive (preview transcodificado). Para 1080p original use o link “Assistir” no menu Áudio ou “Voltar ao stream original”.',
     );
-  }, [drivePreviewSrc]);
+  }, [drivePreviewSrc, captureResumeTime]);
+
+  const switchToOriginalStream = useCallback(() => {
+    const resume = pendingResumeSecondsRef.current;
+    setDriveEmbedFallback(false);
+    setPlaybackFailure(null);
+    setError('');
+    setPlaybackWarning(playbackAssessmentRef.current?.preventiveWarning ?? '');
+    setPhase('loading');
+    if (resume != null && resume > 0.5) {
+      setResumeHintSeconds(resume);
+    }
+  }, []);
 
   const onDriveStreamInfo = useCallback((info: { width: number; height: number; duration: number }) => {
     if (info.duration && Number.isFinite(info.duration)) setDur(info.duration);
@@ -563,6 +649,22 @@ export function PlayScreen({
   const showVideo = isHtmlVideo && phase === 'ready';
   const useVideoJsDrive = showVideo && playback.kind === 'drive';
   const showChrome = showVideo && playback.kind !== 'drive';
+
+  useEffect(() => {
+    if (phase !== 'ready' || !useVideoJsDrive) return;
+    const t = pendingResumeSecondsRef.current;
+    if (t == null || t < 0.5) return;
+    const player = vjsPlayerRef.current;
+    const apply = () => {
+      if (!player || player.isDisposed()) return;
+      player.currentTime(t);
+      pendingResumeSecondsRef.current = null;
+    };
+    if (player && !player.isDisposed()) {
+      if (player.readyState() >= 1) apply();
+      else player.one('loadedmetadata', apply);
+    }
+  }, [phase, useVideoJsDrive, videoSrc]);
 
   const handleVjsPlayerReady = useCallback((player: Player | null) => {
     vjsPlayerRef.current = player;
@@ -693,33 +795,62 @@ export function PlayScreen({
           togglePlay();
         }}
       >
-        {playbackWarning && !useVideoJsDrive ? (
+        {playbackWarning ? (
           <p
-            className={`play-screen__hint play-screen__hint--warn${isDriveEmbed ? ' play-screen__hint--warn-embed' : ''}`}
+            className={`play-screen__hint play-screen__hint--warn${isDriveEmbed ? ' play-screen__hint--warn-embed' : ''}${useVideoJsDrive ? ' play-screen__hint--warn-vjs' : ''}`}
             role="status"
           >
             {playbackWarning}
+            {useDrivePlayerEmbed ? (
+              <button
+                type="button"
+                className="play-screen__warn-inline-btn"
+                onClick={switchToOriginalStream}
+              >
+                Voltar ao stream original
+              </button>
+            ) : null}
+          </p>
+        ) : null}
+        {useDrivePlayerEmbed && resumeHintSeconds != null && resumeHintSeconds > 0.5 ? (
+          <p className="play-screen__hint play-screen__hint--warn play-screen__hint--warn-embed" role="status">
+            Você estava em {fmtClock(resumeHintSeconds)} — o player Google não retoma automaticamente nessa posição.
           </p>
         ) : null}
         {isDrive && !useDrivePlayerEmbed && phase === 'loading' ? (
           <p className="play-screen__hint">Carregando vídeo…</p>
         ) : null}
         {phase === 'error' ? (
-          <div className="play-screen__hint play-screen__hint--err">
-            <p>{error}</p>
-            {playback.kind === 'drive' && drivePreviewSrc && !driveEmbedFallback ? (
-              <button
-                type="button"
-                className="play-screen__back-err play-screen__back-err--secondary"
-                onClick={switchToDriveEmbedFallback}
-              >
-                Usar player Google (áudio / legenda)
+          playbackFailure ? (
+            <PlaybackFailurePanel
+              failure={playbackFailure}
+              hints={mediaHints}
+              width={streamTech.width}
+              height={streamTech.height}
+              resumeLabel={
+                resumeHintSeconds != null && resumeHintSeconds > 0.5
+                  ? fmtClock(resumeHintSeconds)
+                  : null
+              }
+              showGoogleFallback={
+                playback.kind === 'drive' &&
+                Boolean(drivePreviewSrc) &&
+                !driveEmbedFallback &&
+                playbackFailure.suggestGoogleFallback
+              }
+              showReturnOriginal={false}
+              onGoogleFallback={switchToDriveEmbedFallback}
+              onReturnOriginal={switchToOriginalStream}
+              onClose={onClose}
+            />
+          ) : (
+            <div className="play-screen__hint play-screen__hint--err">
+              <p>{error}</p>
+              <button type="button" className="play-screen__back-err" onClick={onClose}>
+                Voltar
               </button>
-            ) : null}
-            <button type="button" className="play-screen__back-err" onClick={onClose}>
-              Voltar
-            </button>
-          </div>
+            </div>
+          )
         ) : null}
 
         {(useVideoJsDrive || isDriveEmbed) && phase !== 'error' ? (
@@ -776,7 +907,7 @@ export function PlayScreen({
                 });
             }}
             onEnded={onVideoEnded}
-            onError={onVideoError}
+            onError={() => onVideoError()}
           >
             {subtitleTracks.map((tr) => (
               <track

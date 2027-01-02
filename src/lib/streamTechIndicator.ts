@@ -6,10 +6,20 @@ export interface StreamTechDisplay {
   height: number | null;
   formatLabel: string | null;
   totalBytes: number | null;
+  videoCodecLabel: string | null;
+  audioCodecLabel: string | null;
 }
 
 export function emptyStreamTechDisplay(mode: StreamTechMode = 'original'): StreamTechDisplay {
-  return { mode, width: null, height: null, formatLabel: null, totalBytes: null };
+  return {
+    mode,
+    width: null,
+    height: null,
+    formatLabel: null,
+    totalBytes: null,
+    videoCodecLabel: null,
+    audioCodecLabel: null,
+  };
 }
 
 /**
@@ -83,5 +93,7 @@ export function streamTechDetailLine(info: StreamTechDisplay): string {
   const res = formatResolutionLabel(info.width, info.height);
   const fmt = info.formatLabel?.trim() || 'Não informado';
   const size = formatMediaSizeLabel(info.totalBytes);
-  return `${res} · ${fmt} · ${size}`;
+  const codecs = [info.videoCodecLabel, info.audioCodecLabel].filter(Boolean).join(' / ');
+  const codecPart = codecs ? ` · ${codecs}` : '';
+  return `${res} · ${fmt}${codecPart} · ${size}`;
 }

@@ -49,6 +49,8 @@ describe('streamTechDetailLine', () => {
       height: 1080,
       formatLabel: 'MP4',
       totalBytes: 3225810652,
+      videoCodecLabel: null,
+      audioCodecLabel: null,
     });
     expect(line).toContain('1920×1080');
     expect(line).toContain('MP4');

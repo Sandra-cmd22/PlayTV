@@ -14,7 +14,7 @@ interface Props {
   subtitleTracks: ResolvedSubtitleTrack[];
   activeSubtitleId: string;
   subtitleOffId: string;
-  onError: () => void;
+  onError?: (detail: { mediaErrorCode?: number }) => void;
   onEnded: () => void;
   onStreamInfo?: (info: { width: number; height: number; duration: number }) => void;
   onPlayerReady?: (player: Player | null) => void;
@@ -148,7 +148,10 @@ export function VideoJsDriveVideo({
       };
 
       player.on('loadedmetadata', onMeta);
-      player.on('error', () => onErrorRef.current());
+      player.on('error', () => {
+        const mediaCode = videoEl.error?.code;
+        onErrorRef.current?.({ mediaErrorCode: mediaCode });
+      });
       player.on('ended', () => onEndedRef.current());
       player.one('canplay', tryAudiblePlay);
       onPlayerReadyRef.current?.(player);

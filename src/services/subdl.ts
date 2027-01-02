@@ -185,30 +185,61 @@ async function subdlSearch(
   return { rows: data.subtitles ?? [] };
 }
 
-function subdlDownloadPath(rawUrl: string): string | null {
+/** Caminho enviado ao proxy (`/subtitle/…`, sem query `api_key`). */
+export function subdlDownloadPathForProxy(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    try {
-      return new URL(trimmed).pathname;
-    } catch {
-      return null;
-    }
-  }
-  return trimmed.split('?')[0];
+  const pathOnly = trimmed.startsWith('http://') || trimmed.startsWith('https://')
+    ? (() => {
+        try {
+          return new URL(trimmed).pathname;
+        } catch {
+          return null;
+        }
+      })()
+    : trimmed.split('?')[0];
+  if (!pathOnly?.startsWith('/subtitle/')) return null;
+  return pathOnly;
 }
 
-async function subdlDownloadUnpack(relativeUrl: string): Promise<string | null> {
-  const path = subdlDownloadPath(relativeUrl);
-  if (!path?.startsWith('/subtitle/')) return null;
+type SubdlDownloadResult =
+  | { kind: 'ok'; text: string }
+  | { kind: 'fail'; status: number; upstreamCode?: string };
+
+async function subdlDownloadUnpack(relativeUrl: string): Promise<SubdlDownloadResult> {
+  const path = subdlDownloadPathForProxy(relativeUrl);
+  if (!path) return { kind: 'fail', status: 0 };
   const url = buildSubdlUrl('/download', { path });
-  if (!url) return null;
+  if (!url) return { kind: 'fail', status: 0 };
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) return null;
   const text = await res.text();
-  if (!text?.trim()) return null;
-  if (text.trimStart().startsWith('{') && text.includes('error')) return null;
-  return text;
+  if (!res.ok) {
+    let upstreamCode: string | undefined;
+    try {
+      const parsed = JSON.parse(text) as { error?: string; upstream?: string };
+      upstreamCode = parsed.upstream || parsed.error;
+    } catch {
+      /* ignore */
+    }
+    return { kind: 'fail', status: res.status, upstreamCode };
+  }
+  if (!text?.trim()) return { kind: 'fail', status: 0 };
+  if (text.trimStart().startsWith('{') && text.includes('error')) {
+    return { kind: 'fail', status: 0, upstreamCode: 'invalid_body' };
+  }
+  return { kind: 'ok', text };
+}
+
+function subdlDownloadErrorDetail(status: number, upstreamCode?: string, partial = false): string {
+  if (status === 429 || upstreamCode === 'api_download_limit_exceeded') {
+    return partial
+      ? 'Limite diário do SubDL atingido — só parte das legendas foi baixada. Tente amanhã.'
+      : 'Limite diário de downloads do SubDL atingido (plano gratuito). Tente amanhã ou use legenda do Drive, se houver.';
+  }
+  if (status === 401 || status === 403) {
+    return 'SubDL recusou o download (chave API inválida ou sem permissão).';
+  }
+  return 'Legendas listadas, mas o download falhou (proxy ou SubDL).';
 }
 
 function toVttBlobUrl(raw: string): string {
@@ -229,45 +260,6 @@ function trackLabel(code: string, fileName?: string): string {
   if (isPortugueseBrCode(code)) return 'Português (SubDL)';
   const short = code.slice(0, 8) || 'SubDL';
   return fileName ? `${short} — ${fileName.slice(0, 24)}` : `Legenda ${short}`;
-}
-
-async function fileToTrack(
-  ctx: SubdlContext,
-  file: SubdlUnpackFile,
-  row: SubdlSubtitleRow,
-  code: string,
-): Promise<SubdlResolvedTrack | null> {
-  const rel = file.url?.trim();
-  if (!rel) return null;
-  const lang = isPortugueseBrCode(code) ? 'pt' : code.toLowerCase().slice(0, 5);
-  const source = file.file_n_id || rel;
-  const cacheKey = subtitleCacheKey({
-    ...ctx,
-    lang,
-    source,
-  });
-  const cached = readSubtitleCache(cacheKey);
-  let vtt: string;
-  if (cached?.vtt) {
-    vtt = cached.vtt;
-  } else {
-    const raw = await subdlDownloadUnpack(rel);
-    if (!raw) return null;
-    vtt = raw.trimStart().startsWith('WEBVTT') ? raw : srtToVtt(raw);
-    writeSubtitleCache(cacheKey, {
-      vtt,
-      label: file.name || row.release_name || 'SubDL',
-      lang,
-      savedAt: new Date().toISOString(),
-    });
-  }
-  return {
-    id: `subdl:${cacheKey}`,
-    label: trackLabel(code, file.name),
-    lang,
-    vttUrl: toVttBlobUrl(vtt),
-    cacheKey,
-  };
 }
 
 /** Busca legendas SubDL (cache local). Por padrão só português (BR) na API e no filtro local. */
@@ -310,11 +302,57 @@ export async function fetchSubdlSubtitleTracks(
   });
   const tracks: SubdlResolvedTrack[] = [];
   let downloadFails = 0;
+  let lastFailStatus = 0;
+  let lastUpstreamCode: string | undefined;
+  let stopDownloads = false;
 
   for (const { file, row, code } of picked) {
-    const tr = await fileToTrack(ctx, file, row, code);
-    if (tr) tracks.push(tr);
-    else downloadFails += 1;
+    if (stopDownloads) break;
+    const rel = file.url?.trim();
+    if (!rel) {
+      downloadFails += 1;
+      continue;
+    }
+    const lang = isPortugueseBrCode(code) ? 'pt' : code.toLowerCase().slice(0, 5);
+    const source = file.file_n_id || rel;
+    const cacheKey = subtitleCacheKey({ ...ctx, lang, source });
+    const cached = readSubtitleCache(cacheKey);
+    if (cached?.vtt) {
+      tracks.push({
+        id: `subdl:${cacheKey}`,
+        label: trackLabel(code, file.name),
+        lang,
+        vttUrl: toVttBlobUrl(cached.vtt),
+        cacheKey,
+      });
+      continue;
+    }
+
+    const dl = await subdlDownloadUnpack(rel);
+    if (dl.kind === 'ok') {
+      const vtt = dl.text.trimStart().startsWith('WEBVTT') ? dl.text : srtToVtt(dl.text);
+      writeSubtitleCache(cacheKey, {
+        vtt,
+        label: file.name || row.release_name || 'SubDL',
+        lang,
+        savedAt: new Date().toISOString(),
+      });
+      tracks.push({
+        id: `subdl:${cacheKey}`,
+        label: trackLabel(code, file.name),
+        lang,
+        vttUrl: toVttBlobUrl(vtt),
+        cacheKey,
+      });
+      continue;
+    }
+
+    downloadFails += 1;
+    lastFailStatus = dl.status;
+    lastUpstreamCode = dl.upstreamCode;
+    if (dl.status === 429 || dl.upstreamCode === 'api_download_limit_exceeded') {
+      stopDownloads = true;
+    }
   }
 
   if (!tracks.length) {
@@ -323,8 +361,16 @@ export async function fetchSubdlSubtitleTracks(
       error: 'download_failed',
       detail:
         downloadFails > 0
-          ? 'Legendas listadas, mas o download falhou (proxy ou limite SubDL).'
+          ? subdlDownloadErrorDetail(lastFailStatus, lastUpstreamCode, false)
           : 'Nenhum arquivo de legenda compatível.',
+    };
+  }
+
+  if (downloadFails > 0 && stopDownloads) {
+    return {
+      tracks,
+      error: undefined,
+      detail: subdlDownloadErrorDetail(lastFailStatus, lastUpstreamCode, true),
     };
   }
 

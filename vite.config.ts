@@ -137,14 +137,19 @@ function subdlDevPlugin(apiKey: string | undefined): Plugin {
           res.end(JSON.stringify({ error: 'invalid path' }));
           return;
         }
-        const target = `https://dl.subdl.com${path.split('?')[0]}`;
+        const pathOnly = path.split('?')[0];
+        const target = `https://dl.subdl.com${pathOnly}?api_key=${encodeURIComponent(apiKey)}`;
         try {
-          const upstream = await fetch(target, {
-            headers: { Authorization: `Bearer ${apiKey}` },
-          });
+          const upstream = await fetch(target);
+          const body = await upstream.text();
           res.statusCode = upstream.status;
+          if (!upstream.ok) {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(body.trimStart().startsWith('{') ? body : JSON.stringify({ error: 'download_failed', status: upstream.status }));
+            return;
+          }
           res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-          res.end(await upstream.text());
+          res.end(body);
         } catch (e) {
           res.statusCode = 502;
           res.end(JSON.stringify({ error: String(e) }));
